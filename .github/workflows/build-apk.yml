@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,7 +32,21 @@ jobs:
         working-directory: android
         run: gradle assembleDebug
 
+      - name: APK dosyasını adlandır
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk CorsaOBD.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: CorsaOBD-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: CorsaOBD.apk
+
+      - name: Release olarak yayınla (sabit indirme bağlantısı)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
+          TAG="v${VER}-${{ github.run_number }}"
+          gh release create "$TAG" CorsaOBD.apk \
+            --title "Corsa OBD ${VER} (derleme ${{ github.run_number }})" \
+            --notes "Multimedya ekranına kurmak için CorsaOBD.apk dosyasını indirin. Her zaman en yeni sürüm: https://github.com/${{ github.repository }}/releases/latest/download/CorsaOBD.apk" \
+            --latest
