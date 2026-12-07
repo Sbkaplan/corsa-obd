@@ -7,505 +7,534 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: araç içi gösterge — sakin, net, gece sürüşüne uygun, büyük dokunma alanları
-   IDEA: Corsa'nın gösterge paneli gibi davranan bir multimedya ekranı uygulaması
-   PICTURE: canvas ile çizilen devir ve hız saatleri, canlı grafik
-   COLOUR and TYPE: grafit zemin, buz beyazı yazı, kırmızı-turuncu ibre; Barlow Condensed rakamlar
-   LAYOUT: solda sayfa rayı, üstte bağlantı şeridi, 1024x600 yatay ekran öncelikli */
-:root{color-scheme:light dark;--bg:light-dark(#e9edf2,#0a0d12);--panel:light-dark(#ffffff,#121821);--panel2:light-dark(#f3f5f8,#18202b);--line:light-dark(#d5dbe3,#243041);--ink:light-dark(#101823,#e8edf4);--mute:light-dark(#5b6878,#8b98aa);--acc:#ff4b2b;--ok:light-dark(#0b9b6d,#2fd39a);--warn:light-dark(#c77700,#ffb547);--bad:light-dark(#d1222f,#ff5864);--c1:#ff4b2b;--c2:light-dark(#1279d6,#4aa8ff);--c3:light-dark(#0b9b6d,#2fd39a);--c4:light-dark(#9a4dd6,#c58bff)}
+/* VOICE: araç içi ekran — sakin, net, gece sürüşüne uygun, büyük dokunma alanları
+   IDEA: Tesla benzeri sade arayüz: altta simge rıhtımı, üstte ince durum şeridi, tek vurgu rengi (mavi)
+   PICTURE: canvas ile çizilen kadranlar, 3D araç, canlı grafik
+   COLOUR and TYPE: siyaha yakın zemin, sakin kartlar, buz beyazı yazı; uyarılar için yalnızca sarı/kırmızı; Barlow Condensed rakamlar
+   LAYOUT: 1024x600 yatay ekran öncelikli; üst şerit 52 px, alt rıhtım 66 px */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eceef1,#050607);--panel:light-dark(#ffffff,#111316);--panel2:light-dark(#f1f3f6,#1a1d22);--line:light-dark(#dfe3e8,#23272e);
+ --ink:light-dark(#101317,#f0f2f5);--mute:light-dark(#5b6370,#8c939e);--acc:light-dark(#2b5fdc,#4f86ff);
+ --ok:light-dark(#08875d,#34d07c);--warn:light-dark(#b06800,#ffb340);--bad:light-dark(#cf1f2c,#ff4d5a);
+ --c1:light-dark(#e0482b,#ff6a3d);--c2:light-dark(#1f6fd1,#56a8ff);--c3:light-dark(#08875d,#34d07c);--c4:light-dark(#8a46cc,#c08bff);
+ --r:18px;--top:52px;--dock:66px;--pad:12px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .num{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:60px minmax(0,1fr);height:100vh;height:100dvh}
-.top{grid-column:2;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
-.brand{font:700 22px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em;white-space:nowrap}
-.brand small{display:block;font:500 12px/1.2 Barlow,sans-serif;color:var(--mute);letter-spacing:0}
-.pill{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--panel2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
-.dot.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
+/* ---- iskelet ---- */
+.app{display:grid;grid-template-rows:var(--top) minmax(0,1fr) var(--dock);height:100vh;height:100dvh}
+.top{display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:8px;font:600 17px/1 Barlow,sans-serif;white-space:nowrap}
+.brand svg{width:26px;height:26px;flex:none}
+.brand small{font-size:13px;font-weight:500;color:var(--mute)}
+.pill{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:99px;background:var(--panel2);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px}
+#stxt{overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
 .dot.wait{background:var(--warn);animation:bl 1s infinite}
 @keyframes bl{50%{opacity:.3}}
 .sp{flex:1}
-.meta{font-size:14px;color:var(--mute);white-space:nowrap}
-.meta b{color:var(--ink);font:600 18px "Barlow Condensed",sans-serif}
-.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:600;white-space:nowrap}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,var(--line))}
+.tstat{display:flex;align-items:baseline;gap:5px;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.tstat b{font:600 19px "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.tstat svg{width:18px;height:18px;align-self:center;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tmil{color:var(--warn);display:flex;align-items:center}.tmil svg{width:26px;height:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--panel2);font-weight:600;white-space:nowrap;text-align:center}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.danger{color:var(--bad)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.rail{grid-row:1/3;display:flex;flex-direction:column;gap:4px;padding:8px 6px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto}
-.rail .logo{height:40px;display:grid;place-items:center;margin-bottom:2px}
-.rail button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:12.5px;font-weight:600;line-height:1.1;text-align:center;min-height:54px}
-.rail button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rail button[aria-current=page]{background:var(--panel2);color:var(--ink);box-shadow:inset 3px 0 0 var(--acc)}
-main{grid-column:2;overflow:auto;padding:16px 18px 24px}
+.btn:active{filter:brightness(1.15)}
+#langBtn{min-width:52px;padding:0 10px;background:none;color:var(--mute)}
+#cbtn{min-width:96px}
+/* alt rıhtım */
+.dock{display:flex;justify-content:center;gap:4px;padding:5px 10px 7px;background:var(--panel);border-top:1px solid var(--line)}
+.dock button{flex:1 1 0;max-width:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:14px;background:none;color:var(--mute);font-size:12.5px;font-weight:600;line-height:1.1;position:relative;white-space:nowrap}
+.dock button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dock button[aria-current=page]{color:var(--ink);background:var(--panel2)}
+.dock button[aria-current=page] svg{stroke:var(--acc)}
+.dock .badge{position:absolute;top:5px;left:calc(50% + 7px);width:11px;height:11px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--panel)}
+main{overflow:auto;padding:var(--pad) 14px;overscroll-behavior:contain;scroll-padding-top:64px}
 .page{display:none}.page.on{display:block}
-h2{font:700 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
-.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+/* ---- sayfa başlığı ve bölüm gezintisi ---- */
+.ph{position:sticky;top:calc(-1 * var(--pad));z-index:6;display:flex;align-items:center;gap:12px;background:var(--bg);margin:calc(-1 * var(--pad)) -14px 10px;padding:8px 14px}
+.ph h2{margin:0;font:600 23px/1.1 Barlow,sans-serif;white-space:nowrap}
+.ph .sub{margin:0;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.secnav{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px 0}
+.secnav::-webkit-scrollbar{display:none}
+.secnav button{flex:none;min-height:44px;padding:0 15px;border-radius:99px;border:0;background:var(--panel2);color:var(--mute);font-size:14.5px;font-weight:600;white-space:nowrap}
+.secnav button:active{color:var(--ink)}
+/* ---- kartlar ---- */
+.card{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:var(--r);padding:14px 16px;scroll-margin-top:66px}
+.ch{display:flex;align-items:center;gap:8px;min-height:44px;margin:-6px 0 8px}
+.ch h3{margin:0;font:600 17px/1.2 Barlow,sans-serif}
+.ch .tag{margin-left:2px}
+.ib{flex:none;width:44px;height:44px;margin:0 -10px 0 -6px;border:0;background:none;display:grid;place-items:center;color:var(--mute)}
+.ib::before{content:"i";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.6px solid currentColor;font:700 13px/1 Georgia,serif}
+.ib[aria-expanded=true]{color:var(--acc)}
+.hint{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--panel2);color:var(--mute);font-size:14px;line-height:1.45}
+.hint b{color:var(--ink)}
+.note{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.full{grid-column:1/-1}
+.stack>*+*{margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+/* büyük sayı */
+.kpi{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.kpi b,.big{font:500 58px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi small,.big small{font:500 16px Barlow,sans-serif;color:var(--mute);margin-left:6px;letter-spacing:0}
+.kpi .l{flex-basis:100%;font-size:13.5px;color:var(--mute);margin-bottom:2px}
+/* ikincil değerler */
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px}
+.kv>div{background:var(--panel2);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.kv span{display:block;font-size:12.5px;line-height:1.25;color:var(--mute);margin-bottom:1px}
+.kv b{font:600 23px/1.15 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.kv.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kv.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel2);white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.no{color:var(--warn)}.tag.bad{color:var(--bad)}.tag.wait{color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;font-weight:600;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+select.s{min-height:44px;border-radius:12px;border:0;background:var(--panel2);padding:0 12px;font-size:15px}
+.fld{display:grid;gap:6px;margin-bottom:14px}
+.fld>span{font-weight:600;font-size:15px}
+.fld small{color:var(--mute);font-size:13px;line-height:1.35}
+.fld input[type=number],.fld input[type=text]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 12px;font-size:16px;width:100%}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:4px 8px;border-radius:12px;background:var(--panel2);font-size:14.5px;font-weight:600;cursor:pointer;line-height:1.2;color:var(--mute)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
+.seg label:has(input:focus-visible){outline:3px solid var(--acc)}
+details.more{scroll-margin-top:66px;border-radius:var(--r);background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+details.more>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;font:600 17px Barlow,sans-serif;cursor:pointer}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+details.more[open]>summary::after{transform:rotate(-135deg)}
+details.more>summary small{font:400 13.5px Barlow,sans-serif;color:var(--mute)}
+details.more>.in{padding:0 16px 16px}
+.empty{padding:36px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:var(--r)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.scene{position:relative;border-radius:var(--r);overflow:hidden;background:var(--bg);min-height:0;touch-action:none}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+.scene .hint2{position:absolute;right:12px;bottom:8px;font-size:12px;color:var(--mute);pointer-events:none}
+.scene .nogl{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
+.cfig{position:relative;height:200px}
+.cfig canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
- .app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 64px}
- .top{grid-column:1;padding:0 10px;gap:8px}.brand small,.meta.hz{display:none}
- .rail{grid-row:3;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:4px;overflow-x:auto}
- .rail .logo{display:none}.rail button{flex:none;width:76px;min-height:54px;font-size:11.5px}
- .rail button[aria-current=page]{box-shadow:inset 0 3px 0 var(--acc)}
- main{grid-column:1;padding:12px}
+ :root{--top:54px;--dock:64px;--pad:10px}
+ .g3,.g2{grid-template-columns:minmax(0,1fr)}
+ .top{gap:8px;padding:0 8px}.brand b,.brand small,.tstat.amb{display:none}.pill{max-width:150px}
+ .dock{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:4px}
+ .dock button{flex:0 0 74px;font-size:11.5px}
+ main{padding:var(--pad) 10px 14px}
+ .ph{margin:calc(-1 * var(--pad)) -10px 10px;padding:8px 10px;flex-wrap:wrap;gap:6px 10px}
+ .ph .secnav{flex-basis:100%;order:3}
+ .kv.c3,.kv.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpi b,.big{font-size:50px}
+ table.stack thead{display:none}
+ table.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+ table.stack td{border:0;padding:2px 0}
+ table.stack td:first-child{grid-column:1/-1;font-weight:600}
 }
-@media(max-width:520px){.meta{display:none}.brand{font-size:19px}}
+@media(max-width:430px){.top{gap:6px}#langBtn{min-width:44px;padding:0 6px}.tstat svg{display:none}.tstat b{font-size:17px}.pill{max-width:112px;padding:0 10px}#cbtn{min-width:70px;padding:0 12px}}
 </style>
 <div class="app">
-<nav class="rail" id="rail" aria-label="Sayfalar">
- <div class="logo"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><path d="M8 30A15 15 0 0 1 28 9" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M20 22L30 12" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="22" r="3.5" fill="var(--acc)"/></svg></div>
- <button data-p="dash" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg>Gösterge</button>
- <button data-p="live"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Canlı veri</button>
- <button data-p="fuel"><svg viewBox="0 0 24 24"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M5 10h9M14 8l3 2v7a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>Yakıt & yol</button>
- <button data-p="smart"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/><circle cx="19" cy="6" r="1.6"/></svg>Analiz</button>
- <button data-p="dtc"><svg viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Arızalar</button>
- <button data-p="chart"><svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>Kayıt</button>
- <button data-p="info"><svg viewBox="0 0 24 24"><path d="M3 15l2-6a2 2 0 0 1 2-1.4h10A2 2 0 0 1 19 9l2 6v3H3z"/><circle cx="7" cy="15" r="1.3"/><circle cx="17" cy="15" r="1.3"/></svg>Araç</button>
- <button data-p="console"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Konsol</button>
- <button data-p="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>Ayarlar</button>
-</nav>
 <header class="top">
- <div class="brand">Corsa D · 1.2<small>A12XER · OBD-II</small></div>
+ <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="21" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><path d="M8 29A15 15 0 0 1 28 8" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M20 21L29 12" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="21" r="3.5" fill="var(--acc)"/></svg><b>Corsa D</b><small>1.2 A12XER</small></div>
  <div class="pill" id="stat" role="status"><span class="dot" id="sdot"></span><span id="stxt">Bağlı değil</span></div>
  <div class="sp"></div>
- <div class="meta">Akü <b class="num" id="hrv">—</b></div>
- <div class="meta hz">Hız <b class="num" id="hhz">—</b> sorgu/sn</div>
- <button class="btn" id="langBtn" style="min-width:52px;padding:0 10px" aria-label="English" title="English">EN</button>
+ <span class="tmil" id="hmil" hidden title="Motor arıza lambası yanıyor" aria-label="Motor arıza lambası yanıyor"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 26V15h4l3-4h10l3 4h4v11z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M4 18v6M36 18v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+ <div class="tstat amb" title="Dış hava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 10v6"/></svg><b class="num" id="hamb">—</b></div>
+ <div class="tstat" title="Akü"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M7 7V5h3v2M14 7V5h3v2M7 13h3M15.5 11.5v3M14 13h3"/></svg><b class="num" id="hrv">—</b></div>
+ <button class="btn" id="langBtn" aria-label="English" title="English">EN</button>
  <button class="btn pri" id="cbtn">Bağlan</button>
 </header>
 <main id="main">
 
 <style>
-.dash2{display:grid;grid-template-columns:minmax(220px,260px) minmax(0,1fr) minmax(250px,290px);gap:12px;height:calc(100dvh - 60px - 32px);min-height:420px}
-.dash2.nocar{grid-template-columns:minmax(240px,300px) minmax(0,1fr)}
+/* ---- Sürüş ---- */
+.dash2{display:grid;grid-template-columns:292px minmax(0,1fr) 300px;gap:12px;height:calc(100dvh - var(--top) - var(--dock) - 2 * var(--pad));min-height:420px}
+.dash2.nocar{grid-template-columns:340px minmax(0,1fr)}
 .dash2.nocar .scene{display:none}
 .dash2.nocar .tcol{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
-.dpanel{display:flex;flex-direction:column;gap:8px;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.drive{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:var(--r);padding:12px 16px 14px}
 .gearrow{display:flex;gap:4px;align-items:center}
-.gearrow span{flex:1;text-align:center;font:600 19px/34px "Barlow Condensed",sans-serif;border-radius:8px;color:var(--mute)}
+.gearrow span{flex:1;text-align:center;font:600 18px/34px "Barlow Condensed",sans-serif;border-radius:9px;color:var(--mute)}
 .gearrow span.on{background:var(--ink);color:var(--bg)}
-.spd{display:flex;align-items:baseline;gap:6px}
-.spd b{font:700 96px/.92 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.spd span{font-size:17px;color:var(--mute)}
-.rpm{position:relative;height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}
-.rpm i{position:absolute;inset:0 auto 0 0;width:0;border-radius:5px;background:linear-gradient(90deg,var(--c2),var(--ink) 70%,var(--bad));transition:width .12s linear}
-.rpml{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
-.rpml b{color:var(--ink);font:600 18px "Barlow Condensed",sans-serif}
-.drows{display:grid}
-.drow{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
-.drow:last-child{border-bottom:0}
-.drow .l{color:var(--mute)}.drow .v{font:600 24px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.drow.warn .v{color:var(--warn)}.drow.bad .v{color:var(--bad)}
-.warns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
-.wchip{font-size:13.5px;font-weight:600;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
-.wchip.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
-.wchip.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.scene{position:relative;border-radius:16px;overflow:hidden;background:var(--bg);min-height:0;touch-action:none}
-.dash2 .scene{border:1px solid var(--line)}
-.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
-.scene .hint{position:absolute;right:12px;bottom:8px;font-size:12px;color:var(--mute);pointer-events:none}
-.scene .nogl{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
+.spd{margin:auto 0;text-align:center;padding:6px 0}
+.spd b{display:block;font:500 132px/.86 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.spd span{display:block;margin-top:6px;font-size:15px;color:var(--mute)}
+.rpm{position:relative;height:8px;border-radius:4px;background:var(--panel2);overflow:hidden}
+.rpm i{position:absolute;inset:0 auto 0 0;width:0;border-radius:4px;background:var(--acc);transition:width .12s linear}
+.rpm::after{content:"";position:absolute;left:88.57%;right:0;top:0;bottom:0;background:color-mix(in srgb,var(--bad) 60%,transparent)}
+.rpml{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font-size:13.5px;color:var(--mute)}
+.rpml b{color:var(--ink);font:600 20px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.warns{display:flex;flex-direction:column;gap:6px;margin-top:12px;min-height:0;overflow:hidden}
+.wchip{font-size:14px;font-weight:600;line-height:1.25;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.wchip.bad{background:color-mix(in srgb,var(--bad) 17%,transparent);color:var(--bad)}
+.wchip.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 .tcol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px;min-height:0}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:0}
-.tile .l{font-size:14px;color:var(--mute);line-height:1.2}
-.tile .v{font:600 42px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.tile .u{font-size:14px;color:var(--mute);margin-left:3px}
+.tile{position:relative;background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:16px;padding:11px 13px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:0;overflow:hidden}
+.tile .l{font-size:13.5px;color:var(--mute);line-height:1.2}
+.tile .v{font:500 40px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tile .u{font-size:14px;color:var(--mute);margin-left:4px}
+.tile .s{font-size:12.5px;color:var(--mute);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tb{height:5px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.tile .tb i{display:block;height:100%;width:0;background:var(--acc);border-radius:3px;transition:width .4s}
 .tile.na .v{color:var(--mute)}
-.tile.warn{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
-.tile.bad{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
-.tile.bad .v{color:var(--bad)}
-.demo-note{display:none}
-@media(max-height:560px){.spd b{font-size:78px}.drow{padding:5px 0}.tile .v{font-size:28px}}
-@media(max-width:900px){.dash2,.dash2.nocar{height:auto;grid-template-columns:minmax(0,1fr)}.dash2 .scene{height:230px;order:-1}.tcol,.dash2.nocar .tcol{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}.tile{min-height:84px}}
+.tile.warn{box-shadow:inset 0 0 0 2px var(--warn)}.tile.warn .v{color:var(--warn)}
+.tile.bad{box-shadow:inset 0 0 0 2px var(--bad)}.tile.bad .v{color:var(--bad)}
+@media(max-height:560px){.spd b{font-size:104px}.tile .v{font-size:32px}}
+@media(max-width:760px){.dash2,.dash2.nocar{height:auto;grid-template-columns:minmax(0,1fr);min-height:0}.dash2 .scene{height:210px}.drive{min-height:300px}
+ .tcol,.dash2.nocar .tcol{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}.tile{min-height:96px}}
+/* ---- Kadranlar ---- */
+.gz{display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 124px;gap:10px;height:calc(100dvh - var(--top) - var(--dock) - 2 * var(--pad));min-height:420px}
+.gc{position:relative;min-height:0;background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:var(--r);overflow:hidden}
+.gc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gmid{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;min-height:0}
+.gsm{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-height:0}
+@media(max-width:760px){.gz{height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}
+ .gz>.gc{grid-column:1/-1;height:min(92vw,380px)}.gmid{grid-column:1/-1;grid-template-rows:none;grid-template-columns:repeat(2,minmax(0,1fr))}.gmid .gc{height:150px}
+ .gsm{grid-template-columns:repeat(2,minmax(0,1fr))}.gsm .gc{height:120px}}
+/* ---- Yolculuk & Yakıt ---- */
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.g4 .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ideal{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.ideal .kv{margin-top:0}
+.kv.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.spark{position:relative;height:64px;margin-top:12px}.spark canvas{position:absolute;inset:0 0 16px;width:100%;height:calc(100% - 16px)}.spark span{position:absolute;left:0;bottom:0;font-size:12px;color:var(--mute)}
+.ihead{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:6px}
+.trim{display:grid;grid-template-columns:8em minmax(0,1fr) 4.2em;align-items:center;gap:10px;margin:8px 0;font-size:14.5px}
+.trim .t{position:relative;height:14px;background:var(--panel2);border-radius:7px}
+.trim .t::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mute)}
+.trim .t i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--acc)}
+.trim b{text-align:right;font:600 19px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.ideal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.g4{grid-template-columns:minmax(0,1fr)}}
+/* ---- Sağlık & Arızalar ---- */
+.hhero{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:center}
+.hhero .scene{height:200px;border-radius:14px}
+.mil{display:flex;align-items:center;gap:12px;font-size:17px;min-height:44px}
+.mil svg{width:40px;height:40px;flex:none}
+.dtcl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dtcl li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:baseline;background:var(--panel2);border-radius:12px;padding:9px 12px;font-size:14.5px;line-height:1.3}
+.dtcl b{font:700 21px "Barlow Condensed",sans-serif;color:var(--bad)}
+.dtcl.p b{color:var(--warn)}
+.mon{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;align-items:center}
+.hl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;background:var(--panel2);border-radius:12px;align-items:center}
+.hl li>span:first-child{font-weight:600}
+.hl small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.35}
+.insp{border-radius:12px;padding:12px 14px;background:var(--panel2);border-left:5px solid var(--ok)}
+.insp.no{border-left-color:var(--warn)}.insp.bad{border-left-color:var(--bad)}.insp b{font-size:18px}.insp ul{margin:6px 0 0;padding-left:1.2em}.insp p{margin:6px 0 0}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.mini div{background:var(--panel2);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--mute)}
+.mini span{display:block;font-size:12.5px}.mini b{font:600 23px "Barlow Condensed",sans-serif;color:var(--ink)}
+.trg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trc{background:var(--panel2);border-radius:12px;padding:8px 10px;color:var(--mute);font-size:14px}
+.trc span{display:block;font-size:12.5px}.trc b{font:600 23px "Barlow Condensed",sans-serif;color:var(--ink)}
+.trc canvas{display:block;width:100%;height:44px;margin-top:4px}
+@media(max-width:900px){.hl{grid-template-columns:minmax(0,1fr)}.trg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hhero{grid-template-columns:minmax(0,1fr)}.hhero .scene{height:180px}.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---- Kayıt ---- */
+.csel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.csel label{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:12px;padding:2px 4px 2px 12px}
+.csel i{width:12px;height:12px;border-radius:3px;flex:none}
+.csel select{flex:1;min-height:42px;border:0;background:transparent;font-size:14.5px}
+.fig{position:relative;height:min(46vh,380px);min-height:220px;background:var(--panel2);border-radius:14px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14.5px}
+.leg b{font:600 20px "Barlow Condensed",sans-serif}
+.rec{color:var(--bad);font-weight:600}
+.bbw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.bbl{display:grid;gap:6px;max-height:300px;overflow:auto;align-content:start}
+.bbi{display:grid;text-align:left;gap:2px;padding:10px 12px;border-radius:12px;border:0;background:var(--panel2);min-height:44px}
+.bbi span{font-size:13px;color:var(--mute)}.bbi.on{box-shadow:inset 0 0 0 2px var(--acc)}
+@media(max-width:820px){.csel{grid-template-columns:repeat(2,minmax(0,1fr))}.bbw{grid-template-columns:minmax(0,1fr)}}
+/* ---- Canlı veri ---- */
+.ph input[type=search]{flex:1 1 200px;min-height:44px;border-radius:12px;border:0;background:var(--panel2);padding:0 14px;font-size:16px}
+.grp{margin:16px 0 8px;font:600 14px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.grp:first-child{margin-top:4px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.lc{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:14px;padding:10px 12px}
+.lc .n{font-size:13.5px;color:var(--mute);line-height:1.25;min-height:2.5em}
+.lc .v{font:500 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.lc .v small{font:500 14px Barlow,sans-serif;color:var(--mute);margin-left:4px}
+.lc .mm{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:6px}
+.bar{height:5px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+/* ---- Aracım ---- */
+.ihero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.ihero .scene{min-height:330px}
+.paints{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.paints button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);padding:0}
+.paints button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
+.ilist{display:grid;grid-template-columns:10em minmax(0,1fr);gap:8px 14px;font-size:15px;margin:0}
+.ilist dt{color:var(--mute)}.ilist dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--panel2)}
+.chip b{font-family:"Barlow Condensed",sans-serif;margin-right:4px;color:var(--acc)}
+.scope{margin:0;padding-left:1.2em}.scope li{margin:5px 0}
+@media(max-width:760px){.ihero{grid-template-columns:minmax(0,1fr)}.ihero .scene{min-height:240px}.ilist{grid-template-columns:minmax(0,1fr)}.ilist dd{margin-bottom:6px}}
+/* ---- Ayarlar ---- */
+.term{height:min(40vh,300px);min-height:200px;overflow:auto;background:#06080b;color:#cfe3d6;border-radius:12px;padding:12px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.term .o{color:#7fb7ff}.term .e{color:#ff7b84}
+.cin{display:flex;gap:8px;margin-top:10px}
+.cin input{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 12px;font:16px ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}
+.qk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.qk button{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var(--panel2);font:14px ui-monospace,Menlo,Consolas,monospace}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px}
+.steps{margin:0;padding-left:1.3em}.steps li{margin:6px 0}
+@media(max-width:820px){.f3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.f3{grid-template-columns:minmax(0,1fr)}}
 </style>
+
 <section class="page on" id="p-dash">
  <div class="dash2" id="dash2">
-  <div class="dpanel">
+  <div class="drive">
    <div class="gearrow" id="gears" aria-label="Tahmini vites"><span>N</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
    <div class="spd"><b class="num" id="dSpd">0</b><span>km/s</span></div>
    <div class="rpm"><i id="rpmFill"></i></div>
    <div class="rpml"><span><b class="num" id="dRpm">—</b> dev/dk</span><span>vites tahmini</span></div>
-   <div class="drows">
-    <div class="drow" data-k="05"><span class="l">Motor sıcaklığı</span><span><span class="v">—</span> °C</span></div>
-    <div class="drow" data-k="RV"><span class="l">Akü</span><span><span class="v">—</span> V</span></div>
-    <div class="drow" data-k="CONS"><span class="l">Anlık tüketim</span><span><span class="v">—</span> <span class="u">L/100</span></span></div>
-   </div>
    <div class="warns" id="warns"></div>
   </div>
-  <div class="scene" id="sceneDash"><div class="hint">Sürükleyip çevirin</div></div>
+  <div class="scene" id="sceneDash"><div class="hint2">Sürükleyip çevirin</div></div>
   <div class="tcol">
-   <div class="tile" data-k="RANGE"><div class="l">Menzil</div><div><span class="v">—</span><span class="u">km</span></div></div>
-   <div class="tile" data-k="2F"><div class="l">Yakıt</div><div><span class="v">—</span><span class="u">%</span></div></div>
-   <div class="tile" data-k="TAVG"><div class="l">Ortalama</div><div><span class="v">—</span><span class="u">L/100</span></div></div>
-   <div class="tile" data-k="TKM"><div class="l">Bu yolculuk</div><div><span class="v">—</span><span class="u">km</span></div></div>
-   <div class="tile" data-k="11"><div class="l">Gaz</div><div><span class="v">—</span><span class="u">%</span></div></div>
-   <div class="tile" data-k="04"><div class="l">Motor yükü</div><div><span class="v">—</span><span class="u">%</span></div></div>
+   <div class="tile" data-k="RANGE"><div class="l">Menzil</div><div><span class="v">—</span><span class="u">km</span></div><div class="tb"><i id="dFuelBar"></i></div><div class="s">Depo <span data-k="2F">—</span> %</div></div>
+   <div class="tile" data-k="CONS"><div class="l">Anlık tüketim</div><div><span class="v">—</span><span class="u">L/100</span></div><div class="s" id="dConsS">—</div></div>
+   <div class="tile" data-k="TAVG"><div class="l">Ortalama</div><div><span class="v">—</span><span class="u">L/100</span></div><div class="s">bu yolculuk</div></div>
+   <div class="tile" data-k="05"><div class="l">Motor sıcaklığı</div><div><span class="v">—</span><span class="u">°C</span></div><div class="s" id="dCoolS">—</div></div>
+   <div class="tile" data-k="TKM"><div class="l">Yolculuk</div><div><span class="v">—</span><span class="u">km</span></div><div class="s" id="dTime">—</div></div>
+   <div class="tile" id="dScoreT"><div class="l">Sürüş puanı</div><div><span class="v num" id="dScore">—</span><span class="u">/ 100</span></div><div class="s" id="dScoreS">—</div></div>
   </div>
  </div>
- <p class="demo-note" id="demoNote" hidden>Demo modu: değerler araçtan değil, sahte bir sürüş döngüsünden geliyor.</p>
 </section>
 
-<style>
-.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.tools input[type=search]{flex:1 1 220px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-size:16px}
-.grp{margin:16px 0 8px;font:600 15px Barlow,sans-serif;color:var(--mute)}
-.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.lc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.lc .n{font-size:14px;color:var(--mute);line-height:1.25;min-height:2.5em}
-.lc .v{font:600 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.lc .v small{font:500 14px Barlow,sans-serif;color:var(--mute);margin-left:4px}
-.lc .mm{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:6px}
-.bar{height:5px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--c2);width:0;transition:width .25s}
-.empty{padding:40px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
-.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
-</style>
-<section class="page" id="p-live">
- <h2>Canlı veri</h2>
- <p class="sub" id="liveSub">Araç bağlanınca motor beyninin desteklediği tüm standart OBD-II verileri burada listelenir.</p>
- <div class="tools"><input type="search" id="lq" placeholder="Veri ara (ör. sıcaklık, O2, gaz)" aria-label="Veri ara"><button class="btn" id="lreset">Min/maks sıfırla</button></div>
- <div id="liveBox"><div class="empty"><b>Henüz veri yok</b>Üstteki “Bağlan” düğmesine basın. Adaptörünüz yoksa Ayarlar’dan Demo modunu seçin.</div></div>
+<section class="page" id="p-gauges">
+ <div hidden><span data-k="0C"></span><span data-k="0D"></span><span data-k="05"></span><span data-k="0F"></span><span data-k="04"></span><span data-k="0B"></span><span data-k="06"></span><span data-k="07"></span></div>
+ <div class="gz" id="gz">
+  <div class="gc"><canvas data-g="rpm" role="img" aria-label="Devir göstergesi"></canvas></div>
+  <div class="gmid">
+   <div class="gc"><canvas data-g="cool" role="img" aria-label="Motor sıcaklığı göstergesi"></canvas></div>
+   <div class="gc"><canvas data-g="volt" role="img" aria-label="Akü ve şarj göstergesi"></canvas></div>
+  </div>
+  <div class="gc"><canvas data-g="spd" role="img" aria-label="Hız göstergesi"></canvas></div>
+  <div class="gsm">
+   <div class="gc"><canvas data-g="load" role="img" aria-label="Motor yükü göstergesi"></canvas></div>
+   <div class="gc"><canvas data-g="map" role="img" aria-label="Manifold basıncı göstergesi"></canvas></div>
+   <div class="gc"><canvas data-g="iat" role="img" aria-label="Emme havası sıcaklığı göstergesi"></canvas></div>
+   <div class="gc"><canvas data-g="trim" role="img" aria-label="Yakıt düzeltmesi göstergesi"></canvas></div>
+  </div>
+ </div>
 </section>
 
-<style>
-.fgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
-.big{font:700 clamp(54px,8vw,92px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.big small{font:500 20px Barlow,sans-serif;color:var(--mute);margin-left:6px}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
-.kv div{background:var(--panel2);border-radius:10px;padding:8px 10px}
-.kv span{display:block;font-size:13px;color:var(--mute)}
-.kv b{font:600 24px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.trim{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;align-items:center;gap:10px;margin:10px 0;font-size:14.5px}
-.trim .t{position:relative;height:16px;background:var(--panel2);border-radius:8px}
-.trim .t::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mute)}
-.trim .t i{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--c2)}
-.trim b{text-align:right;font:600 18px "Barlow Condensed",sans-serif}
-.note{font-size:13px;color:var(--mute);margin-top:10px}
-@media(max-width:820px){.fgrid{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
 <section class="page" id="p-fuel">
- <div class="fgrid">
+ <div class="ph"><h2>Yolculuk &amp; Yakıt</h2><nav class="secnav" aria-label="Bölümler"><button data-t="c-sum">Özet</button><button data-t="c-ideal">İdeal hız</button><button data-t="c-pv">Peygamber Vitesi</button><button data-t="c-road">Yol tipi</button><button data-t="c-tank">Depo</button><button data-t="c-map">Çalışma haritası</button></nav></div>
+ <div class="stack">
+ <div class="g4" id="c-sum" style="scroll-margin-top:66px">
   <div class="card">
-   <h2>Anlık tüketim</h2>
+   <div class="ch"><h3>Anlık tüketim</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
+   <p class="hint" hidden>Bu motorda hava akış sensörü (MAF) yok; tüketim manifold basıncı, devir ve emme havası sıcaklığından hesaplanır. “Depo doldurdum” ile gerçek dolumlara göre kendiliğinden düzeltilir.</p>
    <div class="big" id="fBig">—<small>L/100 km</small></div>
-   <div class="kv">
-    <div><span>Saatlik</span><b data-k="LH">—</b> L/sa</div>
-    <div><span>Komut λ</span><b data-k="44">—</b></div>
-    <div><span>Yakıt seviyesi</span><b data-k="2F">—</b> %</div>
-   </div>
-   <p class="note">Bu motorda hava akış sensörü (MAF) olmayabilir; tüketim manifold basıncı, devir ve emme havası sıcaklığından tahmin edilir. Ayarlar’daki “volumetrik verim” ile gerçek depo dolumuna göre kalibre edebilirsiniz.</p>
+   <div class="kv"><div><span>Saatlik</span><b data-k="LH">—</b> L/sa</div><div><span>Depo</span><b data-k="2F">—</b> %</div></div>
+   <div class="spark"><canvas id="fSpark"></canvas><span>son 2 dk · L/sa</span></div>
   </div>
   <div class="card">
-   <div class="row" style="justify-content:space-between;margin:0"><h2>Yolculuk</h2><button class="btn" id="tripReset">Sıfırla</button></div>
-   <div class="kv">
-    <div><span>Mesafe</span><b id="tKm">0,0</b> km</div>
-    <div><span>Süre</span><b id="tTime">0:00</b></div>
-    <div><span>Yakıt</span><b id="tL">0,00</b> L</div>
-    <div><span>Ortalama</span><b id="tAvg">—</b> L/100</div>
-    <div><span>Ort. hız</span><b id="tAvs">—</b> km/s</div>
-    <div><span>Maks. hız</span><b id="tMax">0</b> km/s</div>
-   </div>
+   <div class="ch"><h3>Yolculuk</h3><span class="sp"></span><button class="btn" id="tripReset">Sıfırla</button></div>
+   <div class="kpi"><span class="l">Ortalama tüketim</span><b id="tAvg">—</b><small>L/100</small></div>
+   <div class="kv"><div><span>Mesafe</span><b id="tKm">0,0</b> km</div><div><span>Süre</span><b id="tTime">0:00</b></div><div><span>Yakıt</span><b id="tL">0,00</b> L</div><div><span>Ort. hız</span><b id="tAvs">—</b> km/s</div></div>
+   <p class="note">Maks. hız <b id="tMax">0</b> km/s</p>
   </div>
   <div class="card">
-   <h2>Yakıt düzeltmeleri</h2>
-   <div class="trim" data-trim="06"><span>Kısa (STFT)</span><div class="t"><i></i></div><b>—</b></div>
-   <div class="trim" data-trim="07"><span>Uzun (LTFT)</span><div class="t"><i></i></div><b>—</b></div>
-   <p class="note">±%10 içinde normal. Uzun süreli değer sürekli +%10 üstündeyse vakum kaçağı veya zayıf yakıt basıncı, −%10 altındaysa zengin karışım şüphesi.</p>
+   <div class="ch"><h3>Menzil ve maliyet</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
+   <p class="hint" hidden><span id="aRangeNote"></span> Benzin fiyatını Ayarlar’dan girerseniz maliyet de hesaplanır.</p>
+   <div class="kpi"><span class="l">Tahmini menzil</span><b id="aRange">—</b><small>km</small></div>
+   <div class="kv"><div><span>Depoda</span><b id="aLit">—</b> L</div><div><span>Maliyet</span><b id="aCost">—</b></div><div><span>Rölantide</span><b id="aIdleL">0,00</b> L</div><div><span>CO₂</span><b id="aCo2">0,0</b> kg</div></div>
   </div>
   <div class="card">
-   <h2>Karışım ve sensörler</h2>
-   <div class="kv">
-    <div><span>Yakıt sistemi</span><b data-k="03" style="font-size:17px">—</b></div>
-    <div><span>O2 ön (B1S1)</span><b data-k="14">—</b> V</div>
-    <div><span>O2 arka (B1S2)</span><b data-k="15">—</b> V</div>
-    <div><span>Katalizör sıc.</span><b data-k="3C">—</b> °C</div>
-    <div><span>Kanister tahliye</span><b data-k="2E">—</b> %</div>
-    <div><span>Barometre</span><b data-k="33">—</b> kPa</div>
-   </div>
-  </div>
- </div>
-</section>
-
-<style>
-.dtcl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.dtcl li{display:grid;grid-template-columns:6em minmax(0,1fr);gap:10px;align-items:baseline;background:var(--panel2);border-radius:10px;padding:10px 12px}
-.dtcl b{font:700 22px "Barlow Condensed",sans-serif;color:var(--bad)}
-.dtcl .p b{color:var(--warn)}
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.card h3{margin:0 0 10px;font:600 18px Barlow,sans-serif}
-.mon{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px}
-.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel2);white-space:nowrap}
-.tag.ok{color:var(--ok)}.tag.no{color:var(--warn)}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
-td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mil{display:flex;align-items:center;gap:12px;font-size:17px}
-.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center;margin-bottom:14px}
-.hero .scene{height:clamp(220px,40vh,330px)}
-.paints{display:flex;flex-wrap:wrap;gap:10px}
-.paints button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);padding:0}
-.paints button[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
-.mil svg{width:40px;height:40px}
-@media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}.cols2{grid-template-columns:minmax(0,1fr)}}
-</style>
-<style>
-.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.ideal{display:flex;flex-wrap:wrap;gap:12px 36px;align-items:flex-end}
-.kpi span{display:block;font-size:14px;color:var(--mute)}
-.kpi b{font:700 clamp(48px,7vw,72px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.kpi.s b{font-size:clamp(32px,4vw,44px)}
-.kpi small{color:var(--mute);font-size:16px;margin-left:4px}
-.cfig{position:relative;height:210px;margin:12px 0}
-.cfig canvas{position:absolute;inset:0;width:100%;height:100%}
-.hl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.hl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 12px;background:var(--panel2);border-radius:10px;align-items:center}
-.hl small{grid-column:1/-1;color:var(--mute);font-size:13.5px}
-.tag.bad{color:var(--bad)}.tag.wait{color:var(--mute)}
-.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.mini div{background:var(--panel2);border-radius:10px;padding:8px 10px}
-.mini span{display:block;font-size:13px;color:var(--mute)}
-.mini b{font:600 24px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.tbl td,.tbl th{font-size:15px}
-.trg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.trc{background:var(--panel2);border-radius:10px;padding:8px 10px}
-.trc span{display:block;font-size:13px;color:var(--mute)}.trc b{font:600 24px "Barlow Condensed",sans-serif}.trc small{color:var(--mute)}
-.trc canvas{display:block;width:100%;height:46px;margin-top:4px}
-.insp{border-radius:12px;padding:12px 14px;background:var(--panel2);border-left:5px solid var(--ok)}
-.insp.no{border-left-color:var(--warn)}.insp.bad{border-left-color:var(--bad)}.insp b{font-size:18px}.insp ul{margin:6px 0 0;padding-left:1.2em}.insp p{margin:6px 0 0}
-.bbl{display:grid;gap:6px;max-height:330px;overflow:auto;align-content:start}
-.bbi{display:grid;text-align:left;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);min-height:44px}
-.bbi span{font-size:13px;color:var(--mute)}.bbi.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.fld input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px;width:100%}
-@media(max-width:900px){.trg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-.secnav{position:sticky;top:-16px;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:-6px 0 8px;background:var(--bg);scrollbar-width:none}
-.secnav button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:14.5px;font-weight:600;white-space:nowrap}
-#p-smart .card{scroll-margin-top:64px}
-@media(max-width:900px){.agrid{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="page" id="p-smart">
- <h2>Analiz</h2>
- <p class="sub">Araçtan okunan verilerden hesaplanan bilgiler. Sabit hızla sürdükçe tahminler sizin arabanıza göre kalibre olur.</p>
- <div hidden><span data-k="47"></span><span data-k="49"></span><span data-k="4A"></span><span data-k="33"></span><span data-k="46"></span><span data-k="0E"></span><span data-k="14"></span><span data-k="15"></span><span data-k="2F"></span><span data-k="42"></span><span data-k="03"></span><span data-k="04"></span></div>
- <nav class="secnav" id="secnav" aria-label="Analiz bölümleri"><button data-t="c-ideal">İdeal hız</button><button data-t="c-score">Sürüş puanı</button><button data-t="c-range">Menzil</button><button data-t="c-perf">Performans</button><button data-t="c-health">Motor sağlığı</button><button data-t="c-pv">Peygamber Vitesi</button><button data-t="c-road">Yol tipi</button><button data-t="c-map">Çalışma haritası</button><button data-t="c-tank">Depo</button><button data-t="c-trend">Trendler</button></nav>
- <div class="agrid">
-  <div class="card" id="c-ideal" style="grid-column:1/-1">
-   <div class="ideal">
-    <div class="kpi"><span>Uzun yol ideal hızı</span><b id="aLong">—</b><small>km/s</small></div>
-    <div class="kpi s"><span>En ekonomik sabit hız</span><b id="aEco">—</b><small>km/s</small></div>
-    <div class="kpi s"><span>Kalibrasyon</span><b id="aCal">—</b></div>
-   </div>
-   <p class="note" id="aSrc" style="margin-top:8px"></p>
-   <div class="cfig"><canvas id="aChart"></canvas></div>
-   <table class="tbl stack"><thead><tr><th>Hız</th><th class="r">Tüketim</th><th class="r">100 km yakıt</th><th class="r">100 km süre</th><th class="r">100 km maliyet</th></tr></thead><tbody id="aTbl"></tbody></table>
-  </div>
-  <div class="card" id="c-score">
-   <div class="row" style="justify-content:space-between;margin:0"><h3 style="margin:0">Sürüş puanı (bu yolculuk)</h3><span class="score num" id="aScore" style="font:700 46px/1 'Barlow Condensed',sans-serif">—</span></div>
-   <div class="mini"><div><span>Sert kalkış</span><b id="aHa">0</b></div><div><span>Sert fren</span><b id="aHb">0</b></div><div><span>Rölantide</span><b id="aIdle">0</b></div></div>
+   <div class="ch"><h3>Sürüş puanı</h3></div>
+   <div class="kpi"><span class="l">Bu yolculuk</span><b class="score" id="aScore">—</b><small>/ 100</small></div>
+   <div class="kv c3"><div><span>Sert kalkış</span><b id="aHa">0</b></div><div><span>Sert fren</span><b id="aHb">0</b></div><div><span>Rölanti</span><b id="aIdle">0</b></div></div>
    <p class="note" id="aTip"></p>
   </div>
-  <div class="card" id="c-range">
-   <h3>Menzil ve maliyet</h3>
-   <div class="mini"><div><span>Tahmini menzil</span><b id="aRange">—</b> km</div><div><span>Depoda</span><b id="aLit">—</b> L</div><div><span>Yolculuk maliyeti</span><b id="aCost">—</b></div></div>
-   <div class="mini"><div><span>Rölantide yakıt</span><b id="aIdleL">0,00</b> L</div><div><span>Yolculuk CO₂</span><b id="aCo2">0,0</b> kg</div><div><span>Ortalama</span><b id="aAvg">—</b> L/100</div></div>
-   <p class="note" id="aRangeNote"></p>
+ </div>
+ <div class="card" id="c-ideal">
+  <div class="ch"><h3>İdeal seyir hızı</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
+  <p class="hint" hidden><span id="aSrc"></span></p>
+  <div class="ideal">
+   <div>
+    <div class="ihead"><div class="kpi"><span class="l">Uzun yol ideal hızı</span><b id="aLong">—</b><small>km/s</small></div>
+     <div class="kv c2" style="flex:1;min-width:220px"><div><span>En ekonomik</span><b id="aEco">—</b> km/s</div><div><span>Kalibrasyon</span><b id="aCal">—</b></div></div></div>
+    <div class="cfig"><canvas id="aChart"></canvas></div>
+   </div>
+   <div class="scroll"><table class="tbl stack"><thead><tr><th>Hız</th><th class="r">Tüketim</th><th class="r">100 km süre</th><th class="r">100 km maliyet</th></tr></thead><tbody id="aTbl"></tbody></table></div>
   </div>
-  <div class="card" id="c-perf">
-   <div class="row" style="justify-content:space-between;margin:0"><h3 style="margin:0">Performans</h3><button class="btn" id="aPerfReset">Sıfırla</button></div>
-   <div class="mini"><div><span>0–100 son</span><b id="p0">—</b> sn</div><div><span>0–100 en iyi</span><b id="p0b">—</b> sn</div><div><span>Tahmini güç</span><b id="pP">—</b> PS</div></div>
-   <div class="mini"><div><span>60–100 son</span><b id="p6">—</b> sn</div><div><span>60–100 en iyi</span><b id="p6b">—</b> sn</div><div><span>Durum</span><b id="pSt" style="font-size:17px">Hazır</b></div></div>
-   <p class="note">Durarak başlayın, tam gazla 100’e çıkın; süre kendiliğinden ölçülür. Hız verisi saniyede birkaç kez geldiği için ±0,3 sn pay vardır. Güç tekerden tahmindir (ağırlık, hava ve yuvarlanma direnci dahil). Yalnızca güvenli ve kapalı bir alanda deneyin.</p>
-  </div>
-  <div class="card" id="c-health">
-   <h3>Motor sağlığı</h3>
-   <ul class="hl" id="aHealth"></ul>
-  </div>
+ </div>
+ <div class="g2">
   <div class="card" id="c-pv">
-   <h3>Peygamber Vitesi</h3>
-   <p class="note" style="margin-top:0">Anadolu’da yokuş aşağı ya da yavaşlarken vitesi boşa almaya Peygamber Vitesi denir. Enjeksiyonlu motorda vitesteyken gazı bırakınca motor beyni yakıtı tamamen keser; boşta ise motor rölantide yakmaya devam eder.</p>
-   <div class="mini"><div><span>Motor freni (bu yolculuk)</span><b id="pvEb">0 sn</b></div><div><span>Kazanılan yakıt</span><b id="pvEbL">0,00</b> L</div><div><span>Kesilen yakıt durumu</span><b id="pvNow" style="font-size:17px">—</b></div></div>
-   <div class="mini"><div><span>Peygamber Vitesi’nde</span><b id="pvNb">0 sn</b></div><div><span>Boşa yanan yakıt</span><b id="pvNbL">0,00</b> L</div><div><span>&nbsp;</span><b></b></div></div>
-   <p class="note" id="pvAll"></p><p class="note" id="pvTip" style="color:var(--ink)"></p>
+   <div class="ch"><h3>Peygamber Vitesi</h3><span class="tag" id="pvNow" hidden></span><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
+   <p class="hint" hidden>Yokuş aşağı ya da yavaşlarken vitesi boşa almaya Peygamber Vitesi denir. Enjeksiyonlu motorda vitesteyken gazı bırakınca motor beyni yakıtı tamamen keser; boşta ise motor rölantide yakmaya devam eder.</p>
+   <div class="kv c2"><div><span>Motor freni süresi</span><b id="pvEb">0 sn</b></div><div><span>Kazanılan yakıt</span><b id="pvEbL">0,00</b> L</div><div><span>Boşta geçen süre</span><b id="pvNb">0 sn</b></div><div><span>Boşa yanan yakıt</span><b id="pvNbL">0,00</b> L</div></div>
+   <p class="note" id="pvTip" style="color:var(--ink)"></p><p class="note" id="pvAll"></p>
   </div>
   <div class="card" id="c-road">
-   <h3>Yol tipine göre tüketim</h3>
-   <table class="tbl stack"><thead><tr><th>Yol tipi</th><th class="r">Bu yolculuk</th><th class="r">L/100</th><th class="r">Toplam</th><th class="r">L/100</th></tr></thead><tbody id="roadTb"></tbody></table>
-   <p class="note">Katalogdaki şehir içi / şehir dışı tüketim değerlerinin sizin sürüşünüzdeki karşılığı.</p>
+   <div class="ch"><h3>Yol tipine göre tüketim</h3></div>
+   <div class="scroll"><table class="tbl stack"><thead><tr><th>Yol tipi</th><th class="r">Bu yolculuk</th><th class="r">L/100</th><th class="r">Toplam</th><th class="r">L/100</th></tr></thead><tbody id="roadTb"></tbody></table></div>
   </div>
-  <div class="card" id="c-map" style="grid-column:1/-1">
-   <div class="row" style="justify-content:space-between;margin:0"><h3 style="margin:0">Motor çalışma haritası</h3><select class="s" id="mapMode" aria-label="Harita türü"><option value="t">Zaman payı</option><option value="f">Yakıt akışı (L/sa)</option></select></div>
-   <div class="cfig" style="height:250px"><canvas id="mapC"></canvas></div>
-   <p class="note" id="mapNote"></p>
-  </div>
-  <div class="card" id="c-tank" style="grid-column:1/-1">
-   <div class="row" style="justify-content:space-between;margin:0"><h3 style="margin:0">Depo, gerçek tüketim ve yakıt kalitesi</h3><button class="btn pri" id="fillBtn">Depo doldurdum</button></div>
-   <p class="note">Her dolumda istasyonu ve litreyi girin. “Tamamen dolduruldu” iki dolumda da işaretliyse gerçek tüketim ölçülür ve uygulamanın tüketim hesabı buna göre düzeltilir. Yakıt kalitesi: aynı devir ve yükte ateşleme avansı depolar arasında karşılaştırılır; vuruntu yapan yakıtta motor avansı geri çeker.</p>
-   <table class="tbl stack"><thead><tr><th>Tarih</th><th>İstasyon</th><th class="r">Yol</th><th class="r">L/100</th><th class="r">Ref. avans</th><th>Yakıt kalitesi</th></tr></thead><tbody id="tankTb"></tbody></table>
-  </div>
-  <div class="card" id="c-trend" style="grid-column:1/-1">
-   <h3>Sağlık trendleri</h3>
-   <p class="note" id="trNote" style="margin-top:0"></p>
-   <div class="trg" id="trBox"></div>
-  </div>
+ </div>
+ <div class="card" id="c-tank">
+  <div class="ch"><h3>Depo, gerçek tüketim ve yakıt kalitesi</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button><button class="btn pri" id="fillBtn">Depo doldurdum</button></div>
+  <p class="hint" hidden>Her dolumda istasyonu ve litreyi girin. İki dolumda da “Tamamen dolduruldu” işaretliyse gerçek tüketim ölçülür ve tüketim hesabı buna göre düzeltilir. Yakıt kalitesi: aynı devir ve yükte ateşleme avansı depolar arasında karşılaştırılır; vuruntu yapan yakıtta motor avansı geri çeker.</p>
+  <div class="scroll"><table class="tbl stack"><thead><tr><th>Tarih</th><th>İstasyon</th><th class="r">Yol</th><th class="r">L/100</th><th class="r">Ref. avans</th><th>Yakıt kalitesi</th></tr></thead><tbody id="tankTb"></tbody></table></div>
+ </div>
+ <details class="more" id="c-map"><summary>Motor çalışma haritası <small>devir × yük</small></summary><div class="in">
+  <div class="row" style="justify-content:flex-end;margin:0 0 8px"><select class="s" id="mapMode" aria-label="Harita türü"><option value="t">Zaman payı</option><option value="f">Yakıt akışı (L/sa)</option></select></div>
+  <div class="cfig" style="height:240px"><canvas id="mapC"></canvas></div>
+  <p class="note" id="mapNote"></p>
+ </div></details>
  </div>
 </section>
 
 <section class="page" id="p-dtc">
- <div class="hero">
+ <div class="ph"><h2>Sağlık &amp; Arızalar</h2><nav class="secnav" aria-label="Bölümler"><button data-t="c-codes">Arıza kodları</button><button data-t="c-health">Motor sağlığı</button><button data-t="c-insp">Muayene</button><button data-t="c-trend">Trendler</button><button data-t="c-mix">Karışım ve sensörler</button><button data-t="c-ff">Hazırlık testleri</button></nav></div>
+ <div hidden><span data-k="15"></span><span data-k="42"></span><span data-k="03"></span></div>
+ <div class="stack">
+ <div class="card hhero" id="c-codes">
   <div class="scene" id="sceneDtc"></div>
   <div>
-   <h2>Arıza kodları</h2>
-   <p class="sub">Motor beynindeki kayıtlı, bekleyen ve kalıcı kodlar; arıza anının dondurulmuş verisi ve emisyon hazırlık testleri. Motor bölgesi arıza varsa kırmızı, yoksa yeşil yanar.</p>
-   <div class="row"><button class="btn pri" id="dRead">Kodları oku</button><button class="btn danger" id="dClear">Kodları sil</button></div>
-   <div class="mil" id="milBox"></div>
+   <div class="mil" id="milBox"><span style="color:var(--mute)">Arıza lambası ve kodlar için “Kodları oku”ya basın.</span></div>
+   <div class="row" style="margin:12px 0 0"><button class="btn pri" id="dRead">Kodları oku</button><button class="btn" id="inspGo">Muayene kontrolü</button><button class="btn danger" id="dClear">Kodları sil</button></div>
   </div>
  </div>
-  <div class="card" style="margin-bottom:14px">
-   <div class="row" style="justify-content:space-between;margin:0 0 10px"><h3 style="margin:0">Muayene ön kontrolü</h3><button class="btn pri" id="inspBtn">Muayene kontrolü yap</button></div>
-   <div id="inspRes"><p class="note" style="margin:0">Arıza lambası, kodlar, hazırlık testleri ve motor beyninin kendi öz testleri (Mod 06) birlikte değerlendirilir. Resmi muayene sonucu değildir; ön fikir verir.</p></div>
-   <div id="m6"></div>
-  </div>
- <div class="cols3">
-  <div class="card"><h3>Kayıtlı (Mod 03)</h3><ul class="dtcl" id="d03"><li><span></span><span style="color:var(--mute)">Okunmadı</span></li></ul></div>
-  <div class="card"><h3>Bekleyen (Mod 07)</h3><ul class="dtcl p" id="d07"><li><span></span><span style="color:var(--mute)">Okunmadı</span></li></ul></div>
-  <div class="card"><h3>Kalıcı (Mod 0A)</h3><ul class="dtcl" id="d0A"><li><span></span><span style="color:var(--mute)">Okunmadı</span></li></ul></div>
+ <div class="g3">
+  <div class="card"><div class="ch"><h3>Kayıtlı</h3><span class="tag">Mod 03</span></div><ul class="dtcl" id="d03"><li><span></span><span style="color:var(--mute)">Okunmadı</span></li></ul></div>
+  <div class="card"><div class="ch"><h3>Bekleyen</h3><span class="tag">Mod 07</span></div><ul class="dtcl p" id="d07"><li><span></span><span style="color:var(--mute)">Okunmadı</span></li></ul></div>
+  <div class="card"><div class="ch"><h3>Kalıcı</h3><span class="tag">Mod 0A</span></div><ul class="dtcl" id="d0A"><li><span></span><span style="color:var(--mute)">Okunmadı</span></li></ul></div>
  </div>
- <div class="cols2">
-  <div class="card"><h3>Dondurulmuş veri (freeze frame)</h3><div id="ff" style="color:var(--mute)">Kodları okuyunca dolacak.</div></div>
-  <div class="card"><h3>Hazırlık testleri (muayene)</h3><div id="mons" style="color:var(--mute)">Kodları okuyunca dolacak.</div></div>
+ <div class="card" id="c-health">
+  <div class="ch"><h3>Motor sağlığı</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
+  <p class="hint" hidden>Sürüş sırasında sürekli ölçülür: şarj sistemi, karışım, oksijen sensörleri, katalizör, rölanti, termostat, gaz kelebeği ve pedal sensörlerinin tutarlılığı, MAP sensörü ve debriyaj kaçırma. Sarı: izlenmeli, kırmızı: kontrol ettirilmeli.</p>
+  <ul class="hl" id="aHealth"></ul>
+ </div>
+ <div class="card" id="c-insp">
+  <div class="ch"><h3>Muayene ön kontrolü</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button><button class="btn pri" id="inspBtn">Muayene kontrolü yap</button></div>
+  <p class="hint" hidden>Arıza lambası, kodlar, hazırlık testleri ve motor beyninin kendi öz testleri (Mod 06) birlikte değerlendirilir. Resmi muayene sonucu değildir; ön fikir verir.</p>
+  <div id="inspRes"><p class="note" style="margin:0">Henüz kontrol yapılmadı.</p></div>
+  <div id="m6"></div>
+ </div>
+ <div class="card" id="c-trend">
+  <div class="ch"><h3>Sağlık trendleri</h3></div>
+  <div class="trg" id="trBox"></div>
+  <p class="note" id="trNote"></p>
+ </div>
+ <div class="card" id="c-mix">
+  <div class="ch"><h3>Karışım ve sensörler</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
+  <p class="hint" hidden>Yakıt düzeltmeleri ±%10 içinde normaldir. Uzun süreli değer sürekli +%10 üstündeyse vakum kaçağı veya zayıf yakıt basıncı, −%10 altındaysa zengin karışım şüphesi vardır.</p>
+  <div class="trim" data-trim="06"><span>Kısa (STFT)</span><div class="t"><i></i></div><b>—</b></div>
+  <div class="trim" data-trim="07"><span>Uzun (LTFT)</span><div class="t"><i></i></div><b>—</b></div>
+  <div class="kv c3">
+   <div><span>Yakıt sistemi</span><b data-k="03" style="font:600 16px/1.6 Barlow,sans-serif">—</b></div>
+   <div><span>O2 ön (B1S1)</span><b data-k="14">—</b> V</div>
+   <div><span>O2 arka (B1S2)</span><b data-k="15">—</b> V</div>
+   <div><span>Katalizör sıc.</span><b data-k="3C">—</b> °C</div>
+   <div><span>Kanister tahliye</span><b data-k="2E">—</b> %</div>
+   <div><span>Barometre</span><b data-k="33">—</b> kPa</div>
+  </div>
+ </div>
+ <div class="g2" id="c-ff" style="scroll-margin-top:66px">
+  <div class="card"><div class="ch"><h3>Dondurulmuş veri</h3><span class="tag">Mod 02</span></div><div id="ff" style="color:var(--mute)">Kodları okuyunca dolacak.</div></div>
+  <div class="card"><div class="ch"><h3>Hazırlık testleri</h3></div><div id="mons" style="color:var(--mute)">Kodları okuyunca dolacak.</div></div>
+ </div>
  </div>
 </section>
 
-<style>
-.csel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.csel label{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 10px}
-.csel i{width:12px;height:12px;border-radius:3px;flex:none}
-.csel select{flex:1;min-height:40px;border:0;background:transparent;font-size:15px}
-select.s{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px}
-.fig{position:relative;height:min(52vh,420px);min-height:240px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.fig canvas{position:absolute;inset:0;width:100%;height:100%}
-.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:15px}
-.leg b{font:600 20px "Barlow Condensed",sans-serif}
-.rec{color:var(--bad);font-weight:600}
-@media(max-width:820px){.csel{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
 <section class="page" id="p-chart">
- <h2>Grafik ve kayıt</h2>
- <p class="sub">En fazla dört veriyi aynı anda izleyin; her çizgi kendi ölçeğinde çizilir. Kayıt, sorgulanan tüm verileri yarım saniyede bir CSV satırına yazar.</p>
- <div class="csel" id="csel"></div>
- <div class="row"><select class="s" id="cwin" aria-label="Zaman aralığı"><option value="30">Son 30 sn</option><option value="60" selected>Son 60 sn</option><option value="120">Son 2 dk</option><option value="300">Son 5 dk</option></select>
- <button class="btn" id="cpause">Duraklat</button><span class="sp"></span><span class="rec" id="recInfo"></span><button class="btn" id="recBtn">Kaydı başlat</button><button class="btn" id="recDl" disabled>CSV al</button></div>
- <div class="fig"><canvas id="chart"></canvas></div>
- <div class="leg" id="leg"></div>
- <div class="card" style="margin-top:14px">
-  <div class="row" style="justify-content:space-between;margin:0 0 10px"><h3 style="margin:0">Kara kutu</h3><button class="btn" id="bbNow">Şimdi kaydet</button></div>
-  <p class="note" style="margin-top:0">Son 60 saniye sürekli hafızada tutulur. Yeni arıza kodu, arıza lambası, hararet, düşük/yüksek voltaj, aşırı devir, ani fren veya debriyaj kaçırmada o an ve sonraki 10 saniye kendiliğinden kaydedilir. Ustaya “arıza tam şu koşulda çıktı” diye gösterebilirsiniz.</p>
-  <div class="cols2" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+ <div class="ph"><h2>Kayıt</h2><nav class="secnav" aria-label="Bölümler"><button data-t="c-bb">Kara kutu</button><button data-t="c-perf">Performans</button><button data-t="c-chart">Grafik ve CSV</button></nav></div>
+ <div class="stack">
+ <div class="card" id="c-bb">
+  <div class="ch"><h3>Kara kutu</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button><button class="btn" id="bbNow">Şimdi kaydet</button></div>
+  <p class="hint" hidden>Son 60 saniye sürekli hafızada tutulur. Yeni arıza kodu, arıza lambası, hararet, düşük/yüksek voltaj, aşırı devir, ani fren veya debriyaj kaçırmada o an ve sonraki 10 saniye kendiliğinden kaydedilir. Ustaya “arıza tam şu koşulda çıktı” diye gösterebilirsiniz.</p>
+  <div class="bbw">
    <div class="bbl" id="bbList"></div>
-   <div id="bbView" hidden><div class="row" style="justify-content:space-between;margin:0 0 6px"><b id="bbT"></b><span><button class="btn" id="bbCsv">CSV al</button> <button class="btn danger" id="bbDel">Sil</button></span></div>
-    <div class="fig" style="height:220px;min-height:0"><canvas id="bbC"></canvas></div><div class="leg" id="bbLeg"></div><p class="note">Kırmızı kesikli çizgi olay anı. Her çizgi kendi ölçeğinde.</p></div>
+   <div id="bbView" hidden><div class="row" style="justify-content:space-between;margin:0 0 6px"><b id="bbT"></b><span class="row" style="margin:0;gap:8px"><button class="btn" id="bbCsv">CSV al</button><button class="btn danger" id="bbDel">Sil</button></span></div>
+    <div class="fig" style="height:210px;min-height:0"><canvas id="bbC"></canvas></div><div class="leg" id="bbLeg"></div><p class="note">Kırmızı kesikli çizgi olay anı. Her çizgi kendi ölçeğinde.</p></div>
   </div>
+ </div>
+ <div class="card" id="c-perf">
+  <div class="ch"><h3>Performans</h3><span class="tag" id="pSt">Hazır</span><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button><button class="btn" id="aPerfReset">Sıfırla</button></div>
+  <p class="hint" hidden>Durarak başlayın, tam gazla 100’e çıkın; süre kendiliğinden ölçülür. Hız verisi saniyede birkaç kez geldiği için ±0,3 sn pay vardır. Güç tekerden tahmindir. Yalnızca güvenli ve kapalı bir alanda deneyin.</p>
+  <div class="ihead"><div class="kpi"><span class="l">0–100 en iyi</span><b id="p0b">—</b><small>sn</small></div>
+   <div class="kv c4" style="flex:1;min-width:280px;margin-top:0"><div><span>0–100 son</span><b id="p0">—</b> sn</div><div><span>60–100 son</span><b id="p6">—</b> sn</div><div><span>60–100 en iyi</span><b id="p6b">—</b> sn</div><div><span>Tahmini güç</span><b id="pP">—</b> PS</div></div></div>
+ </div>
+ <div class="card" id="c-chart">
+  <div class="ch"><h3>Canlı grafik ve CSV kaydı</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
+  <p class="hint" hidden>En fazla dört veriyi aynı anda izleyin; her çizgi kendi ölçeğinde çizilir. Kayıt, sorgulanan tüm verileri yarım saniyede bir CSV satırına yazar.</p>
+  <div class="csel" id="csel"></div>
+  <div class="row"><select class="s" id="cwin" aria-label="Zaman aralığı"><option value="30">Son 30 sn</option><option value="60" selected>Son 60 sn</option><option value="120">Son 2 dk</option><option value="300">Son 5 dk</option></select>
+   <button class="btn" id="cpause">Duraklat</button><span class="sp"></span><span class="rec" id="recInfo"></span><button class="btn" id="recBtn">Kaydı başlat</button><button class="btn" id="recDl" disabled>CSV al</button></div>
+  <div class="fig"><canvas id="chart"></canvas></div>
+  <div class="leg" id="leg"></div>
+ </div>
  </div>
 </section>
 
-<style>
-.ilist{display:grid;grid-template-columns:11em minmax(0,1fr);gap:8px 14px;font-size:15.5px}
-.ilist dt{color:var(--mute)}.ilist dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:13px;padding:4px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
-.chip b{font-family:"Barlow Condensed",sans-serif;margin-right:4px;color:var(--acc)}
-.scope li{margin:4px 0}
-@media(max-width:600px){.ilist{grid-template-columns:minmax(0,1fr)}.ilist dd{margin-bottom:6px}}
-</style>
+<section class="page" id="p-live">
+ <div class="ph"><h2>Canlı veri</h2><input type="search" id="lq" placeholder="Veri ara (ör. sıcaklık, O2, gaz)" aria-label="Veri ara"><button class="btn" id="lreset">Min/maks sıfırla</button></div>
+ <p class="note" id="liveSub" style="margin:-4px 0 10px">Araç bağlanınca motor beyninin desteklediği tüm standart OBD-II verileri burada listelenir.</p>
+ <div id="liveBox"><div class="empty"><b>Henüz veri yok</b>Üstteki “Bağlan” düğmesine basın. Adaptörünüz yoksa Ayarlar’dan Demo modunu seçin.</div></div>
+</section>
+
 <section class="page" id="p-info">
- <div class="hero">
-  <div class="scene" id="sceneInfo"></div>
-  <div>
-   <h2>Aracım</h2>
-   <p class="sub">Şasi numarası, motor beyni yazılımı, adaptör ve protokol. Raporu bana gönderirseniz aracınızın desteklediği verilere göre uygulamayı özelleştiririm.</p>
+ <div class="ihero">
+  <div class="scene" id="sceneInfo"><div class="hint2">Sürükleyip çevirin</div></div>
+  <div class="card">
+   <div class="ch"><h3>Aracım</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
+   <p class="hint" hidden>Kendi 3D modelinizi .glb olarak yükleyebilirsiniz. Tekerlek parçalarının adında “wheel”, “tire” veya “rim” geçiyorsa hıza göre dönerler; adında “paint” ya da “body” geçen malzeme seçtiğiniz renge boyanır.</p>
    <div class="fld"><span>Araç rengi</span><div class="paints" id="paints"></div></div>
    <div class="fld"><span>Kendi 3D modeliniz</span>
-    <div class="row" style="margin:0"><label class="btn" style="display:inline-flex;align-items:center">Model yükle (.glb)<input type="file" id="glbIn" accept=".glb,model/gltf-binary" hidden></label><button class="btn" id="glbFlip" hidden>Önünü çevir</button><button class="btn" id="glbClr" hidden>Varsayılana dön</button></div>
-    <small id="glbInfo">Edindiğiniz bir araç modelini .glb olarak yükleyin. Tekerlek parçalarının adında “wheel”, “tire” veya “rim” geçiyorsa hıza göre dönerler; adında “paint” ya da “body” geçen malzeme seçtiğiniz renge boyanır.</small>
+    <div class="row" style="margin:0"><label class="btn">Model yükle (.glb)<input type="file" id="glbIn" accept=".glb,model/gltf-binary" hidden></label><button class="btn" id="glbFlip" hidden>Önünü çevir</button><button class="btn" id="glbClr" hidden>Varsayılana dön</button></div>
+    <small id="glbInfo">Varsayılan araç gösteriliyor.</small>
    </div>
-   <div class="row"><button class="btn pri" id="iRead">Bilgileri oku</button><button class="btn" id="iRep">Rapor al (JSON)</button></div>
+   <div class="row" style="margin:0"><button class="btn pri" id="iRead">Bilgileri oku</button><button class="btn" id="iRep">Rapor al (JSON)</button></div>
   </div>
  </div>
- <div class="cols2">
-  <div class="card"><dl class="ilist" id="ilist"><dt>Durum</dt><dd>Bağlanınca okunur</dd></dl></div>
-  <div class="card"><h3>Desteklenen veriler (Mod 01)</h3><div class="chips" id="chips"><span style="color:var(--mute)">—</span></div></div>
- </div>
- <div class="card" style="margin-top:14px"><h3>Neler okunabiliyor?</h3>
-  <ul class="scope">
-   <li><b>Şu an:</b> motor beyninin standart OBD-II verileri (Mod 01), arıza kodları (03/07/0A), dondurulmuş veri (02), araç bilgisi (09).</li>
-   <li><b>Sonraki adım:</b> Opel’e özel motor verileri (Mod 22 — ör. yağ basıncı anahtarı, VVT açıları, motor içi sayaçlar). Konsoldan keşfedilecek.</li>
-   <li><b>Gövde ağı (MS-CAN, 95 kbit/s, OBD pin 3/11):</b> kapılar, farlar, kilometre, iç sıcaklık gibi veriler. Bu ağı okuyabilen bir adaptör gerekir.</li>
-   <li><b>ABS / hava yastığı / direksiyon:</b> üreticiye özel teşhis komutlarıyla; ileri aşama.</li>
-  </ul>
- </div>
-</section>
-
-<style>
-.term{height:min(54vh,460px);min-height:220px;overflow:auto;background:#06080b;color:#cfe3d6;border-radius:12px;padding:12px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
-.term .o{color:#7fb7ff}.term .e{color:#ff7b84}
-.cin{display:flex;gap:8px;margin-top:10px}
-.cin input{flex:1;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font:16px ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase}
-.qk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.qk button{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font:14px ui-monospace,Menlo,Consolas,monospace}
-.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
-.chk input{width:20px;height:20px}
-</style>
-<section class="page" id="p-console">
- <h2>Konsol</h2>
- <p class="sub">Adaptöre doğrudan ELM327 / OBD komutu gönderin. Opel’e özel verileri keşfetmek için kullanacağız.</p>
- <div class="qk" id="qk"></div>
- <pre class="term" id="term" aria-live="polite"></pre>
- <div class="cin"><input id="cmd" placeholder="ATI, 0100, 22 1940 …" autocomplete="off" aria-label="Komut"><button class="btn pri" id="csend">Gönder</button></div>
- <div class="row" style="margin-top:6px"><label class="chk"><input type="checkbox" id="traffic"> Sorgu trafiğini de göster</label><span class="sp"></span><button class="btn" id="tclr">Temizle</button><button class="btn" id="tdl">Günlüğü al</button></div>
- <div class="card" style="margin-top:14px">
-  <h3>Opel’e özel veri tarayıcı (Mod 22)</h3>
-  <p class="note" style="margin-top:0">Motor beynine standart dışındaki veri kimliklerini (DID) tek tek sorar ve yanıt verenleri listeler. Bulunanları bana gönderirseniz anlamlarını çözüp uygulamaya sayfa olarak eklerim. Yalnızca okuma yapar, araçta hiçbir şeyi değiştirmez. Motor çalışmıyorken, kontak açıkken yapın.</p>
-  <div class="row"><label class="fld" style="margin:0"><span>Başlık</span><input type="text" id="s22h" value="7E0" maxlength="3" style="width:90px"></label><label class="fld" style="margin:0"><span>Başlangıç</span><input type="text" id="s22a" value="1900" maxlength="4" style="width:100px"></label><label class="fld" style="margin:0"><span>Bitiş</span><input type="text" id="s22b" value="19FF" maxlength="4" style="width:100px"></label><button class="btn pri" id="s22go" style="align-self:flex-end">Tara</button><button class="btn" id="s22dl" style="align-self:flex-end">Sonucu al</button></div>
-  <div class="bar" style="height:8px"><i id="s22p" style="width:0"></i></div><p class="note" id="s22s">7E0 motor beynidir. 256 DID yaklaşık 1–2 dakika sürer.</p>
-  <div class="scroll"><table class="tbl"><thead><tr><th>DID</th><th>Ham veri</th><th>Metin</th></tr></thead><tbody id="s22r"></tbody></table></div>
+ <div class="stack">
+  <div class="card"><div class="ch"><h3>Araç bilgileri</h3></div><dl class="ilist" id="ilist"><dt>Durum</dt><dd>Bağlanınca okunur</dd></dl></div>
+  <details class="more"><summary>Desteklenen veriler <small>Mod 01</small></summary><div class="in"><div class="chips" id="chips"><span style="color:var(--mute)">—</span></div></div></details>
+  <details class="more"><summary>Neler okunabiliyor?</summary><div class="in">
+   <ul class="scope">
+    <li><b>Şu an:</b> motor beyninin standart OBD-II verileri (Mod 01), arıza kodları (03/07/0A), dondurulmuş veri (02), öz testler (06), araç bilgisi (09).</li>
+    <li><b>Sonraki adım:</b> Opel’e özel motor verileri (Mod 22 — ör. yağ basıncı anahtarı, VVT açıları). Ayarlar › Gelişmiş’teki tarayıcıyla keşfedilir.</li>
+    <li><b>Gövde ağı (MS-CAN, 95 kbit/s, OBD pin 3/11):</b> kapılar, farlar, kilometre, iç sıcaklık gibi veriler. Bu ağı okuyabilen bir adaptör gerekir.</li>
+    <li><b>ABS / hava yastığı / direksiyon:</b> üreticiye özel teşhis komutlarıyla; ileri aşama.</li>
+   </ul></div></details>
  </div>
 </section>
 
-<style>
-.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.fld{display:grid;gap:6px;margin-bottom:14px}
-.fld>span{font-weight:600}
-.fld small{color:var(--mute);font-size:13.5px}
-.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
-.seg label[hidden]{display:none}
-.seg label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:14.5px;font-weight:600;cursor:pointer;line-height:1.2}
-.seg input{position:absolute;opacity:0}
-.seg label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.seg label:has(input:focus-visible){outline:3px solid var(--c2)}
-.fld input[type=number]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px;width:100%}
-.steps{margin:0;padding-left:1.3em}.steps li{margin:6px 0}
-@media(max-width:820px){.sgrid{grid-template-columns:minmax(0,1fr)}}
-</style>
 <section class="page" id="p-settings">
- <h2>Ayarlar</h2>
- <p class="sub">Ayarlar bu tarayıcıda saklanır.</p>
- <div class="sgrid">
+ <div class="ph"><h2>Ayarlar</h2><p class="sub">Ayarlar bu cihazda saklanır.</p></div>
+ <div class="stack">
+ <div class="g2">
   <div class="card">
-   <div class="fld"><span>Bağlantı türü</span>
+   <div class="ch"><h3>Bağlantı</h3></div>
+   <div class="fld" style="margin:0">
     <div class="seg" id="txSeg">
      <label id="txAnd" hidden><input type="radio" name="tx" value="android">Ekranın Bluetooth’u</label>
      <label><input type="radio" name="tx" value="serial">USB / Bluetooth seri</label>
@@ -514,37 +543,72 @@ select.s{min-height:44px;border-radius:10px;border:1px solid var(--line);backgro
     </div>
     <small id="txHelp"></small>
    </div>
-   <div class="fld"><span>Ana ekranda 3D araç</span><div class="seg" id="carSeg"><label><input type="radio" name="car3d" value="on">Göster</label><label><input type="radio" name="car3d" value="off">Gizle</label></div><small>Gizlenince ana ekranda göstergeler büyür ve ekran daha az güç harcar.</small></div>
-   <div class="fld"><span>Seri hız (baud)</span><select class="s" id="sBaud"><option>9600</option><option selected>38400</option><option>115200</option><option>230400</option><option>500000</option></select><small>Ucuz ELM327 klonlarında genelde 38400. USB-seri olanlarda 115200 de olabilir.</small></div>
-   <div class="fld"><span>Protokol</span><select class="s" id="sProto"><option value="0">Otomatik</option><option value="6">ISO 15765-4 CAN 11 bit 500 kbit/s</option></select><small>Corsa D motor beyni CAN 500 kbit/s kullanır; elle seçmek bağlanmayı hızlandırır.</small></div>
   </div>
   <div class="card">
-   <div class="fld"><span>Sorgu turları arası bekleme (ms)</span><input type="number" id="sInt" min="0" max="2000" step="10"><small>0 en hızlı. Yavaş adaptörlerde 50–100 deneyin.</small></div>
+   <div class="ch"><h3>Görünüm</h3></div>
+   <div class="fld"><span>Tema</span><div class="seg" id="themeSeg"><label><input type="radio" name="theme" value="auto">Otomatik</label><label><input type="radio" name="theme" value="dark">Koyu</label><label><input type="radio" name="theme" value="light">Açık</label></div></div>
+   <div class="fld"><span>Sürüş ekranında 3D araç</span><div class="seg" id="carSeg"><label><input type="radio" name="car3d" value="on">Göster</label><label><input type="radio" name="car3d" value="off">Gizle</label></div><small>Gizlenince göstergeler büyür ve ekran daha az güç harcar.</small></div>
+   <div class="row" style="margin:0"><button class="btn" id="fsBtn">Tam ekran</button><button class="btn" id="wlBtn">Ekranı açık tut</button></div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="ch"><h3>Araç ve yakıt</h3></div>
+  <div class="f3">
    <div class="fld"><span>Motor hacmi (cc)</span><input type="number" id="sCc" min="500" max="5000" step="1"><small>A12XER: 1229 cc</small></div>
-   <div class="fld"><span>Depo hacmi (L)</span><input type="number" id="sTank" min="20" max="90" step="1"><small>Corsa D için genelde 45 L; ruhsatınızdan kontrol edin.</small></div>
-   <div class="fld"><span>Benzin fiyatı (₺/L)</span><input type="number" id="sPrice" min="0" max="500" step="0.01"><small>Yolculuk ve 100 km maliyeti için. Boş bırakılabilir.</small></div>
-   <div class="fld"><span>Araç ağırlığı (kg, sürücü dahil)</span><input type="number" id="sMass" min="700" max="2500" step="10"><small>İdeal hız modeli ve güç tahmini için.</small></div>
-   <div class="fld"><span>Volumetrik verim (%)</span><input type="number" id="sVe" min="40" max="110" step="1"><small>Tüketim tahmini için. Gösterilen tüketim gerçekten düşükse artırın.</small></div>
-   <div class="row"><button class="btn" id="fsBtn">Tam ekran</button><button class="btn" id="wlBtn">Ekranı açık tut</button></div>
+   <div class="fld"><span>Depo hacmi (L)</span><input type="number" id="sTank" min="20" max="90" step="1"><small>Corsa D için genelde 45 L.</small></div>
+   <div class="fld"><span>Benzin fiyatı (₺/L)</span><input type="number" id="sPrice" min="0" max="500" step="0.01"><small>Maliyet hesabı için; boş bırakılabilir.</small></div>
+   <div class="fld"><span>Araç ağırlığı (kg, sürücü dahil)</span><input type="number" id="sMass" min="700" max="2500" step="10"><small>İdeal hız ve güç tahmini için.</small></div>
+   <div class="fld"><span>Volumetrik verim (%)</span><input type="number" id="sVe" min="40" max="110" step="1"><small>Tüketim düşük görünüyorsa artırın.</small></div>
   </div>
-  <div class="card" style="grid-column:1/-1"><h3>Hızlı kurulum</h3>
-   <ol class="steps">
-    <li>ELM327 uyumlu adaptörü sürücü tarafındaki OBD soketine takın (direksiyonun altında, sol tarafta). Kontağı açın veya motoru çalıştırın.</li>
-    <li><b>Bilgisayarda:</b> USB adaptörü takın ya da Bluetooth adaptörü Windows ayarlarından eşleştirin (bir COM portu oluşur). Bu dosyayı Chrome veya Edge ile açın, “USB / Bluetooth seri”yi seçip Bağlan’a basın ve portu seçin.</li>
-    <li><b>Bluetooth LE adaptör:</b> “Bluetooth LE”yi seçin; Chrome cihaz listesini açar. Android multimedya ekranında Chrome varsa orada da çalışabilir.</li>
-    <li>Bağlandıktan sonra Araç sayfasından “Bilgileri oku” ve “Rapor al” ile çıkan dosyayı bana gönderin.</li>
-   </ol>
+ </div>
+ <details class="more" id="adv"><summary>Gelişmiş <small>adaptör, konsol, Mod 22 tarayıcı</small></summary><div class="in stack">
+  <div class="f3">
+   <div class="fld"><span>Seri hız (baud)</span><select class="s" id="sBaud"><option>9600</option><option selected>38400</option><option>115200</option><option>230400</option><option>500000</option></select><small>Ucuz ELM327 klonlarında genelde 38400.</small></div>
+   <div class="fld"><span>Protokol</span><select class="s" id="sProto"><option value="0">Otomatik</option><option value="6">ISO 15765-4 CAN 11 bit 500 kbit/s</option></select><small>Corsa D: CAN 500 kbit/s.</small></div>
+   <div class="fld"><span>Sorgu turları arası bekleme (ms)</span><input type="number" id="sInt" min="0" max="2000" step="10"><small>Sorgu hızı: <b class="num" id="hhz">—</b> sorgu/sn</small></div>
   </div>
+  <div>
+   <h3 style="margin:0 0 8px;font:600 17px Barlow,sans-serif">Konsol</h3>
+   <div class="qk" id="qk"></div>
+   <pre class="term" id="term" aria-live="polite"></pre>
+   <div class="cin"><input id="cmd" placeholder="ATI, 0100, 22 1940 …" autocomplete="off" aria-label="Komut"><button class="btn pri" id="csend">Gönder</button></div>
+   <div class="row" style="margin:6px 0 0"><label class="chk"><input type="checkbox" id="traffic"> Sorgu trafiğini de göster</label><span class="sp"></span><button class="btn" id="tclr">Temizle</button><button class="btn" id="tdl">Günlüğü al</button></div>
+  </div>
+  <div>
+   <h3 style="margin:0 0 4px;font:600 17px Barlow,sans-serif">Opel’e özel veri tarayıcı (Mod 22)</h3>
+   <p class="note" style="margin:0 0 10px">Motor beynine standart dışı veri kimliklerini (DID) tek tek sorar; yalnızca okur. Motor çalışmıyorken, kontak açıkken yapın.</p>
+   <div class="row"><label class="fld" style="margin:0"><span>Başlık</span><input type="text" id="s22h" value="7E0" maxlength="3" style="width:90px"></label><label class="fld" style="margin:0"><span>Başlangıç</span><input type="text" id="s22a" value="1900" maxlength="4" style="width:100px"></label><label class="fld" style="margin:0"><span>Bitiş</span><input type="text" id="s22b" value="19FF" maxlength="4" style="width:100px"></label><button class="btn pri" id="s22go" style="align-self:flex-end">Tara</button><button class="btn" id="s22dl" style="align-self:flex-end">Sonucu al</button></div>
+   <div class="bar" style="height:8px"><i id="s22p" style="width:0"></i></div><p class="note" id="s22s">7E0 motor beynidir. 256 DID yaklaşık 1–2 dakika sürer.</p>
+   <div class="scroll"><table class="tbl"><thead><tr><th>DID</th><th>Ham veri</th><th>Metin</th></tr></thead><tbody id="s22r"></tbody></table></div>
+  </div>
+ </div></details>
+ <details class="more"><summary>Kurulum yardımı</summary><div class="in">
+  <ol class="steps">
+   <li>ELM327 uyumlu adaptörü sürücü tarafındaki OBD soketine takın (direksiyonun altında, sol tarafta). Kontağı açın veya motoru çalıştırın.</li>
+   <li><b>Multimedya ekranında:</b> adaptörü Android Bluetooth ayarlarından eşleştirin (PIN genelde 1234 veya 0000), “Ekranın Bluetooth’u”nu seçip Bağlan’a basın.</li>
+   <li><b>Bilgisayarda:</b> USB adaptörü takın ya da Bluetooth adaptörü eşleştirin (bir COM portu oluşur). Bu dosyayı Chrome veya Edge ile açın, “USB / Bluetooth seri”yi seçip Bağlan’a basın.</li>
+   <li><b>Bluetooth LE adaptör:</b> “Bluetooth LE”yi seçin; Chrome cihaz listesini açar.</li>
+  </ol></div></details>
  </div>
 </section>
 </main>
+<nav class="dock" id="rail" aria-label="Sayfalar">
+ <button data-p="dash" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.3"/><path d="M3.3 10.6l6.5 1M20.7 10.6l-6.5 1M12 14.3V21"/></svg>Sürüş</button>
+ <button data-p="gauges"><svg viewBox="0 0 24 24"><path d="M3.5 16.5a8.5 8.5 0 1 1 17 0"/><path d="M12 16.5l4.3-5.2"/><path d="M6.2 13.5l1 .5M17.8 13.5l-1 .5M12 8v1.2"/><circle cx="12" cy="16.5" r="1.2"/></svg>Kadranlar</button>
+ <button data-p="fuel"><svg viewBox="0 0 24 24"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M5 10h9M14 8l3 2v7a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>Yakıt</button>
+ <button data-p="dtc"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-8.8-9.3A4.6 4.6 0 0 1 12 7.2a4.6 4.6 0 0 1 8.8 3.5C19.5 15.6 12 20 12 20z"/><path d="M5.5 12.5h3l1.5-2.5 2.5 4.5 1.5-2h4.5"/></svg>Sağlık<span class="badge" id="milBadge" hidden></span></button>
+ <button data-p="chart"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.4" fill="currentColor" stroke="none"/></svg>Kayıt</button>
+ <button data-p="live"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Canlı veri</button>
+ <button data-p="info"><svg viewBox="0 0 24 24"><path d="M3 15l2-6a2 2 0 0 1 2-1.4h10A2 2 0 0 1 19 9l2 6v3H3z"/><circle cx="7" cy="15" r="1.3"/><circle cx="17" cy="15" r="1.3"/></svg>Aracım</button>
+ <button data-p="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>Ayarlar</button>
+</nav>
 </div>
 
 <style>
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:min(560px,92vw);z-index:20;box-shadow:0 8px 30px #0006}
-.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:30;padding:16px}
-.modal[hidden],.toast[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:calc(var(--dock) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;max-width:min(560px,92vw);z-index:20;box-shadow:0 8px 30px #0006}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:30;padding:16px}
 .modal .card{max-width:460px;width:100%}
+.modal h3{margin:0 0 8px;font:600 19px Barlow,sans-serif}
 .modal p{margin:6px 0 16px;color:var(--mute)}
 </style>
 <div class="toast" id="toast" hidden role="status"></div>
@@ -1121,7 +1185,7 @@ class BleTx{
 /* Android uygulaması içinde: ekranın klasik Bluetooth'u (Java köprüsü: window.AndroidOBD) */
 const IN_APP=!!window.AndroidOBD;
 function pickDevice(list){return new Promise(res=>{const box=document.getElementById('pList');
- box.innerHTML=list.map((d,i)=>'<button class="btn" style="text-align:left;height:auto;padding:10px 14px" data-i="'+i+'">'+esc(d.name)+'<br><small style="color:var(--mute);font-weight:400">'+esc(d.address)+'</small></button>').join('');
+ box.innerHTML=list.map((d,i)=>'<button class="btn" style="display:block;width:100%;text-align:left;height:auto;padding:10px 14px" data-i="'+i+'">'+esc(d.name)+'<br><small style="color:var(--mute);font-weight:400">'+esc(d.address)+'</small></button>').join('');
  const m=document.getElementById('pick');m.hidden=false;
  const done=v=>{m.hidden=true;box.onclick=null;document.getElementById('pNo').onclick=null;res(v)};
  box.onclick=e=>{const b=e.target.closest('button[data-i]');if(b)done(list[+b.dataset.i].address)};document.getElementById('pNo').onclick=()=>done(null)})}
@@ -1146,6 +1210,7 @@ const $=id=>document.getElementById(id);
 const DEF_SET={tx:'demo',baud:38400,proto:'0',interval:20,cc:1229,ve:80,tank:45,price:0,mass:1150};
 let set={...DEF_SET};try{Object.assign(set,JSON.parse(localStorage.getItem('corsaobd.set')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('corsaobd.set',JSON.stringify(set))}catch(e){}};
+if(set.theme==='dark'||set.theme==='light')document.documentElement.dataset.theme=set.theme;
 window.__getLang=()=>set.lang||'tr';window.__setLang=l=>{set.lang=l;saveSet();dirty=true;termDirty=true};window.__lang=set.lang||'tr';
 if(IN_APP&&set.tx!=='android'&&set.tx!=='demo')set.tx='android';
 if(IN_APP&&!set.appInit){set.tx='android';set.appInit=1;saveSet()}
@@ -1169,7 +1234,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ===== Konsol günlüğü ===== */
 let showTraffic=false,termDirty=false;
 function logFn(dir,text,tag){if((tag==='poll'||tag==='scan')&&!showTraffic&&dir!=='!')return;S.log.push([dir,text]);if(S.log.length>600)S.log.splice(0,100);termDirty=true}
-function renderTerm(){if(!termDirty||S.page!=='console')return;termDirty=false;const t=$('term');
+function renderTerm(){if(!termDirty||S.page!=='settings')return;termDirty=false;const t=$('term');
  t.innerHTML=S.log.map(([d,x])=>d==='>'?'<span class="o">&gt; '+esc(x)+'</span>':d==='!'?'<span class="e">! '+esc(x)+'</span>':esc(x)).join('\n');t.scrollTop=t.scrollHeight}
 
 /* ===== Değer saklama ve türetilmiş veriler ===== */
@@ -1229,21 +1294,22 @@ function calib(){const r=[];for(const b in AN.bins){const x=AN.bins[b];if(x.km>=
 function ideal(){const c=calib(),f=v=>consModel(v)*c.k;let eco=40,em=1e9;for(let v=40;v<=130;v+=5){const y=f(v);if(y<em){em=y;eco=v}}
  const c70=f(70);let lng=70;for(let v=70;v<=130;v+=5)if(f(v)<=c70*1.15)lng=v;return{eco,lng,f,c}}
 function drawIdeal(I){const cv=$('aChart'),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
- const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const L=36,B=24,vx=v=>L+(v-30)/100*(w-L-8);
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const L=36,B=24,vx=v=>L+(v-30)/100*(w-L-20);
  const pts=[];for(let v=30;v<=130;v+=2)pts.push([v,I.f(v)]);const bars=Object.entries(AN.bins).filter(([b,q])=>q.km>=.3).map(([b,q])=>[+b,q.l/q.km*100,q.km]);
  const ymax=Math.ceil(Math.max(8,...pts.map(p=>p[1]),...bars.map(b=>b[1]))+1),vy=y=>h-B-y/ymax*(h-B-8);
  x.strokeStyle=css('--line');x.fillStyle=css('--mute');x.font='12px Barlow,sans-serif';x.lineWidth=1;
  for(let y=0;y<=ymax;y+=2){x.beginPath();x.moveTo(L,vy(y));x.lineTo(w-8,vy(y));x.stroke();x.fillText(String(y),6,vy(y)+4)}
- for(let v=30;v<=130;v+=20)x.fillText(String(v),vx(v)-8,h-6);
+ x.textAlign='center';for(let v=30;v<=130;v+=20)x.fillText(String(v),vx(v),h-6);x.textAlign='left';
  x.fillStyle=css('--c2');bars.forEach(([b,y,km])=>{x.globalAlpha=km>=1.5?.85:.35;x.fillRect(vx(b)+2,vy(y),vx(b+10)-vx(b)-4,vy(0)-vy(y))});x.globalAlpha=1;
  x.fillStyle=css('--ok');x.globalAlpha=.14;x.fillRect(vx(I.lng-5),8,vx(I.lng+5)-vx(I.lng-5),h-B-8);x.globalAlpha=1;
  x.strokeStyle=css('--acc');x.lineWidth=2.4;x.beginPath();pts.forEach(([v,y],i)=>i?x.lineTo(vx(v),vy(y)):x.moveTo(vx(v),vy(y)));x.stroke();
- x.fillStyle=css('--mute');x.fillText('L/100 km',L+4,16)}
+ x.fillStyle=css('--mute');x.fillText('L/100 km',L+30,14)}
+function drvScore(){const T=AN.T,idleP=T.tot?T.idle/T.tot*100:0,overP=T.tot?T.over/T.tot*100:0;return T.tot<30?null:Math.round(Math.max(0,Math.min(100,100-T.ha*3-T.hb*4-overP*.6-Math.max(0,idleP-10)*.5)))}
 function renderSmart(){const I=ideal(),g=k=>S.vals[k]?.v;
  $('aLong').textContent=I.lng;$('aEco').textContent=I.eco;$('aCal').textContent=I.c.n?'×'+fmtN(I.c.k,2):'—';
  $('aSrc').textContent=I.c.n?I.c.n+' hız aralığında ölçülen gerçek tüketimle kalibre edildi. Uzun yol ideal hızı: 70 km/s’deki tüketimi en fazla %15 aşan en yüksek hız.':'Henüz yeterli ölçüm yok; değerler yaklaşık fizik modelinden (ağırlık '+set.mass+' kg). 25 km/s üstünde birkaç dakika sabit hızla gidince sizin arabanıza göre düzelir.';
  drawIdeal(I);const rows=[];for(const v of[70,80,90,100,110,120,130]){const c=I.f(v),l=c,tm=Math.round(100/v*60);
-  rows.push('<tr'+(v===I.lng?' style="font-weight:700"':'')+'><td>'+v+' km/s'+(v===I.lng?' ✓':'')+'</td><td class="r">'+fmtN(c,1)+' L/100</td><td class="r">'+fmtN(l,1)+' L</td><td class="r">'+Math.floor(tm/60)+' sa '+String(tm%60).padStart(2,'0')+' dk</td><td class="r">'+(set.price?fmtN(l*set.price,0)+' ₺':'—')+'</td></tr>')}
+  rows.push('<tr'+(v===I.lng?' style="font-weight:700"':'')+'><td>'+v+' km/s'+(v===I.lng?' ✓':'')+'</td><td class="r">'+fmtN(c,1)+' L/100</td><td class="r">'+Math.floor(tm/60)+' sa '+String(tm%60).padStart(2,'0')+' dk</td><td class="r">'+(set.price?fmtN(l*set.price,0)+' ₺':'—')+'</td></tr>')}
  const tb=rows.join('');if($('aTbl').innerHTML!==tb)$('aTbl').innerHTML=tb;
  const T=AN.T,idleP=T.tot?T.idle/T.tot*100:0,overP=T.tot?T.over/T.tot*100:0;const sc=T.tot<30?null:Math.round(Math.max(0,Math.min(100,100-T.ha*3-T.hb*4-overP*.6-Math.max(0,idleP-10)*.5)));
  $('aScore').textContent=sc==null?'—':sc;$('aScore').style.color=sc==null?'':sc>=80?'var(--ok)':sc>=60?'var(--warn)':'var(--bad)';
@@ -1253,7 +1319,7 @@ function renderSmart(){const I=ideal(),g=k=>S.vals[k]?.v;
  const lvl=g('2F'),avg=S.trip.km>5?S.trip.l/S.trip.km*100:ideal().f(70)*1.25;
  if(lvl!=null){const lit=lvl*set.tank/100;$('aLit').textContent=fmtN(lit,1);$('aRange').textContent=Math.round(lit/avg*100);$('aRangeNote').textContent='Depo '+set.tank+' L kabul edildi; ortalama '+fmtN(avg,1)+' L/100 ile hesaplandı.'}
  else{$('aLit').textContent='—';$('aRange').textContent='—';$('aRangeNote').textContent=S.on?'Motor beyni yakıt seviyesini bildirmiyor; menzil hesaplanamıyor.':''}
- $('aCost').textContent=set.price?fmtN(S.trip.l*set.price,0)+' ₺':'—';$('aIdleL').textContent=fmtN(T.idleL,2);$('aCo2').textContent=fmtN(S.trip.l*2.31,1);$('aAvg').textContent=S.trip.km>.5?fmtN(S.trip.l/S.trip.km*100,1):'—';
+ $('aCost').textContent=set.price?fmtN(S.trip.l*set.price,0)+' ₺':'—';$('aIdleL').textContent=fmtN(T.idleL,2);$('aCo2').textContent=fmtN(S.trip.l*2.31,1);
  const f1=v=>v?fmtN(v,1):'—';$('p0').textContent=f1(AN.last.a);$('p0b').textContent=f1(AN.best.a);$('p6').textContent=f1(AN.last.b);$('p6b').textContent=f1(AN.best.b);
  $('pP').textContent=AN.pmax?Math.round(AN.pmax*1.36):'—';$('pSt').textContent=AN.run0.t0?'Ölçülüyor…':AN.run6.t0?'60–100 ölçülüyor…':AN.run0.armed?'Hazır':'Durun';
  // sağlık
@@ -1360,7 +1426,7 @@ function renderTrends(){const box=$('trBox');const n=TRENDS.length;$('trNote').t
 
 /* motor çalışma haritası */
 function drawMap(){const c=$('mapC'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
- const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const mode=$('mapMode').value,L=40,B=22,cw=(w-L-4)/14,ch=(h-B-4)/10;
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const mode=$('mapMode').value,L=40,B=22,cw=(w-L-18)/14,ch=(h-B-4)/10;
  let tot=0,mx=0;const val={};for(const k in PX.map)tot+=PX.map[k][0];
  for(const k in PX.map){const[t,l]=PX.map[k];const v=mode==='t'?t/tot*100:(t>20?l/(t/3600):null);if(v!=null){val[k]=v;mx=Math.max(mx,v)}}
  const acc=css('--acc'),pan=css('--panel2'),ink=css('--ink');x.font='11px Barlow,sans-serif';
@@ -1370,6 +1436,11 @@ function drawMap(){const c=$('mapC'),w=c.clientWidth,h=c.clientHeight;if(!w)retu
  x.fillStyle=css('--mute');x.textAlign='right';for(let l=0;l<=10;l+=2)x.fillText(l*10+'%',L-6,h-B-l*ch+4);x.textAlign='center';for(let r=0;r<=14;r+=2)x.fillText(String(r*500),L+r*cw,h-6);
  $('mapNote').textContent=tot<60?'Harita sürdükçe dolar.':(mode==='t'?'Toplam '+Math.round(tot/60)+' dakikalık sürüşte motorun hangi devirde (yatay) ve yükte (dikey) çalıştığı.':'Her hücrede ortalama yakıt akışı (L/sa). Aynı gücü düşük devirde üretmek daha az yakar.')}
 
+function drawSpark(){const c=$('fSpark'),w=c.clientWidth,h=c.clientHeight;if(!w)return;const dpr=devicePixelRatio||1;if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+ const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const now=performance.now(),H=(S.hist.LH||[]).filter(p=>now-p[0]<120000);
+ x.strokeStyle=css('--line');x.lineWidth=1;x.beginPath();x.moveTo(0,h-.5);x.lineTo(w,h-.5);x.stroke();if(H.length<2)return;const mx=Math.max(3,...H.map(p=>p[1]))*1.1,X=p=>w-(now-p[0])/120000*w,Y=p=>h-2-p[1]/mx*(h-4);
+ x.beginPath();H.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.lineTo(X(H[H.length-1]),h);x.lineTo(X(H[0]),h);x.closePath();x.globalAlpha=.18;x.fillStyle=css('--acc');x.fill();x.globalAlpha=1;
+ x.beginPath();H.forEach((p,i)=>i?x.lineTo(X(p),Y(p)):x.moveTo(X(p),Y(p)));x.strokeStyle=css('--acc');x.lineWidth=2;x.stroke()}
 /* yol tipi ve Peygamber Vitesi */
 function renderRoad(){const nm={city:'Şehir içi (60 altı)',rural:'Şehir dışı (60–90)',hwy:'Otoyol (90 üstü)'},c=r=>r[0]>.3?fmtN(r[1]/r[0]*100,1):'—';
  const tb=Object.keys(nm).map(k=>'<tr><td>'+nm[k]+'</td><td class="r">'+fmtN(TX.road[k][0],1)+' km</td><td class="r">'+c(TX.road[k])+'</td><td class="r">'+fmtN(PX.road[k][0],0)+' km</td><td class="r">'+c(PX.road[k])+'</td></tr>').join('');if($('roadTb').innerHTML!==tb)$('roadTb').innerHTML=tb;
@@ -1433,7 +1504,7 @@ async function runInspection(){if(!needConn())return;const bt=$('inspBtn');bt.di
   $('inspRes').innerHTML='<div class="insp '+lvl+'"><b>'+(lvl==='ok'?'Geçmeye hazır görünüyor':lvl==='no'?'Riskli: önce şu maddeler':'Bu haliyle sorun çıkar')+'</b>'+(issues.length?'<ul>'+issues.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>':'<p>Arıza lambası sönük, kod yok, hazırlık testleri tamam.</p>')+'</div>';
   const cyl=m6.filter(t=>t.mid>=0xA2&&t.mid<=0xA5&&t.tid===0x0C);
   $('m6').innerHTML=(cyl.length?'<div class="mini" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+cyl.map(t=>'<div><span>Silindir '+(t.mid-0xA1)+'</span><b style="color:'+(t.v>0?'var(--warn)':'')+'">'+t.v+'</b> tekleme</div>').join('')+'</div>':'')+
-   (m6.length?'<table class="tbl stack" style="margin-top:10px"><thead><tr><th>Öz test</th><th class="r">Değer</th><th class="r">Sınır</th><th>Sonuç</th></tr></thead><tbody>'+m6.map(t=>'<tr><td>'+esc(MID[t.mid]||('MID '+hex2(t.mid)))+' <small style="color:var(--mute)">'+hex2(t.tid)+'</small></td><td class="r">'+esc(u6(t.v,t.uas))+'</td><td class="r">'+esc(u6(t.mn,t.uas))+' – '+esc(u6(t.mx,t.uas))+'</td><td><span class="tag '+(t.pass?'ok':'bad')+'">'+(t.pass?'Geçti':'Kaldı')+'</span></td></tr>').join('')+'</tbody></table>':'<p class="note">Motor beyni öz test sonuçlarını (Mod 06) bildirmedi.</p>')}
+   (m6.length?'<details class="more" style="margin-top:10px;background:var(--panel2)"><summary>Öz test ayrıntıları <small>Mod 06 · '+m6.length+' test</small></summary><div class="in scroll"><table class="tbl"><thead><tr><th>Öz test</th><th class="r">Değer</th><th class="r">Sınır</th><th>Sonuç</th></tr></thead><tbody>'+m6.map(t=>'<tr><td>'+esc(MID[t.mid]||('MID '+hex2(t.mid)))+' <small style="color:var(--mute)">'+hex2(t.tid)+'</small></td><td class="r">'+esc(u6(t.v,t.uas))+'</td><td class="r">'+esc(u6(t.mn,t.uas))+' – '+esc(u6(t.mx,t.uas))+'</td><td><span class="tag '+(t.pass?'ok':'bad')+'">'+(t.pass?'Geçti':'Kaldı')+'</span></td></tr>').join('')+'</tbody></table></div></details>':'<p class="note">Motor beyni öz test sonuçlarını (Mod 06) bildirmedi.</p>')}
  catch(e){toast('Kontrol hatası: '+e.message)}bt.disabled=false;bt.textContent='Muayene kontrolü yap'}
 $('inspBtn').onclick=runInspection;
 
@@ -1488,7 +1559,7 @@ async function connect(){const tx=set.tx==='android'&&IN_APP?new AndroidTx():set
  S.tx=tx;S.elm=new ELM(tx,logFn);S.obd=new OBD(S.elm);
  tx.onClose=()=>{if(S.on)disconnect('Bağlantı koptu')};
  try{await S.obd.init(set.proto,m=>setStatus('wait',m))}catch(e){toast(friendly(e));try{await tx.close()}catch(_){}S.tx=null;setStatus('off','Bağlı değil');return}
- S.on=true;S.lastSpdT=0;txReset();SESS=null;S.dtcCount=null;$('demoNote').hidden=set.tx!=='demo';
+ S.on=true;S.lastSpdT=0;txReset();SESS=null;S.dtcCount=null;
  setStatus('on',(set.tx==='demo'?'Demo · ':'')+(S.obd.info.protocol||'Bağlı'));
  buildLive();fillChart();renderChips();renderInfo();poll()}
 async function disconnect(why){sessSave();pxSave();S.on=false;S.pausePoll=false;if(SCAN)SCAN.stop=true;S.mil=null;if(S.rec)stopRec();const tx=S.tx;S.tx=null;try{tx&&await tx.close()}catch(e){}
@@ -1501,7 +1572,8 @@ function go(p){S.page=p;document.querySelectorAll('.page').forEach(s=>s.classLis
  document.querySelectorAll('#rail button').forEach(x=>{if(x.dataset.p===p)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  $('main').scrollTop=0;dirty=true;termDirty=true;try{history.replaceState(null,'','#'+p)}catch(e){}
  const sc={dash:['sceneDash','drive'],dtc:['sceneDtc','diag'],info:['sceneInfo','show']}[p];
- if(sc&&!(p==='dash'&&set.car3d==='off'))Car3D.mount($(sc[0]),sc[1]);else Car3D.active=false}
+ if(sc&&!(p==='dash'&&set.car3d==='off'))Car3D.mount($(sc[0]),sc[1]);else Car3D.active=false;
+ if(p==='gauges')GZ.show()}
 $('rail').onclick=e=>{const x=e.target.closest('button[data-p]');if(x)go(x.dataset.p)};
 
 const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
@@ -1524,7 +1596,7 @@ function renderDrive(){const v=S.vals['0D']?.v,r=S.vals['0C']?.v;
  const sh=S.on?shiftHint():null;if(sh)w.unshift(['',sh]);
  if(XS.coast==='eb')w.push(['ok','Yakıt kesik · motor freni']);else if(XS.coast==='nb')w.push(['','Peygamber Vitesi: vitese takın, yakıt kesilsin']);
  if(S.on&&!w.length&&S.mil===false)w.push(['ok','Sistemler normal']);
- const h=w.map(([c,t])=>'<span class="wchip '+c+'">'+esc(t)+'</span>').join('');if($('warns').innerHTML!==h)$('warns').innerHTML=h}
+ const h=w.slice(0,3).map(([c,t])=>'<span class="wchip '+c+'">'+esc(t)+'</span>').join('');if($('warns').innerHTML!==h)$('warns').innerHTML=h}
 
 /* ===== Sayfa güncelleme ===== */
 let dirty=true,lastUI=0;
@@ -1535,12 +1607,21 @@ function renderPage(){const pg=$('p-'+S.page);
   if(e.classList.contains('tile')||e.classList.contains('drow')){const v=S.vals[k]?.v;e.classList.toggle('na',v==null);const al=ALERT[k]&&v!=null?ALERT[k](v):'';e.classList.toggle('warn',al==='warn');e.classList.toggle('bad',al==='bad')}});
  if(S.page==='live')renderLive();
  S.vals.TAVG={v:S.trip.km>.5?S.trip.l/S.trip.km*100:null,t:0};S.vals.TKM={v:S.on||S.trip.km?S.trip.km:null,t:0};
- if(S.page==='smart'){renderSmart();renderRoad();drawMap();renderTanks();$('pvNow').textContent=XS.coast==='eb'?'Yakıt kesik':XS.coast==='nb'?'Boşta, yakıyor':'—';if(!TRENDS._r||Date.now()-TRENDS._r>5000){TRENDS._r=Date.now();renderTrends()}}
+ if(S.page==='fuel'||S.page==='dtc'||S.page==='chart'){renderSmart();
+  if(S.page==='fuel'){renderRoad();drawMap();renderTanks();const pv=$('pvNow');pv.textContent=XS.coast==='eb'?'Yakıt kesik':XS.coast==='nb'?'Boşta, yakıyor':'—';pv.className='tag'+(XS.coast==='eb'?' ok':XS.coast==='nb'?' no':'');pv.hidden=!XS.coast;drawSpark()}
+  if(S.page==='dtc'&&(!TRENDS._r||Date.now()-TRENDS._r>5000)){TRENDS._r=Date.now();renderTrends()}}
+ if(S.page==='dash'){const lvl=S.vals['2F']?.v;$('dFuelBar').style.width=lvl!=null?Math.max(0,Math.min(100,lvl))+'%':'0';
+  {const l=S.vals.L100?.v,lh=S.vals.LH?.v;$('dConsS').textContent=l!=null&&lh!=null?fmtN(lh,2)+' L/sa':S.on?'araç duruyor':'—'}
+  const ct=S.vals['05']?.v;$('dCoolS').textContent=ct==null?'—':ct>110?'Hararet!':ct>104?'Yüksek':ct<70?'Isınıyor':'Normal';
+  const T=S.trip;$('dTime').textContent=S.on||T.km?Math.floor(T.time/3600)+':'+String(Math.floor(T.time/60)%60).padStart(2,'0')+' sürüş':'—';
+  const sc=drvScore();$('dScore').textContent=sc==null?'—':String(sc);$('dScoreT').classList.toggle('na',sc==null);$('dScore').style.color=sc==null?'':sc>=80?'var(--ok)':sc>=60?'var(--warn)':'var(--bad)';
+  $('dScoreS').textContent=sc==null?'birkaç dakika sürün':sc>=80?'verimli':sc>=60?'orta':'sert sürüş'}
+ {const m=!!S.mil&&S.on;$('hmil').hidden=!m;$('milBadge').hidden=!m;const a=S.vals['46']?.v;$('hamb').textContent=S.on&&a!=null?fmtN(a,0)+' °C':'—'}
  {const lvl=S.vals['2F']?.v;if(lvl!=null){const avg=S.trip.km>5?S.trip.l/S.trip.km*100:ideal().f(70)*1.25;S.vals.RANGE={v:lvl*set.tank/100/avg*100,t:0}}}
- if(S.page==='fuel'){const l=S.vals.L100?.v;$('fBig').innerHTML=(l!=null?fmtN(l,1):S.vals.LH?.v!=null?fmtN(S.vals.LH.v,2):'—')+'<small>'+(l!=null?'L/100 km':'L/sa')+'</small>';
-  pg.querySelectorAll('[data-trim]').forEach(e=>{const v=S.vals[e.dataset.trim]?.v;const i=e.querySelector('i');
+ pg.querySelectorAll('[data-trim]').forEach(e=>{const v=S.vals[e.dataset.trim]?.v;const i=e.querySelector('i');
    if(v==null){i.style.width=0;e.querySelector('b').textContent='—';return}const p=Math.min(25,Math.abs(v))/25*50;i.style.width=p+'%';i.style.left=v<0?(50-p)+'%':'50%';
-   i.style.background=Math.abs(v)>10?css('--warn'):css('--c2');e.querySelector('b').textContent=(v>0?'+':'')+fmtN(v,1)+'%'});
+   i.style.background=Math.abs(v)>10?css('--warn'):css('--acc');e.querySelector('b').textContent=(v>0?'+':'')+fmtN(v,1)+'%'});
+ if(S.page==='fuel'){const l=S.vals.L100?.v;$('fBig').innerHTML=(l!=null?fmtN(l,1):S.vals.LH?.v!=null?fmtN(S.vals.LH.v,2):'—')+'<small>'+(l!=null?'L/100 km':'L/sa')+'</small>';
   const T=S.trip;$('tKm').textContent=fmtN(T.km,1);$('tL').textContent=fmtN(T.l,2);$('tMax').textContent=Math.round(T.max);
   $('tTime').textContent=Math.floor(T.time/3600)+':'+String(Math.floor(T.time/60)%60).padStart(2,'0');
   $('tAvg').textContent=T.km>0.2?fmtN(T.l/T.km*100,1):'—';$('tAvs').textContent=T.time>30?Math.round(T.km/(T.time/3600)):'—'}
@@ -1621,7 +1702,7 @@ $('iRead').onclick=async()=>{if(!needConn())return;const i=S.obd.info;
  try{i.vin=await S.obd.text09('02');i.cal=await S.obd.text09('04');i.ecu=await S.obd.text09('0A');const r=await S.elm.send('ATRV',2000,'ui');i.volt=r;
   const v=await S.obd.query01('1C','ui').catch(()=>null);if(v)setVal('1C',v)}catch(e){toast('Okuma hatası: '+e.message)}renderInfo()};
 $('iRep').onclick=()=>{if(!S.obd)return toast('Önce araca bağlanın.');const o=S.obd;
- const rep={uygulama:'Corsa OBD 0.1',tarih:new Date().toLocaleString('tr-TR'),demo:set.tx==='demo',baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
+ const rep={uygulama:'Corsa OBD 0.9',tarih:new Date().toLocaleString('tr-TR'),demo:set.tx==='demo',baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
   vin:o.info.vin,kalibrasyon:o.info.cal,motorBeyni:o.info.ecu,desteklenenPID:[...o.supported].sort(),
   sonDegerler:Object.fromEntries(Object.entries(S.vals).map(([k,x])=>[k,{ad:def(k)?.n,deger:x.v,min:x.min,maks:x.max}]))};
  exportText('corsa-rapor.json',JSON.stringify(rep,null,2),'application/json')};
@@ -1650,8 +1731,127 @@ for(const[id,k,lo,hi]of[['sInt','interval',0,2000],['sCc','cc',500,5000],['sVe',
 $('fsBtn').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()).catch(()=>toast('Tam ekran bu ortamda kullanılamıyor.'))};
 let wl=null;$('wlBtn').onclick=async()=>{try{if(wl){await wl.release();wl=null;$('wlBtn').textContent='Ekranı açık tut';return}wl=await navigator.wakeLock.request('screen');$('wlBtn').textContent='Ekran açık ✓'}catch(e){toast('Bu ortamda ekran kilidi engellenemiyor.')}};
 
+/* ===== KADRANLAR: canvas ile çizilen gösterge paneli (kütüphanesiz) =====
+   Statik katman (zemin, bölgeler, çentikler, rakamlar) ekran dışı bir canvas'ta bir kez çizilir;
+   her karede yalnızca ibre/değer değişen kadran yeniden çizilir. */
+const GZ=(()=>{
+ const T=(tr,en)=>window.__lang==='en'?en:tr;
+ const num=v=>typeof v==='number'&&isFinite(v)?v:null;
+ const gv=k=>S.on?num(S.vals[k]?.v):null;
+ const run=()=>(gv('0C')||0)>500;
+ const C={
+  rpm:{kind:'big',k:'0C',lo:0,hi:7000,maj:1000,mid:500,mnr:250,nl:v=>String(v/1000),dec:0,step:10,tau:.11,
+   name:['Devir','Engine speed'],unit:['×1000 dev/dk','×1000 rpm'],zones:[[6200,7000,'bad']],
+   st:v=>v>6200?'bad':'',sub:()=>{const g=S.on?gearEst():null;return g==null?'':g===0?T('Boşta','Neutral'):T(g+'. vites','Gear '+g)}},
+  spd:{kind:'big',k:'0D',lo:0,hi:220,maj:20,mid:10,mnr:5,nl:v=>String(v),dec:0,tau:.16,
+   name:['Hız','Speed'],unit:['km/s','km/h'],zones:[],st:()=>'',
+   sub:()=>S.on||S.trip.km?T('Yolculuk ','Trip ')+fmtN(S.trip.km,1)+' km':''},
+  cool:{kind:'mid',k:'05',lo:50,hi:130,maj:20,mid:10,mnr:5,nl:v=>String(v),dec:0,tau:.5,pulse:true,
+   name:['Motor sıcaklığı','Coolant temp'],unit:['°C','°C'],zones:[[50,70,'cold'],[85,95,'ok'],[104,110,'warn'],[110,130,'bad']],
+   st:v=>v>110?'bad':v>104?'warn':'',
+   word:v=>v>110?T('HARARET','OVERHEATING'):v>104?T('Yüksek','High'):v<70?T('Soğuk','Cold'):T('Normal','Normal')},
+  volt:{kind:'mid',k:'RV',get:()=>gv('RV')??gv('42'),lo:10,hi:16,maj:1,mid:.5,mnr:.25,nl:v=>String(v),dec:1,tau:.5,
+   name:['Akü / şarj','Battery'],unit:['V','V'],zones:[[10,11.8,'bad'],[11.8,12.3,'warn'],[13.6,14.8,'ok'],[14.9,15.2,'warn'],[15.2,16,'bad']],
+   st:v=>v<11.8||v>15.2?'bad':v<12.3||v>14.9||(run()&&v<13.2)?'warn':'',
+   word:v=>v>14.9?T('Aşırı şarj','Overcharging'):run()?(v<13.2?T('Şarj zayıf','Weak charging'):T('Şarj ediyor','Charging')):(v<12.3?T('Akü zayıf','Weak battery'):T('Motor kapalı','Engine off'))},
+  load:{kind:'small',k:'04',lo:0,hi:100,maj:25,mnr:5,dec:0,tau:.25,name:['Motor yükü','Engine load'],unit:['%','%'],zones:[[85,100,'warn']],st:()=>''},
+  map:{kind:'small',k:'0B',lo:0,hi:110,maj:20,mnr:5,dec:0,tau:.25,name:['Manifold basıncı','Manifold pressure'],unit:['kPa','kPa'],zones:[],st:()=>''},
+  iat:{kind:'small',k:'0F',lo:-20,hi:80,maj:20,mnr:5,dec:0,tau:.6,name:['Emme havası','Intake air'],unit:['°C','°C'],zones:[[60,80,'warn']],st:v=>v>60?'warn':''},
+  trim:{kind:'small',k:null,get:()=>{const a=gv('06'),b=gv('07');return a==null&&b==null?null:(a||0)+(b||0)},lo:-25,hi:25,maj:10,mnr:5,dec:1,tau:.4,bip:true,
+   nl:v=>(v>0?'+':'')+v,name:['Yakıt düzeltmesi','Fuel trim'],unit:['%','%'],zones:[[-25,-20,'bad'],[-20,-10,'warn'],[10,20,'warn'],[20,25,'bad']],
+   st:v=>Math.abs(v)>20?'bad':Math.abs(v)>10?'warn':''}
+ };
+ const G=[];let col=null,colT=0,lastT=0,sig='';
+ const FONT='"Barlow Condensed",Barlow,system-ui,sans-serif',FONT2='Barlow,system-ui,sans-serif';
+ function colors(){return{panel:css('--panel'),panel2:css('--panel2'),line:css('--line'),ink:css('--ink'),mute:css('--mute'),acc:css('--acc'),ok:css('--ok'),warn:css('--warn'),bad:css('--bad'),cold:css('--c2')}}
+ function init(){if(G.length)return;document.querySelectorAll('#gz canvas[data-g]').forEach(cv=>{const c=C[cv.dataset.g];if(c)G.push({cv,c,bg:document.createElement('canvas'),disp:null,key:'',txt:'',st:'',dirty:true})})}
+ function geo(kind,w,h){const pad=8;
+  if(kind==='big'){const r=Math.min((w-2*pad)/2/1.04,(h-2*pad)/(1.04+.76));return{r,cx:w/2,cy:(h-r*1.8)/2+r*1.04,a0:Math.PI*.75,a1:Math.PI*2.25}}
+  const lab=kind==='mid'?Math.max(22,h*.15):Math.max(20,h*.17);const r=Math.min((w-2*pad)/2/1.04,(h-2*pad-lab-4)/1.04);
+  return{r,cx:w/2,cy:(h-(r*1.04+lab+4))/2+r*1.04,a0:Math.PI,a1:Math.PI*2,lab}}
+ const ang=(g,v)=>g.a0+(Math.max(g.c.lo,Math.min(g.c.hi,v))-g.c.lo)/(g.c.hi-g.c.lo)*(g.a1-g.a0);
+ const zc=z=>({bad:col.bad,warn:col.warn,ok:col.ok,cold:col.cold})[z];
+ function px(n,min){return Math.max(min||0,Math.round(n))}
+ /* statik katman */
+ function drawStatic(g){const{c,bg}=g,w=g.w,h=g.h,d=g.dpr;bg.width=Math.round(w*d);bg.height=Math.round(h*d);
+  const x=bg.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);Object.assign(g,geo(c.kind,w,h));const{r,cx,cy}=g,big=c.kind==='big',small=c.kind==='small';
+  if(big){const gr=x.createRadialGradient(cx,cy,r*.15,cx,cy,r*1.02);gr.addColorStop(0,col.panel2);gr.addColorStop(1,col.panel);x.fillStyle=gr;x.beginPath();x.arc(cx,cy,r*1.0,0,Math.PI*2);x.fill();
+   x.strokeStyle=col.line;x.lineWidth=1.5;x.stroke()}
+  // iz
+  x.lineCap='butt';x.strokeStyle=col.line;x.lineWidth=Math.max(4,r*.035);x.beginPath();x.arc(cx,cy,r*.94,g.a0,g.a1);x.stroke();
+  // renkli bölgeler
+  x.lineWidth=Math.max(3,r*.026);for(const[a,b,z]of c.zones){x.strokeStyle=zc(z);x.globalAlpha=z==='ok'||z==='cold'?.55:.9;x.beginPath();x.arc(cx,cy,r*.875,ang(g,a),ang(g,b));x.stroke()}x.globalAlpha=1;
+  // çentikler
+  const eps=1e-6,o=c.bip?0:c.lo,isM=(v,s)=>s&&Math.abs((v-o)/s-Math.round((v-o)/s))<eps;
+  for(let i=0,v=c.lo;v<=c.hi+eps;i++,v=c.lo+i*c.mnr){const M=isM(v,c.maj),Md=!M&&isM(v,c.mid);const a=ang(g,v),inBad=c.zones.some(([p,q,z])=>z==='bad'&&v>=p-eps&&v<=q+eps);
+   const L=r*(M?.11:Md?.075:.045),W=M?Math.max(2,r*.017):Md?Math.max(1.4,r*.01):1;const r0=r*.855;
+   x.strokeStyle=inBad&&(M||Md)?col.bad:M?col.ink:col.mute;x.lineWidth=W;x.globalAlpha=M?1:.8;
+   x.beginPath();x.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);x.lineTo(cx+Math.cos(a)*(r0-L),cy+Math.sin(a)*(r0-L));x.stroke()}
+  x.globalAlpha=1;
+  // rakamlar
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle=col.ink;
+  if(!small){const fs=px(r*(big?.105:.12),11),rr=r*(big?.68:.64);x.font='600 '+fs+'px '+FONT;
+   for(let i=0,v=c.lo;v<=c.hi+eps;i++,v=c.lo+i*c.maj){if(!isM(v,c.maj)&&v!==c.lo)continue;const a=ang(g,v),inBad=c.zones.some(([p,q,z])=>z==='bad'&&v>=p-eps&&v<=q+eps);
+    x.fillStyle=inBad?col.bad:col.ink;const s=(c.nl||String)(Math.round(v*100)/100);let tx=cx+Math.cos(a)*rr,ty=cy+Math.sin(a)*rr;
+    if(!big&&Math.abs(Math.sin(a))<.05){ty-=fs*.55}x.fillText(s,tx,ty)}}
+  else{const fs=px(r*.15,11);x.font='600 '+fs+'px '+FONT;x.fillStyle=col.mute;const s=c.nl||String;
+   x.fillText(s(c.lo),cx-r*.94,cy+fs*.85);x.fillText(s(c.hi),cx+r*.94,cy+fs*.85)}
+  // ad ve birim
+  if(big){x.fillStyle=col.mute;x.font='600 '+px(r*.075,12)+'px '+FONT2;x.fillText(T(...c.name).toLocaleUpperCase(window.__lang==='en'?'en':'tr'),cx,cy-r*.33);
+   x.font='500 '+px(r*.075,12)+'px '+FONT2;x.fillText(T(...c.unit),cx,cy+r*.25)}
+  else if(small){x.fillStyle=col.mute;x.font='600 '+px(Math.min(14,g.lab*.62),11)+'px '+FONT2;x.fillText(T(...c.name),cx,Math.min(g.h-g.lab*.5-2,cy+g.lab*.5+px(r*.15,11)*.9))}
+ }
+ /* dinamik katman */
+ function draw(g,v,st,now){const{c,cv}=g,w=g.w,h=g.h,d=g.dpr,r=g.r,cx=g.cx,cy=g.cy,big=c.kind==='big',mid=c.kind==='mid';
+  if(cv.width!==g.bg.width||cv.height!==g.bg.height){cv.width=g.bg.width;cv.height=g.bg.height}
+  const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.drawImage(g.bg,0,0);x.setTransform(d,0,0,d,0,0);
+  const sc=st==='bad'?col.bad:st==='warn'?col.warn:col.acc;
+  if(g.disp!=null){const base=c.bip?0:c.lo,aB=ang(g,base),aV=ang(g,g.disp);
+   if(Math.abs(aV-aB)>.002){x.strokeStyle=sc;x.lineCap='butt';x.lineWidth=Math.max(4,r*.035);x.beginPath();x.arc(cx,cy,r*.94,Math.min(aB,aV),Math.max(aB,aV));x.stroke()}
+   const r1=r*(big?.5:.5),r2=r*.985,wb=Math.max(3,r*.034),ca=Math.cos(aV),sa=Math.sin(aV),nx=-sa,ny=ca;
+   x.globalAlpha=.22;x.strokeStyle=sc;x.lineCap='round';x.lineWidth=wb*2.6;x.beginPath();x.moveTo(cx+ca*r1,cy+sa*r1);x.lineTo(cx+ca*r2,cy+sa*r2);x.stroke();x.globalAlpha=1;
+   x.fillStyle=sc;x.beginPath();x.moveTo(cx+ca*r1+nx*wb/2,cy+sa*r1+ny*wb/2);x.lineTo(cx+ca*r2+nx*.8,cy+sa*r2+ny*.8);x.lineTo(cx+ca*r2-nx*.8,cy+sa*r2-ny*.8);x.lineTo(cx+ca*r1-nx*wb/2,cy+sa*r1-ny*wb/2);x.closePath();x.fill()}
+  // oturum min/maks işaretleri
+  const sv=c.k&&S.on?S.vals[c.k]:null;
+  if(sv&&sv.min!=null&&sv.max!=null&&sv.max>sv.min){x.fillStyle=col.mute;for(const m of[sv.min,sv.max]){const a=ang(g,m),ca=Math.cos(a),sa=Math.sin(a),nx=-sa,ny=ca,t=r*.975,b=r*1.035,hw=Math.max(3,r*.022);
+   x.beginPath();x.moveTo(cx+ca*t,cy+sa*t);x.lineTo(cx+ca*b+nx*hw,cy+sa*b+ny*hw);x.lineTo(cx+ca*b-nx*hw,cy+sa*b-ny*hw);x.closePath();x.fill()}}
+  // dijital değer
+  const vs=v==null?'—':fmtN(c.step?Math.round(v/c.step)*c.step:v,c.dec);x.textAlign='center';x.textBaseline='middle';
+  if(big){x.fillStyle=v==null?col.mute:st?sc:col.ink;x.font='500 '+px(r*.31)+'px '+FONT;x.fillText(vs,cx,cy+r*.04);
+   const sub=c.sub?c.sub():'';if(sub){x.fillStyle=col.ink;x.font='600 '+px(r*.085,13)+'px '+FONT2;x.fillText(sub,cx,cy+r*.45)}}
+  else{const fs=px(r*(mid?.36:.4)),us=px(r*(mid?.13:.15),11),u=T(...c.unit);x.font='500 '+fs+'px '+FONT;const wv=x.measureText(vs).width;x.font='500 '+us+'px '+FONT2;const wu=v==null?0:x.measureText(u).width+4;
+   const x0=cx-(wv+wu)/2,ty=cy-r*(mid?.2:.2);x.textAlign='left';x.fillStyle=v==null?col.mute:st?sc:col.ink;x.font='500 '+fs+'px '+FONT;x.fillText(vs,x0,ty);
+   if(v!=null){x.fillStyle=col.mute;x.font='500 '+us+'px '+FONT2;x.fillText(u,x0+wv+4,ty+fs*.16)}
+   if(mid){const nm=T(...c.name),wd=v!=null&&c.word?c.word(v):'';const fs2=px(Math.min(16,g.lab*.66),12);x.font='600 '+fs2+'px '+FONT2;
+    const sep=wd?'  ·  ':'',w1=x.measureText(nm+sep).width,w2=wd?x.measureText(wd).width:0,yy=Math.min(h-g.lab*.5-2,cy+g.lab*.5+6);let xx=cx-(w1+w2)/2;
+    x.fillStyle=col.mute;x.fillText(nm+sep,xx,yy);if(wd){x.fillStyle=st?sc:col.ok;x.fillText(wd,xx+w1,yy)}}
+   x.textAlign='center'}
+  // uyarı çerçevesi (hararette yanıp söner)
+  if(st){let a=.95;if(st==='bad'&&c.pulse)a=.35+.65*(.5+.5*Math.sin(now/170));x.globalAlpha=a;x.strokeStyle=sc;x.lineWidth=3;x.beginPath();
+   if(x.roundRect)x.roundRect(1.5,1.5,w-3,h-3,16);else x.rect(1.5,1.5,w-3,h-3);x.stroke();
+   if(st==='bad'&&c.pulse){x.globalAlpha=a*.12;x.fillStyle=sc;x.fill()}x.globalAlpha=1}
+ }
+ function tick(now){init();const dt=Math.min(.1,Math.max(0,(now-(lastT||now))/1000));lastT=now;
+  if(!col||now-colT>1000){colT=now;const c2=colors(),s2=JSON.stringify(c2)+window.__lang;if(s2!==sig){sig=s2;col=c2;G.forEach(g=>g.key='')}}
+  for(const g of G){const{c,cv}=g,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)continue;const dpr=Math.min(2,window.devicePixelRatio||1),key=w+'x'+h+'@'+dpr;
+   if(g.key!==key){g.key=key;g.w=w;g.h=h;g.dpr=dpr;drawStatic(g);g.dirty=true}
+   const v=c.get?c.get():gv(c.k),st=v==null?'':c.st(v);
+   if(v==null){if(g.disp!=null){g.disp=null;g.dirty=true}}
+   else{const tgt=Math.max(c.lo,Math.min(c.hi,v));if(g.disp==null){g.disp=c.bip?0:c.lo;g.dirty=true}
+    const df=tgt-g.disp;if(Math.abs(df)>(c.hi-c.lo)*.0006){g.disp+=df*(1-Math.exp(-dt/c.tau));g.dirty=true}else if(df){g.disp=tgt;g.dirty=true}}
+   const sv=c.k&&S.on?S.vals[c.k]:null,txt=(v==null?'':fmtN(c.step?Math.round(v/c.step)*c.step:v,c.dec))+'|'+(c.sub?c.sub():'')+'|'+(v!=null&&c.word?c.word(v):'')+'|'+(sv?sv.min+','+sv.max:'');
+   if(txt!==g.txt||st!==g.st){g.txt=txt;g.st=st;g.dirty=true}
+   if(g.dirty||(st==='bad'&&c.pulse)){g.dirty=false;draw(g,v,st,now)}}}
+ const invalidate=()=>{sig='';col=null;G.forEach(g=>g.key='')};
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(invalidate).catch(()=>{});
+ window.addEventListener('langchange',invalidate);
+ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',invalidate)}catch(e){}
+ return{tick,invalidate,show(){init();lastT=0;G.forEach(g=>g.dirty=true)},C}
+})();
+window.__GZ=GZ;
+
 /* ===== Çizim döngüsü ===== */
-function frame(t){if(S.on)bbTick(performance.now());Car3D.frame({spd:S.on?S.vals['0D']?.v||0:0,rpm:S.on?S.vals['0C']?.v||0:0,mil:S.mil});if(S.page==='dash')renderDrive();drawChart();
+function frame(t){if(S.on)bbTick(performance.now());Car3D.frame({spd:S.on?S.vals['0D']?.v||0:0,rpm:S.on?S.vals['0C']?.v||0:0,mil:S.mil});if(S.page==='dash')renderDrive();else if(S.page==='gauges')GZ.tick(t);drawChart();
  if(dirty&&t-lastUI>120){lastUI=t;dirty=false;renderPage()}renderTerm();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* Araç rengi */
@@ -1684,7 +1884,11 @@ idb('readonly',s=>s.get('trends')).then(v=>{if(Array.isArray(v))TRENDS=v}).catch
 renderTanks();
 function applyCar(){$('dash2').classList.toggle('nocar',set.car3d==='off');document.querySelectorAll('[name=car3d]').forEach(r=>r.checked=r.value===(set.car3d||'on'))}
 applyCar();$('carSeg').onchange=e=>{set.car3d=e.target.value;saveSet();applyCar()};
-$('secnav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)$(b.dataset.t).scrollIntoView({behavior:'smooth',block:'start'})};
+document.querySelectorAll('.secnav').forEach(n=>n.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=$(b.dataset.t);if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})});
+document.addEventListener('click',e=>{const b=e.target.closest('.ib');if(!b)return;const h=b.closest('.card').querySelector('.hint');if(!h)return;h.hidden=!h.hidden;b.setAttribute('aria-expanded',String(!h.hidden))});
+$('inspGo').onclick=()=>{$('c-insp').scrollIntoView({behavior:'smooth',block:'start'});runInspection()};
+function applyTheme(){const t=set.theme||'auto';if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;document.querySelectorAll('[name=theme]').forEach(r=>r.checked=r.value===t);GZ.invalidate()}
+applyTheme();$('themeSeg').onchange=e=>{set.theme=e.target.value;saveSet();applyTheme()};
 {const h=location.hash.slice(1);go(document.getElementById('p-'+h)?h:'dash')}
 if(IN_APP&&set.tx==='android'&&set.btAddr)connect();
 else if(set.tx==='demo')toast('Demo modu seçili. Gerçek araç için Ayarlar’dan bağlantı türünü değiştirin.');
@@ -1817,6 +2021,120 @@ const EN=new Map(Object.entries({
 'O2 sensörü B1S1':'O2 sensor B1S1','O2 sensörü B1S2':'O2 sensor B1S2','O2 sensörü B1S3':'O2 sensor B1S3','O2 sensörü B2S1':'O2 sensor B2S1','O2 sensörü B2S2':'O2 sensor B2S2','Katalizör B1':'Catalyst B1','Katalizör B2':'Catalyst B2','VVT B1':'VVT B1',
 'EVAP kaçak (büyük)':'EVAP leak (large)','EVAP kaçak (orta)':'EVAP leak (medium)','EVAP kaçak (küçük)':'EVAP leak (small)','Kanister tahliye akışı':'Purge flow','O2 ısıtıcı B1S1':'O2 heater B1S1','O2 ısıtıcı B1S2':'O2 heater B1S2','Yakıt sistemi B1':'Fuel system B1',
 'Tekleme (genel)':'Misfire (general)','Tekleme silindir 1':'Misfire cylinder 1','Tekleme silindir 2':'Misfire cylinder 2','Tekleme silindir 3':'Misfire cylinder 3','Tekleme silindir 4':'Misfire cylinder 4',
+// v0.9
+'Sürüş':'Drive',
+'Kadranlar':'Gauges',
+'Sağlık':'Health',
+'Aracım':'My car',
+'Corsa D':'Corsa D',
+'Yolculuk & Yakıt':'Trip & Fuel',
+'Sağlık & Arızalar':'Health & Faults',
+'Bölümler':'Sections',
+'Bilgi':'Info',
+'Özet':'Summary',
+'İdeal hız':'Ideal speed',
+'Depo':'Tank',
+'Çalışma haritası':'Operating map',
+'Arıza kodları':'Fault codes',
+'Muayene':'Inspection',
+'Karışım ve sensörler':'Mixture & sensors',
+'Hazırlık testleri':'Readiness tests',
+'Dış hava':'Outside air',
+'Motor arıza lambası yanıyor':'Check-engine light on',
+'bu yolculuk':'this trip',
+'birkaç dakika sürün':'drive for a few minutes',
+'verimli':'efficient',
+'orta':'fair',
+'sert sürüş':'harsh driving',
+'Isınıyor':'Warming up',
+'Hararet!':'Overheating!',
+'Yüksek':'High',
+'Normal':'Normal',
+'/ 100':'/ 100',
+'Devir göstergesi':'Rev counter',
+'Motor sıcaklığı göstergesi':'Coolant temperature gauge',
+'Akü ve şarj göstergesi':'Battery and charging gauge',
+'Hız göstergesi':'Speedometer',
+'Motor yükü göstergesi':'Engine load gauge',
+'Manifold basıncı göstergesi':'Manifold pressure gauge',
+'Emme havası sıcaklığı göstergesi':'Intake air temperature gauge',
+'Yakıt düzeltmesi göstergesi':'Fuel trim gauge',
+'Bu motorda hava akış sensörü (MAF) yok; tüketim manifold basıncı, devir ve emme havası sıcaklığından hesaplanır. “Depo doldurdum” ile gerçek dolumlara göre kendiliğinden düzeltilir.':'This engine has no MAF sensor; consumption is calculated from manifold pressure, rpm and intake air temperature. “I filled the tank” corrects it automatically against real fill-ups.',
+'Ortalama tüketim':'Average consumption',
+'Menzil ve maliyet':'Range & cost',
+' Benzin fiyatını Ayarlar’dan girerseniz maliyet de hesaplanır.':' Enter the petrol price in Settings to see costs too.',
+'Benzin fiyatını Ayarlar’dan girerseniz maliyet de hesaplanır.':'Enter the petrol price in Settings to see costs too.',
+'Rölanti':'Idling',
+'İdeal seyir hızı':'Ideal cruising speed',
+'En ekonomik':'Most economical',
+'Grafik':'Chart',
+'Motor freni':'Engine braking',
+'Boşta (Peygamber Vitesi)':'In neutral (coasting)',
+'Yokuş aşağı ya da yavaşlarken vitesi boşa almaya Peygamber Vitesi denir. Enjeksiyonlu motorda vitesteyken gazı bırakınca motor beyni yakıtı tamamen keser; boşta ise motor rölantide yakmaya devam eder.':'Shifting to neutral when going downhill or slowing down is called coasting in neutral (“Peygamber Vitesi”). On an injected engine, lifting off in gear makes the ECU cut fuel completely; in neutral the engine keeps burning fuel at idle.',
+'Her dolumda istasyonu ve litreyi girin. İki dolumda da “Tamamen dolduruldu” işaretliyse gerçek tüketim ölçülür ve tüketim hesabı buna göre düzeltilir. Yakıt kalitesi: aynı devir ve yükte ateşleme avansı depolar arasında karşılaştırılır; vuruntu yapan yakıtta motor avansı geri çeker.':'Enter the station and litres at every fill-up. If “Filled completely” is ticked on both fill-ups, real consumption is measured and the estimate is corrected. Fuel quality: ignition advance at the same rpm and load is compared between tanks; with knocking fuel the engine retards the timing.',
+'devir × yük':'rpm × load',
+'Arıza lambası ve kodlar için “Kodları oku”ya basın.':'Press “Read codes” for the warning light and fault codes.',
+'Muayene kontrolü':'Inspection check',
+'Kayıtlı':'Stored',
+'Bekleyen':'Pending',
+'Kalıcı':'Permanent',
+'Mod 03':'Mode 03',
+'Mod 07':'Mode 07',
+'Mod 0A':'Mode 0A',
+'Mod 02':'Mode 02',
+'Mod 01':'Mode 01',
+'Sürüş sırasında sürekli ölçülür: şarj sistemi, karışım, oksijen sensörleri, katalizör, rölanti, termostat, gaz kelebeği ve pedal sensörlerinin tutarlılığı, MAP sensörü ve debriyaj kaçırma. Sarı: izlenmeli, kırmızı: kontrol ettirilmeli.':'Measured continuously while driving: charging system, mixture, oxygen sensors, catalyst, idle, thermostat, throttle and pedal sensor consistency, MAP sensor and clutch slip. Yellow: keep an eye on it; red: have it checked.',
+'Henüz kontrol yapılmadı.':'No check run yet.',
+'Yakıt düzeltmeleri ±%10 içinde normaldir. Uzun süreli değer sürekli +%10 üstündeyse vakum kaçağı veya zayıf yakıt basıncı, −%10 altındaysa zengin karışım şüphesi vardır.':'Fuel trims within ±10% are normal. Long-term trim constantly above +10% suggests a vacuum leak or weak fuel pressure; below −10% suggests a rich mixture.',
+'Dondurulmuş veri':'Freeze frame',
+'Durarak başlayın, tam gazla 100’e çıkın; süre kendiliğinden ölçülür. Hız verisi saniyede birkaç kez geldiği için ±0,3 sn pay vardır. Güç tekerden tahmindir. Yalnızca güvenli ve kapalı bir alanda deneyin.':'Start from a standstill and accelerate flat out to 100; the time is measured automatically. Speed arrives a few times per second, so allow ±0.3 s. Power is an estimate at the wheels. Only try this in a safe, closed area.',
+'0–100 en iyi':'0–100 best',
+'0–100 son':'0–100 last',
+'60–100 son':'60–100 last',
+'60–100 en iyi':'60–100 best',
+'Tahmini güç':'Estimated power',
+'Canlı grafik ve CSV kaydı':'Live chart & CSV logging',
+'Grafik ve CSV':'Chart & CSV',
+'Kendi 3D modelinizi .glb olarak yükleyebilirsiniz. Tekerlek parçalarının adında “wheel”, “tire” veya “rim” geçiyorsa hıza göre dönerler; adında “paint” ya da “body” geçen malzeme seçtiğiniz renge boyanır.':'You can load your own 3D model as .glb. Parts named “wheel”, “tire” or “rim” spin with speed; materials named “paint” or “body” take the chosen colour.',
+'Araç bilgileri':'Vehicle information',
+'Desteklenen veriler':'Supported data',
+'motor beyninin standart OBD-II verileri (Mod 01), arıza kodları (03/07/0A), dondurulmuş veri (02), öz testler (06), araç bilgisi (09).':'the engine ECU’s standard OBD-II data (Mode 01), fault codes (03/07/0A), freeze frame (02), self-tests (06), vehicle info (09).',
+'Opel’e özel motor verileri (Mod 22 — ör. yağ basıncı anahtarı, VVT açıları). Ayarlar › Gelişmiş’teki tarayıcıyla keşfedilir.':'Opel-specific engine data (Mode 22 — e.g. oil pressure switch, VVT angles). Explored with the scanner in Settings › Advanced.',
+'Ayarlar bu cihazda saklanır.':'Settings are stored on this device.',
+'Bağlantı':'Connection',
+'Görünüm':'Appearance',
+'Tema':'Theme',
+'Otomatik':'Automatic',
+'Koyu':'Dark',
+'Açık':'Light',
+'Sürüş ekranında 3D araç':'3D car on the drive screen',
+'Gizlenince göstergeler büyür ve ekran daha az güç harcar.':'When hidden, the readouts get bigger and the screen uses less power.',
+'Araç ve yakıt':'Car & fuel',
+'Corsa D için genelde 45 L.':'Usually 45 L for a Corsa D.',
+'Maliyet hesabı için; boş bırakılabilir.':'For cost figures; may be left empty.',
+'İdeal hız ve güç tahmini için.':'For ideal speed and power estimates.',
+'Tüketim düşük görünüyorsa artırın.':'Increase it if consumption looks too low.',
+'Gelişmiş':'Advanced',
+'adaptör, konsol, Mod 22 tarayıcı':'adapter, console, Mode 22 scanner',
+'Ucuz ELM327 klonlarında genelde 38400.':'Usually 38400 on cheap ELM327 clones.',
+'Corsa D: CAN 500 kbit/s.':'Corsa D: CAN 500 kbit/s.',
+'Sorgu hızı:':'Query rate:',
+'Motor beynine standart dışı veri kimliklerini (DID) tek tek sorar; yalnızca okur. Motor çalışmıyorken, kontak açıkken yapın.':'Asks the engine ECU for non-standard data IDs (DIDs) one by one; read-only. Do it with the ignition on and the engine off.',
+'Kurulum yardımı':'Setup help',
+'Multimedya ekranında:':'On the head unit:',
+' adaptörü Android Bluetooth ayarlarından eşleştirin (PIN genelde 1234 veya 0000), “Ekranın Bluetooth’u”nu seçip Bağlan’a basın.':' pair the adapter in Android Bluetooth settings (PIN usually 1234 or 0000), choose “Head unit Bluetooth” and press Connect.',
+'adaptörü Android Bluetooth ayarlarından eşleştirin (PIN genelde 1234 veya 0000), “Ekranın Bluetooth’u”nu seçip Bağlan’a basın.':'pair the adapter in Android Bluetooth settings (PIN usually 1234 or 0000), choose “Head unit Bluetooth” and press Connect.',
+'USB adaptörü takın ya da Bluetooth adaptörü eşleştirin (bir COM portu oluşur). Bu dosyayı Chrome veya Edge ile açın, “USB / Bluetooth seri”yi seçip Bağlan’a basın.':'plug in the USB adapter or pair the Bluetooth adapter (a COM port appears). Open this file in Chrome or Edge, choose “USB / Bluetooth serial” and press Connect.',
+'“Bluetooth LE”yi seçin; Chrome cihaz listesini açar.':'choose “Bluetooth LE”; Chrome opens the device list.',
+'Varsayılan araç gösteriliyor.':'Showing the default car.',
+'Maliyet':'Cost',
+'Rölantide':'At idle',
+'CO₂':'CO₂',
+'Motor freni süresi':'Engine braking time',
+'Boşta geçen süre':'Time in neutral',
+'son 2 dk · L/sa':'last 2 min · L/h',
+'araç duruyor':'vehicle stopped',
+'Öz test ayrıntıları':'Self-test details',
 // birimler
 'km/s':'km/h','dev/dk':'rpm','L/sa':'L/h','sn':'s','dk':'min','geçiş/10 sn':'switches/10 s','adet':'','kg':'kg','PS':'hp'
 }));
@@ -1840,6 +2158,7 @@ const FR=[
 ['O2 sensör voltajı ','O2 sensor voltage '],['Geniş bant O2 λ (akım) ','Wideband O2 λ (current) '],['Geniş bant O2 λ ','Wideband O2 λ '],['ATMA (dinleme) herhangi bir tuşla durur; 3 sn sonra otomatik durduruluyor.','ATMA (monitor) stops on any key; stopping automatically after 3 s.'],['Bu önizlemede','In this preview'],
 ];
 const RX=[
+[/^Mod 06 · (\d+) test$/,'Mode 06 · $1 tests'],[/^(\d+:\d+) sürüş$/,'$1 driving'],[/^(\d+)\. vites$/,'gear $1'],
 [/(\d+)\. vitese geçin/g,'shift up to $1'],[/(\d+)\. vitese düşün/g,'shift down to $1'],[/(\d+)\. vites/g,'gear $1'],[/(\d+) sa (\d+) dk/g,'$1 h $2 min'],[/(\d+) dk’da ısındı/g,'warmed up in $1 min'],
 [/(\d+) kaçırma/g,'$1 slip(s)'],[/(\d+) kod\b/g,'$1 code(s)'],[/Silindir (\d)/g,'Cylinder $1'],[/^maks /,'max '],[/(\d) tekleme/g,'$1 misfires'],
 [/km\/s/g,'km/h'],[/dev\/dk/g,'rpm'],[/L\/sa/g,'L/h'],[/geçiş\/10 sn/g,'switches/10 s'],[/(\d) sn\b/g,'$1 s'],[/(\d) dk\b/g,'$1 min'],[/ adet/g,''],[/(\d) PS\b/g,'$1 hp'],[/0–100 km\/h:/g,'0–100 km/h:'],[/^(.*) arasında olmalı$/,'Must be between $1']
