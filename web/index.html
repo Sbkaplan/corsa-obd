@@ -716,7 +716,6 @@ details.more>.in{padding:0 16px 16px}
      <label id="txAnd" hidden><input type="radio" name="tx" value="android">Ekranın Bluetooth’u</label>
      <label><input type="radio" name="tx" value="serial">USB / Bluetooth seri</label>
      <label><input type="radio" name="tx" value="ble">Bluetooth LE</label>
-     <label><input type="radio" name="tx" value="demo">Demo</label>
     </div>
     <small id="txHelp"></small>
    </div>
@@ -1348,6 +1347,7 @@ class SerialTx{
  write(s){return this.writer.write(new TextEncoder().encode(s))}
  async close(){this.alive=false;try{await this.reader.cancel()}catch(e){}try{this.reader.releaseLock()}catch(e){}try{this.writer.releaseLock()}catch(e){}try{await this.port.close()}catch(e){}}
 }
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const BLE_SVC=[0xfff0,0xffe0,0x18f0,0xffe5,'e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
 class BleTx{
  async open(){if(!navigator.bluetooth)throw new Error('NOBLE');
@@ -1389,12 +1389,19 @@ class AndroidTx{
 
 /* ===== DURUM ===== */
 const $=id=>document.getElementById(id);
-const DEF_SET={tx:'demo',baud:38400,proto:'0',interval:20,cc:1229,ve:80,tank:45,price:0,mass:1150};
+const TEST=new URLSearchParams(location.search).has('test-demo');/* yalnızca geliştirici testleri */
+const autoTx=()=>window.AndroidOBD?'android':navigator.bluetooth?'ble':('serial' in navigator)?'serial':'ble';
+const DEF_SET={tx:autoTx(),baud:38400,proto:'0',interval:20,cc:1229,ve:80,tank:45,price:0,mass:1150};
 let set={...DEF_SET};try{Object.assign(set,JSON.parse(localStorage.getItem('corsaobd.set')||'{}'))}catch(e){}
-const saveSet=()=>{try{localStorage.setItem('corsaobd.set',JSON.stringify(set))}catch(e){}};
+if(set.tx==='demo'||!['android','serial','ble'].includes(set.tx))set.tx=autoTx();
+if(!window.AndroidOBD&&set.tx==='android')set.tx=autoTx();
+if(!window.AndroidOBD&&set.tx==='ble'&&!navigator.bluetooth&&('serial' in navigator))set.tx='serial';
+if(TEST){set._real=set.tx;set.tx='demo'}
+const saveSet=()=>{try{const o={...set};if(TEST)o.tx=o._real;delete o._real;localStorage.setItem('corsaobd.set',JSON.stringify(o))}catch(e){}};
+try{if(JSON.parse(localStorage.getItem('corsaobd.set')||'{}').tx==='demo')saveSet()}catch(e){}
 if(set.theme==='dark'||set.theme==='light')document.documentElement.dataset.theme=set.theme;
 window.__getLang=()=>set.lang||'tr';window.__setLang=l=>{set.lang=l;saveSet();dirty=true;termDirty=true};window.__lang=set.lang||'tr';
-if(IN_APP&&set.tx!=='android'&&set.tx!=='demo')set.tx='android';
+if(IN_APP&&set.tx!=='android'&&!TEST)set.tx='android';
 if(IN_APP&&!set.appInit){set.tx='android';set.appInit=1;saveSet()}
 const S={tx:null,elm:null,obd:null,on:false,page:'dash',vals:{},hist:{},rate:0,trip:{km:0,l:0,time:0,max:0},lastSpdT:0,rec:null,recRows:[],chartPause:false,log:[]};
 const DER={RV:{n:'Akü voltajı (adaptör)',u:'V',d:1,min:10,max:16},LH:{n:'Anlık tüketim',u:'L/sa',d:2,min:0,max:12},L100:{n:'Anlık tüketim',u:'L/100',d:1,min:0,max:30},RANGE:{n:'Tahmini menzil',u:'km',d:0,min:0,max:900},TAVG:{n:'Ortalama tüketim',u:'L/100',d:1,min:0,max:20},TKM:{n:'Yolculuk mesafesi',u:'km',d:1,min:0,max:1000}};
@@ -1735,14 +1742,15 @@ function friendly(e){const m=String(e&&e.message||e);
  if(e&&e.name==='SecurityError'||/permissions policy|disallowed|not allowed/i.test(m))return'Bu önizlemede USB/Bluetooth erişimi kapalı. Dosyayı indirip Chrome ile açın veya Demo modunu kullanın.';
  if(e&&e.name==='NetworkError')return'Cihaza bağlanılamadı. Adaptör takılı ve açık mı?';
  return m}
-async function connect(){const tx=set.tx==='android'&&IN_APP?new AndroidTx():set.tx==='serial'?new SerialTx():set.tx==='ble'?new BleTx():new DemoTx();
+async function connect(){if(set.tx==='ble'&&!navigator.bluetooth){toast(IOS?'Bu tarayıcı Bluetooth’a erişemiyor. iPhone’da bu sayfayı Bluefy uygulamasında açın.':'Bu tarayıcı Bluetooth’a erişemiyor. Chrome veya Edge kullanın.');return}
+ const tx=TEST&&set.tx==='demo'?new DemoTx():set.tx==='android'&&IN_APP?new AndroidTx():set.tx==='serial'?new SerialTx():new BleTx();
  setStatus('wait','Bağlanıyor…');
  try{await tx.open(+set.baud)}catch(e){setStatus('off','Bağlı değil');toast(friendly(e));return}
  S.tx=tx;S.elm=new ELM(tx,logFn);S.obd=new OBD(S.elm);
  tx.onClose=()=>{if(S.on)disconnect('Bağlantı koptu')};
  try{await S.obd.init(set.proto,m=>setStatus('wait',m))}catch(e){toast(friendly(e));try{await tx.close()}catch(_){}S.tx=null;setStatus('off','Bağlı değil');return}
  S.on=true;S.lastSpdT=0;txReset();SESS=null;S.dtcCount=null;
- setStatus('on',(set.tx==='demo'?'Demo · ':'')+(S.obd.info.protocol||'Bağlı'));
+ setStatus('on',(TEST?'TEST · ':'')+(S.obd.info.protocol||'Bağlı'));
  buildLive();fillChart();renderChips();renderInfo();poll()}
 async function disconnect(why){sessSave();pxSave();S.on=false;S.pausePoll=false;if(SCAN)SCAN.stop=true;S.mil=null;if(S.rec)stopRec();const tx=S.tx;S.tx=null;try{tx&&await tx.close()}catch(e){}
  setStatus('off','Bağlı değil');$('hhz').textContent='—';if(why)toast(why)}
@@ -1865,7 +1873,7 @@ function drawChart(){if(S.page!=='chart'||S.chartPause)return;const c=$('chart')
   leg.push('<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+col+';margin-right:6px"></i>'+esc(d.n)+' <b>'+fmt(k)+'</b> '+esc(d.u)+'</span>')});
  const L=leg.join('');if($('leg').innerHTML!==L)$('leg').innerHTML=L}
 /* ===== Veri kaydı: eşit aralıklı CSV ===== */
-const APPV='1.2';const REC_DT=.5,REC_GAP=5;let recT=0,recWall=0,RECS=[];
+const APPV='1.3';const REC_DT=.5,REC_GAP=5;let recT=0,recWall=0,RECS=[];
 const slugEN=t=>(window.__en?window.__en(t):t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').toLowerCase().replace(/%/g,'pct').replace(/°c/g,'c').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').replace(/voltaji/g,'voltage').replace(/sensor_voltage/g,'sensor_voltage');
 const unitSlug=u=>!u?'':u==='km/s'?'kmh':u==='°C'?'c':u==='%'?'pct':u==='dev/dk'?'rpm':u==='sn'?'s':u==='dk'?'min':u.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\//g,'_per_').replace(/°/g,'deg').replace(/[^A-Za-z0-9_]+/g,'').toLowerCase();
 const fileSafe=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -1915,7 +1923,7 @@ $('iRead').onclick=async()=>{if(!needConn())return;const i=S.obd.info;
  try{i.vin=await S.obd.text09('02');i.cal=await S.obd.text09('04');i.ecu=await S.obd.text09('0A');const r=await S.elm.send('ATRV',2000,'ui');i.volt=r;
   const v=await S.obd.query01('1C','ui').catch(()=>null);if(v)setVal('1C',v)}catch(e){toast('Okuma hatası: '+e.message)}renderInfo()};
 $('iRep').onclick=()=>{if(!S.obd)return toast('Önce araca bağlanın.');const o=S.obd;
- const rep={uygulama:'Corsa OBD 0.9',tarih:new Date().toLocaleString('tr-TR'),demo:set.tx==='demo',baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
+ const rep={uygulama:'Corsa OBD 1.3',tarih:new Date().toLocaleString('tr-TR'),test:TEST,baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
   vin:o.info.vin,kalibrasyon:o.info.cal,motorBeyni:o.info.ecu,desteklenenPID:[...o.supported].sort(),
   sonDegerler:Object.fromEntries(Object.entries(S.vals).map(([k,x])=>[k,{ad:def(k)?.n,deger:x.v,min:x.min,maks:x.max}]))};
  exportText('corsa-rapor.json',JSON.stringify(rep,null,2),'application/json')};
@@ -1934,7 +1942,7 @@ $('tdl').onclick=()=>exportText('corsa-konsol.txt',S.log.map(([d,x])=>(d==='<'?'
 
 /* ===== Ayarlar ===== */
 if(IN_APP){$('txAnd').hidden=false;document.querySelectorAll('[name=tx]').forEach(r=>{if(r.value==='serial'||r.value==='ble')r.parentElement.hidden=true})}
-const TXH={android:'Klasik Bluetooth OBD adaptörü. Önce ekranın Android Bluetooth ayarlarından eşleştirin; uygulama son seçilen adaptöre açılışta kendiliğinden bağlanır.',serial:'USB kablolu adaptör veya bilgisayarla eşleşmiş Bluetooth (klasik) adaptör. Bilgisayarda Chrome/Edge gerekir.',ble:'Bluetooth 4.0/LE adaptör. Chrome; Windows, macOS ve Android’de çalışır.',demo:'Adaptör olmadan denemek için sahte bir araç.'};
+const TXH={android:'Klasik Bluetooth OBD adaptörü. Önce ekranın Android Bluetooth ayarlarından eşleştirin; uygulama son seçilen adaptöre açılışta kendiliğinden bağlanır.',serial:'USB kablolu adaptör veya bilgisayarla eşleşmiş Bluetooth (klasik) adaptör. Bilgisayarda Chrome/Edge gerekir.',ble:'Bluetooth 4.0/LE adaptör. iPhone’da bu sayfayı Bluefy’da açın; bilgisayar ve Android’de Chrome yeterli. Sağ üstteki Bağlan’a basın ve listeden adaptörü seçin (adı genelde OBDII, OBD, V-LINK veya IOS-Vlink).',demo:'Adaptör olmadan denemek için sahte bir araç.'};
 function loadSet(){document.querySelectorAll('[name=tx]').forEach(r=>r.checked=r.value===set.tx);$('txHelp').textContent=TXH[set.tx];
  $('sBaud').value=String(set.baud);$('sProto').value=set.proto;$('sInt').value=set.interval;$('sCc').value=set.cc;$('sVe').value=set.ve;$('sTank').value=set.tank;$('sPrice').value=set.price||'';$('sMass').value=set.mass}
 loadSet();
@@ -2410,13 +2418,14 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeIcon);
 applyTheme();themeIcon();$('themeSeg').onchange=e=>{set.theme=e.target.value;saveSet();applyTheme();themeIcon();dispatchEvent(new Event('themechange'))};
 {const h=location.hash.slice(1);go(document.getElementById('p-'+h)?h:'dash')}
 if(IN_APP&&set.tx==='android'&&set.btAddr)connect();
-else if(set.tx==='demo')toast('Demo modu seçili. Gerçek araç için Ayarlar’dan bağlantı türünü değiştirin.');
+else if(!IN_APP&&set.tx==='ble'&&!navigator.bluetooth&&IOS)toast('iPhone’da araca bağlanmak için bu sayfayı Bluefy uygulamasında açın.');
 }
 </script>
 <script id="i18n">
 /* ===== DİL: Türkçe ⇄ English (ekrandaki metinleri anında çevirir, bağlantıyı koparmaz) ===== */
 {
 const EN=new Map(Object.entries({
+"Bu tarayıcı Bluetooth’a erişemiyor. iPhone’da bu sayfayı Bluefy uygulamasında açın.":"This browser cannot access Bluetooth. On iPhone, open this page in the Bluefy app.","Bu tarayıcı Bluetooth’a erişemiyor. Chrome veya Edge kullanın.":"This browser cannot access Bluetooth. Use Chrome or Edge.","iPhone’da araca bağlanmak için bu sayfayı Bluefy uygulamasında açın.":"To connect on iPhone, open this page in the Bluefy app.","Bluetooth 4.0/LE adaptör. iPhone’da bu sayfayı Bluefy’da açın; bilgisayar ve Android’de Chrome yeterli. Sağ üstteki Bağlan’a basın ve listeden adaptörü seçin (adı genelde OBDII, OBD, V-LINK veya IOS-Vlink).":"Bluetooth 4.0/LE adapter. On iPhone open this page in Bluefy; on a computer or Android, Chrome is enough. Press Connect at the top right and pick the adapter from the list (usually named OBDII, OBD, V-LINK or IOS-Vlink).",
 "En fazla dört veriyi aynı anda izleyin; her çizgi kendi ölçeğinde çizilir.":"Watch up to four values at once; each line has its own scale.",
 "DİNAMİK ÖN KONTROL":"DYNAMIC PRE-CHECK","Aracın sağlığını bir sürüşle ölçün":"Check the car’s health with one drive","Başlat’a basın ve normal sürün. Testler uygun anda kendiliğinden ölçülür, sonunda puanlı rapor hazırlanır.":"Press Start and drive normally. Tests are measured automatically at the right moment, and a scored report is prepared at the end.","Arıza kaydı":"Fault history","Akü ve marş":"Battery & cranking","Hızlanma":"Acceleration","BAŞLAT":"START","30 dk":"30 min","Araç bilgileri":"Vehicle details","isteğe bağlı · puanı daha doğru yapar":"optional · makes the score more accurate","Güç ve ağırlık ilandan veya ruhsattan alınabilir.":"Power and weight can be taken from the listing or registration.","Ekspertiz başlasın mı?":"Start the appraisal?","Gece / gündüz":"Night / day","Veri kaydı":"Data log","Grafik":"Chart","Tüm canlı veriler":"All live data","Canlı grafik":"Live chart","‹ Kayıt":"‹ Logging","Kaydı başlatmak için dokunun. Bitince CSV dosyası kendiliğinden kaydedilir.":"Tap to start logging. The CSV file is saved automatically when you stop.","Kayıt açıkken aracın desteklediği tüm veriler okunur ve saniyede 2 kez, eşit aralıklarla CSV dosyasına yazılır. Ölçümler arası değerler doğrusal olarak tamamlanır; 5 saniyeden uzun boşluklar boş bırakılır. Kayıt bitince dosya kendiliğinden indirilir ve aşağıdaki listede saklanır. Bu dosyayı detaylı analiz için Claude’a gönderebilirsiniz.":"While logging, every value the car supports is read and written to a CSV file twice per second at even intervals. Values between readings are interpolated linearly; gaps longer than 5 seconds are left empty. When you stop, the file is downloaded automatically and kept in the list below. You can send this file to Claude for detailed analysis.","Kayıt çok kısa; dosya oluşturulmadı.":"Recording too short; no file created.","Kaydı başlat":"Start logging","Kaydı durdur":"Stop logging","Kaydı sil":"Delete recording","Dosya açılamadı.":"Could not open the file.","Sil":"Delete","Kayıt’a dön":"Back to Logging",
 "Testler":"Tests","Sıradaki öneri":"Suggested next","İptal":"Cancel","otomatik":"automatic","yolda":"on the road","dururken":"stationary","Normal sürüşünüze devam edin. Uygun an geldiğinde testler kendiliğinden ölçülür ve yanları yeşil tik olur. Nasıl yapılacağını görmek için testin yanındaki i’ye dokunun.":"Just keep driving. Each test is measured automatically when the moment is right and gets a green tick. Tap the i next to a test to see how to do it.","Başlattıktan sonra butonlara basmanız gerekmez: normal sürün, testler uygun anda kendiliğinden ölçülür.":"After starting there are no buttons to press: just drive, and tests are measured automatically at the right moment.","Test başlarken kendiliğinden okunur.":"Read automatically when the test starts.","Rapor oluşturulurken kendiliğinden okunur.":"Read automatically when the report is created.","Bir şey yapmanıza gerek yok. Arıza kodları, kodların ne zaman silindiği ve emisyon hazırlık testleri test başında okunur.":"Nothing to do. Fault codes, when they were cleared and emission readiness tests are read at the start.","Motoru kapatın (kontak açık kalsın), birkaç saniye bekleyin ve motoru yeniden çalıştırın. Marş anındaki voltaj düşüşü ve ardından şarj voltajı ölçülür.":"Switch the engine off (leave the ignition on), wait a few seconds and start it again. The voltage dip while cranking and then the charging voltage are measured.","Araç dururken, vites boşta ve ayağınız pedallardayken toplam 1 dakika rölantide bekleyin. Trafik ışıklarındaki beklemeler de sayılır. Klima kapalıysa sonuç daha net olur.":"Idle for a total of 1 minute with the car stationary and in neutral. Waits at traffic lights count too. The result is clearer with the A/C off.","Araç dururken ve vites boştayken gaza 3 kez hızlıca basıp bırakın (yaklaşık 3000 dev/dk). Her basıştan sonra devrin düşmesini bekleyin.":"With the car stationary and in neutral, blip the throttle quickly 3 times (to about 3000 rpm). Let the revs drop after each blip.","Güvenli, boş ve düz bir yolda tamamen durduktan sonra kararlı şekilde 60 km/s’ye hızlanın. Kalkıştan 60’a kadar süre kendiliğinden tutulur; arada yavaşlamayın.":"On a safe, empty, level road, come to a full stop and then accelerate firmly to 60 km/h. The time is taken automatically; do not slow down in between.","Yaklaşık 40 km/s’de 3. vitese geçin ve hemen gaza sonuna kadar basın; vites değiştirmeden 75 km/s’yi geçin. Debriyaj kayması ve çekiş gücü ölçülür.":"At about 40 km/h shift into 3rd and immediately floor the throttle; pass 75 km/h without changing gear. Clutch slip and pulling power are measured.","Hız sınırına uygun bir yolda 70 km/s’nin üzerinde 1 dakika sabit hızla gidin (ör. 90, 100 veya 120). Hızı fazla değiştirmeyin; sayaç kendiliğinden ilerler.":"Where it is legal, drive at a steady speed above 70 km/h for 1 minute (e.g. 90, 100 or 120). Keep the speed steady; the counter runs by itself.","Düz yolda 70 km/s’nin üzerindeyken vitesi boşa alın ve fren yapmadan hız 10–15 km/s düşene kadar süzülün. Takılan fren veya sıkı rulman burada belli olur.":"On a level road above 70 km/h, select neutral and coast without braking until the speed drops by 10–15 km/h. Dragging brakes or tight bearings show up here.","Arkada araç yokken 40 km/s’nin üzerinden kararlı ve güçlü frenleyerek durun. Normal duruşlar sayılmaz; belirgin bir frenleme gerekir. Ani acil fren gerekmez.":"With no traffic behind, brake firmly from above 40 km/h to a stop. Gentle stops do not count; a firm stop is needed. A full emergency stop is not needed.","Telefonu tutucuya sabitleyin ve 10–50 km/s ile 3 kez kasis veya bozuk yoldan geçin. Amortisör sönümü telefonun ivme sensöriyle tahmin edilir. Multimedya ekranında sensör yoksa bu test yapılamaz.":"Fix the phone in a holder and drive over a speed bump or rough road 3 times at 10–50 km/h. Damping is estimated with the phone’s accelerometer. Not possible on a head unit without a motion sensor.","Bir şey yapmanıza gerek yok. Rapor oluşturulurken test sırasında yeni arıza kaydı oluşup oluşmadığı kontrol edilir.":"Nothing to do. When the report is created, it checks whether new faults were stored during the test.","Motoru kapatıp yeniden çalıştırın":"Switch the engine off and start it again","Araç dururken 1 dk rölantide bekleyin":"Idle for 1 min while stationary","Dururken gaza 3 kez hızlıca basıp bırakın":"Blip the throttle 3 times while stationary","Durduktan sonra kararlı şekilde 60 km/s’ye hızlanın":"From a stop, accelerate firmly to 60 km/h","40 km/s’de 3. viteste gaza sonuna kadar basın, 75’e çıkın":"At 40 km/h in 3rd, floor it up to 75","70 km/s üzerinde 1 dakika sabit gidin":"Hold a steady speed above 70 km/h for 1 minute","70 üzerinde boşa alıp frensiz süzülün":"Above 70, select neutral and coast without braking","40 üzerinden güçlü frenleyerek durun":"Brake firmly to a stop from above 40","Kasis veya bozuk yoldan 3 kez geçin":"Drive over a bump or rough road 3 times","Tüm sürüş testleri tamam":"All driving tests done","Raporu oluşturabilirsiniz.":"You can create the report.","Tüm testler tamamlandı. Raporu oluşturabilirsiniz.":"All tests done. You can create the report.","Bu cihazda hareket sensörü yok":"This device has no motion sensor","Marş algılandı…":"Cranking detected…","Motor kapalı: şimdi çalıştırın":"Engine off: start it now","Son okuma…":"Final read…","Nasıl yapılır":"How to","Henüz tamamlanan test yok. Test kapatılsın mı?":"No tests completed yet. Close the test?","Çekiş algılandı ama gaz tam basılmadı; tekrar deneyin.":"Pull detected but the throttle was not fully pressed; try again.",
