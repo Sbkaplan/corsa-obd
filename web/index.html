@@ -191,7 +191,7 @@ select.s{min-height:44px;border-radius:12px;border:0;background:var(--panel2);pa
 .fld{display:grid;gap:6px;margin-bottom:14px}
 .fld>span{font-weight:600;font-size:15px}
 .fld small{color:var(--mute);font-size:13px;line-height:1.35}
-.fld input[type=number],.fld input[type=text]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 12px;font-size:16px;width:100%}
+.fld input[type=number],.fld input[type=text],.vpick input,.vpick select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:0 12px;font-size:16px;width:100%}
 .chk{display:flex;align-items:center;gap:10px;font-size:15px;min-height:44px}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px}
@@ -232,6 +232,24 @@ details.more>.in{padding:0 16px 16px}
  table.stack td:first-child{grid-column:1/-1;font-weight:600}
 }
 @media(max-width:430px){.top{gap:6px}#langBtn{min-width:44px;padding:0 6px}.tstat svg{display:none}.tstat b{font-size:17px}.pill{max-width:112px;padding:0 10px}#cbtn{min-width:70px;padding:0 12px}}
+
+/* araç seçici */
+.vpick{display:grid;gap:8px}
+.vvin{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.vvin input{text-transform:uppercase;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+.vgrid .fld{margin:0 0 8px}
+.vnote{color:var(--mute);font-size:13px}
+.vspec{display:flex;flex-wrap:wrap;gap:6px}
+.vspec span{background:var(--panel2);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column;min-width:64px}
+.vspec b{font:600 17px/1.1 "Barlow Condensed",sans-serif}
+.vspec small{color:var(--mute);font-size:11.5px}
+.vspec .vnote{background:none;padding:6px 0}
+.exstepn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font:600 14px Barlow,sans-serif;margin-right:8px;vertical-align:1px;letter-spacing:0}
+.vpick select{appearance:none;-webkit-appearance:none;color:var(--ink);background:var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center/12px;padding-right:32px;text-overflow:ellipsis}
+.vpick input{color:var(--ink)}
+.vvin input::placeholder{text-transform:none;letter-spacing:0}
+select:disabled{opacity:.5}
 
 /* ---- v1.2 sade görünüm ---- */
 .card{border:0;box-shadow:light-dark(0 1px 2px rgba(23,26,32,.06),none)}
@@ -664,24 +682,16 @@ details.more>.in{padding:0 16px 16px}
  <div class="ph"><h2>Ekspertiz</h2><p class="sub">Dinamik ön kontrol · resmi ekspertiz yerine geçmez</p><span class="sp"></span><span class="tag extimer" id="exTimer" hidden>30:00</span></div>
  <div hidden><span data-k="0C"></span><span data-k="0D"></span><span data-k="05"></span><span data-k="0B"></span><span data-k="06"></span><span data-k="07"></span><span data-k="11"></span><span data-k="04"></span><span data-k="14"></span><span data-k="33"></span><span data-k="42"></span><span data-k="03"></span></div>
  <div id="exStart" class="stack">
+  <div class="card" id="exCarCard"><div class="ch"><h3><span class="exstepn">1</span>Test edilecek araç</h3></div><div id="exPickBox"></div></div>
   <div class="card exhero">
    <div>
-    <div class="exey">DİNAMİK ÖN KONTROL</div>
+    <div class="exey"><span class="exstepn">2</span>DİNAMİK ÖN KONTROL</div>
     <h3>Aracın sağlığını bir sürüşle ölçün</h3>
     <p>Başlat’a basın ve normal sürün. Testler uygun anda kendiliğinden ölçülür, sonunda puanlı rapor hazırlanır.</p>
     <div class="exchips"><span>Arıza kaydı</span><span>Akü ve marş</span><span>Rölanti</span><span>Hızlanma</span><span>Debriyaj</span><span>Frenleme</span><span>Süspansiyon</span></div>
    </div>
    <button class="exbig" id="exGo"><span>BAŞLAT</span><small id="exGoS">30 dk</small></button>
   </div>
-  <details class="more" id="exCarBox"><summary>Araç bilgileri <small>isteğe bağlı · puanı daha doğru yapar</small></summary><div class="in"><div class="excarf">
-    <label class="fld"><span>Marka</span><input type="text" id="exBrand" maxlength="30" placeholder="ör. Peugeot"></label>
-    <label class="fld"><span>Model</span><input type="text" id="exModel" maxlength="30" placeholder="ör. 206"></label>
-    <label class="fld"><span>Motor</span><input type="text" id="exEng" maxlength="30" placeholder="ör. 1.4 Benzin"></label>
-    <label class="fld"><span>Model yılı</span><input type="number" id="exYear" min="1996" max="2027" placeholder="ör. 2006"></label>
-    <label class="fld"><span>Kilometre</span><input type="number" id="exKm" min="0" max="999999" placeholder="ör. 184500"></label>
-    <label class="fld"><span>Motor gücü (HP)</span><input type="number" id="exHp" min="30" max="700" placeholder="ör. 75"></label>
-    <label class="fld"><span>Boş ağırlık (kg)</span><input type="number" id="exKg" min="500" max="3500" placeholder="ör. 1050"></label>
-   </div><p class="note" style="margin:0">Güç ve ağırlık ilandan veya ruhsattan alınabilir.</p></div></details>
   <div class="card"><div class="ch"><h3>Geçmiş raporlar</h3></div><div class="exhist" id="exHist"></div></div>
  </div>
  <div id="exRun" class="exgrid" hidden>
@@ -742,11 +752,16 @@ details.more>.in{padding:0 16px 16px}
    <div class="row" style="margin:0"><button class="btn" id="fsBtn">Tam ekran</button><button class="btn" id="wlBtn">Ekranı açık tut</button></div>
   </div>
  </div>
+ <div class="card" id="c-myveh">
+  <div class="ch"><h3>Aracım</h3></div>
+  <div id="myPickBox"></div>
+  <p class="note" style="margin:6px 0 0">Seçilen araca göre motor hacmi, ağırlık, depo, normal motor sıcaklığı ve tüketim hesabı ayarlanır. Vites oranları sürüş sırasında öğrenilir.</p>
+ </div>
  <div class="card">
-  <div class="ch"><h3>Araç ve yakıt</h3></div>
+  <div class="ch"><h3>Araç ve yakıt</h3><span class="sp"></span><small style="color:var(--mute)">araç seçimine göre dolar</small></div>
   <div class="f3">
-   <div class="fld"><span>Motor hacmi (cc)</span><input type="number" id="sCc" min="500" max="5000" step="1"><small>A12XER: 1229 cc</small></div>
-   <div class="fld"><span>Depo hacmi (L)</span><input type="number" id="sTank" min="20" max="90" step="1"><small>Corsa D için genelde 45 L.</small></div>
+   <div class="fld"><span>Motor hacmi (cc)</span><input type="number" id="sCc" min="500" max="5000" step="1"><small>Araç seçimine göre dolar.</small></div>
+   <div class="fld"><span>Depo hacmi (L)</span><input type="number" id="sTank" min="20" max="90" step="1"><small>Araç seçimine göre dolar.</small></div>
    <div class="fld"><span>Benzin fiyatı (₺/L)</span><input type="number" id="sPrice" min="0" max="500" step="0.01"><small>Maliyet hesabı için; boş bırakılabilir.</small></div>
    <div class="fld"><span>Araç ağırlığı (kg, sürücü dahil)</span><input type="number" id="sMass" min="700" max="2500" step="10"><small>İdeal hız ve güç tahmini için.</small></div>
    <div class="fld"><span>Volumetrik verim (%)</span><input type="number" id="sVe" min="40" max="110" step="1"><small>Tüketim düşük görünüyorsa artırın.</small></div>
@@ -1631,7 +1646,7 @@ function renderTerm(){if(!termDirty||S.page!=='settings')return;termDirty=false;
 /* ===== Değer saklama ve türetilmiş veriler ===== */
 function setVal(k,v){const now=performance.now();let x=S.vals[k];if(!x)x=S.vals[k]={v:null,min:null,max:null,t:0};
  x.v=v;x.t=now;if(typeof v==='number'){x.min=x.min==null?v:Math.min(x.min,v);x.max=x.max==null?v:Math.max(x.max,v);
-  const h=S.hist[k]||(S.hist[k]=[]);h.push([now,v]);if(h.length>5000)h.splice(0,1000);if(S.recRaw)S.recRaw.push([now,k,v])}
+  const h=S.hist[k]||(S.hist[k]=[]);h.push([now,v]);if(h.length>5000)h.splice(0,1000);if(S.recRaw)S.recRaw.push([now,k,v]);if(k==='0D'&&typeof VEH!=='undefined'&&!S.exRun){const r=S.vals['0C']?.v;if(r)VEH.glAdd(v,r)}}
  if(k==='0D')anSpeed(v,now);if(k==='14'||k==='15')anO2(k,v,now);if(k==='0C')anRpm(v);
  if(k==='0D'){const dt=S.lastSpdT?Math.min(2,(now-S.lastSpdT)/1000):0;S.lastSpdT=now;derive();
   S.trip.km+=v*dt/3600;S.trip.l+=(S.vals.LH?.v||0)*dt/3600;if((S.vals['0C']?.v||0)>300)S.trip.time+=dt;S.trip.max=Math.max(S.trip.max,v)}
@@ -1639,7 +1654,7 @@ function setVal(k,v){const now=performance.now();let x=S.vals[k];if(!x)x=S.vals[
 function derive(){const g=k=>S.vals[k]?.v;const rpm=g('0C'),spd=g('0D');let lh=null;
  if(g('5E')!=null)lh=g('5E');else{let maf=g('10');
   if(maf==null&&rpm!=null&&g('0B')!=null){const T=(g('0F')??25)+273.15;maf=g('0B')*1000*(set.cc/1e6)*(set.ve/100)/(287.05*T)*(rpm/120)*1000}
-  if(maf!=null){const lam=g('44')??1;const trim=1+((g('06')??0)+(g('07')??0))/100;lh=lam>1.08&&(g('11')??g('45')??20)<16&&rpm>1200?0:maf/(14.7*lam)/745*3600*trim}}
+  if(maf!=null){const lam=g('44')??(set.fuelType==='D'?1.25+4.5*Math.pow(1-Math.min(100,g('04')??30)/100,2):1);const trim=1+((g('06')??0)+(g('07')??0))/100;lh=lam>1.08&&(g('11')??g('45')??20)<16&&rpm>1200?0:maf/(14.7*lam)/745*3600*trim}}
  if(lh==null)return;setVal('LH',lh);S.vals.L100={v:spd>3?lh/spd*100:null,t:performance.now()}}
 
 /* ===== ANALİZ: ideal hız, sürüş puanı, menzil, performans, sağlık ===== */
@@ -1678,7 +1693,7 @@ function anO2(k,v,now){const p=AN.o2p[k];AN.o2p[k]=v;const closed=String(S.vals[
 function anRpm(r){if((S.vals['0D']?.v??1)<1&&r>400&&r<1400){AN.idleR.push(r);if(AN.idleR.length>80)AN.idleR.shift()}}
 
 /* fizik modeli: yuvarlanma + hava direnci + motor iç sürtünmesi, 5. viteste */
-function consModel(v){const ms=v/3.6,rpm=v/KMH1000[4]*1000;const road=(set.mass*9.81*.012*ms+.5*1.2*.70*ms**3)/1000;
+function consModel(v){const ms=v/3.6,rpm=v/(KMH1000.length?KMH1000[KMH1000.length-1]:32)*1000;const road=(set.mass*9.81*.012*ms+.5*1.2*.70*ms**3)/1000;
  const pin=(road/.9+.0011*rpm)/.32;return pin*3600/32000/v*100}
 function calib(){const r=[];for(const b in AN.bins){const x=AN.bins[b];if(x.km>=1.5)r.push((x.l/x.km*100)/consModel(+b+5))}
  if(!r.length)return{k:1,n:0};r.sort((a,b)=>a-b);return{k:r[Math.floor(r.length/2)],n:r.length}}
@@ -1771,7 +1786,7 @@ function anExtra(v,dt,now){const g=k=>S.vals[k]?.v,rpm=g('0C')||0,lh=g('LH'),loa
   if(rpm>=2000&&rpm<=3000&&load>=40&&load<=70&&(g('05')||0)>80&&ad!=null){T.adv[0]+=ad*dt;T.adv[1]+=dt}}
  // kara kutu tetikleyicileri
  const ct=g('05'),vb=g('RV')??g('42');
- if(ct!=null&&ct>115)bbTrigger('Hararet ('+Math.round(ct)+' °C)','hot');
+ if(ct!=null&&ct>(set.coolMax||110)+5)bbTrigger('Hararet ('+Math.round(ct)+' °C)','hot');
  if(vb!=null&&rpm>500&&vb<11.5)bbTrigger('Düşük voltaj ('+fmtN(vb,1)+' V)','lowv');
  if(vb!=null&&vb>15.2)bbTrigger('Aşırı şarj ('+fmtN(vb,1)+' V)','highv');
  if(rpm>6300)bbTrigger('Aşırı devir ('+Math.round(rpm)+')','rev');
@@ -1849,7 +1864,7 @@ function renderTanks(){if(!PX.tanks.length){$('tankTb').innerHTML='<tr><td colsp
 $('fillBtn').onclick=()=>{$('fill').hidden=false;$('fSt').value='';$('fL').value='';$('fSt').focus()};
 $('fNo').onclick=()=>$('fill').hidden=true;
 $('fOk').onclick=()=>{const lit=parseFloat(String($('fL').value).replace(',','.')),full=$('fFull').checked,prev=PX.tanks[PX.tanks.length-1];let msg='Yeni depo başlatıldı.';
- if(prev&&full&&prev.full&&lit>0&&prev.l>1&&prev.km>20){prev.real=lit/prev.km*100;const f=lit/prev.l;if(f>.6&&f<1.6){set.ve=Math.max(40,Math.min(110,Math.round(set.ve*f)));saveSet();loadSet();msg='Önceki depo gerçek tüketimi '+fmtN(prev.real,1)+' L/100. Tüketim hesabı düzeltildi (VE %'+set.ve+').'}}
+ if(prev&&full&&prev.full&&lit>0&&prev.l>1&&prev.km>20){prev.real=lit/prev.km*100;const f=lit/prev.l;if(f>.6&&f<1.6){set.ve=Math.max(40,Math.min(110,Math.round(set.ve*f)));saveSet();loadSet();if(typeof VEH!=='undefined')VEH.saveVe();msg='Önceki depo gerçek tüketimi '+fmtN(prev.real,1)+' L/100. Tüketim hesabı düzeltildi (VE %'+set.ve+').'}}
  PX.tanks.push({id:Date.now(),date:new Date().toLocaleDateString('tr-TR'),station:$('fSt').value.trim().slice(0,40),liters:lit||null,full,km:0,l:0,adv:[0,0]});PX.tanks=PX.tanks.slice(-50);pxSave();$('fill').hidden=true;renderTanks();toast(msg)};
 
 /* kara kutu */
@@ -1979,8 +1994,8 @@ const probe=document.createElement('i');probe.style.display='none';document.body
 const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
 
 /* ===== Sürüş ekranı (Tesla tarzı) ===== */
-const KMH1000=[7.6,13.6,20.2,27,34.5];/* vites başına 1000 dev/dk'daki yaklaşık hız; Ayarlar'da değil, tahmini */
-function gearEst(){const v=S.vals['0D']?.v,r=S.vals['0C']?.v;if(v==null||r==null||r<400)return null;if(v<3)return 0;
+let KMH1000=[7.6,13.6,20.2,27,34.5];/* vites başına 1000 dev/dk'daki yaklaşık hız; Ayarlar'da değil, tahmini */
+function gearEst(){const v=S.vals['0D']?.v,r=S.vals['0C']?.v;if(v==null||r==null||r<400)return null;if(v<3)return 0;if(!KMH1000.length)return null;
  const k=v/r*1000;let best=0,err=1e9;KMH1000.forEach((x,i)=>{const e=Math.abs(k-x)/x;if(e<err){err=e;best=i+1}});return err<.16?best:0}
 let lastGear=-1;
 function renderDrive(){const v=S.vals['0D']?.v,r=S.vals['0C']?.v;
@@ -1989,7 +2004,7 @@ function renderDrive(){const v=S.vals['0D']?.v,r=S.vals['0C']?.v;
  const g=S.on?gearEst():null;if(g!==lastGear){lastGear=g;[...$('gears').children].forEach((e,i)=>e.classList.toggle('on',g!=null&&i===g))}
  const w=[];const ct=S.vals['05']?.v,rv=S.vals.RV?.v;
  if(S.mil)w.push(['bad','Motor arıza lambası yanıyor'+(S.dtcCount?' · '+S.dtcCount+' kod':'')]);
- if(ct!=null&&ct>112)w.push([ct>116?'bad':'','Motor sıcaklığı yüksek']);
+ {const cm=set.coolMax||110;if(ct!=null&&ct>cm+2)w.push([ct>cm+6?'bad':'','Motor sıcaklığı yüksek'])}
  if(rv!=null&&(rv<12.3||rv>14.8))w.push([rv<11.8||rv>15?'bad':'','Akü/şarj voltajı '+fmtN(rv,1)+' V']);
  if(ct!=null&&ct<60&&S.on)w.push(['','Motor henüz soğuk']);
  const sh=S.on?shiftHint():null;if(sh)w.unshift(['',sh]);
@@ -1999,7 +2014,7 @@ function renderDrive(){const v=S.vals['0D']?.v,r=S.vals['0C']?.v;
 
 /* ===== Sayfa güncelleme ===== */
 let dirty=true,lastUI=0;
-const ALERT={'05':v=>v>116?'bad':v>112?'warn':'',RV:v=>v<11.8||v>15?'bad':v<12.3||v>14.8?'warn':'','0C':v=>v>6200?'bad':''};
+const ALERT={'05':v=>v>(set.coolMax||110)+6?'bad':v>(set.coolMax||110)+2?'warn':'',RV:v=>v<11.8||v>15?'bad':v<12.3||v>14.8?'warn':'','0C':v=>v>6200?'bad':''};
 function renderPage(){const pg=$('p-'+S.page);
  pg.querySelectorAll('[data-k]').forEach(e=>{let k=e.dataset.k;if(k==='CONS'){const l100=S.vals.L100?.v;k=l100!=null?'L100':'LH';const u=e.querySelector('.u');if(u)u.textContent=k==='L100'?'L/100':'L/sa'}
   const tgt=e.querySelector('.v')||e;const s=fmt(k);if(tgt.textContent!==s)tgt.textContent=s;
@@ -2011,7 +2026,7 @@ function renderPage(){const pg=$('p-'+S.page);
   if(S.page==='dtc'&&(!TRENDS._r||Date.now()-TRENDS._r>5000)){TRENDS._r=Date.now();renderTrends()}}
  if(S.page==='dash'){const lvl=S.vals['2F']?.v;$('dFuelBar').style.width=lvl!=null?Math.max(0,Math.min(100,lvl))+'%':'0';
   {const l=S.vals.L100?.v,lh=S.vals.LH?.v;$('dConsS').textContent=l!=null&&lh!=null?fmtN(lh,2)+' L/sa':S.on?'araç duruyor':'—'}
-  const ct=S.vals['05']?.v;$('dCoolS').textContent=ct==null?'—':ct>116?'Hararet!':ct>112?'Yüksek':ct<70?'Isınıyor':'Normal';
+  const ct=S.vals['05']?.v;$('dCoolS').textContent=ct==null?'—':ct>(set.coolMax||110)+6?'Hararet!':ct>(set.coolMax||110)+2?'Yüksek':ct<70?'Isınıyor':'Normal';
   const T=S.trip;$('dTime').textContent=S.on||T.km?Math.floor(T.time/3600)+':'+String(Math.floor(T.time/60)%60).padStart(2,'0')+' sürüş':'—';
   const sc=drvScore();$('dScore').textContent=sc==null?'—':String(sc);$('dScoreT').classList.toggle('na',sc==null);$('dScore').style.color=sc==null?'':sc>=80?'var(--ok)':sc>=60?'var(--warn)':'var(--bad)';
   $('dScoreS').textContent=sc==null?'birkaç dakika sürün':sc>=80?'verimli':sc>=60?'orta':'sert sürüş'}
@@ -2028,7 +2043,7 @@ function renderPage(){const pg=$('p-'+S.page);
 $('calGo').onclick=()=>{const car=parseFloat(String($('calCar').value).replace(',','.'));const km=S.trip.km,app=km>0?S.trip.l/km*100:0;
  if(!(car>1))return toast('Önce yol bilgisayarındaki ortalamayı girin.');if(km<10)return toast('Doğru ayar için bu yolculukta en az 10 km gerekli (şu an '+fmtN(km,1)+' km).');
  const f=car/app;if(!(f>.5&&f<1.8))return toast('Fark çok büyük ('+fmtN(app,1)+' ↔ '+fmtN(car,1)+'). Yolculukların aynı anda sıfırlandığından emin olun.');
- set.ve=Math.max(40,Math.min(120,Math.round(set.ve*f)));saveSet();loadSet();$('calVe').textContent=set.ve;toast('Tüketim hesabı ayarlandı: VE %'+set.ve+'. Yeni değerler bundan sonraki okumalara uygulanır.')};
+ set.ve=Math.max(40,Math.min(120,Math.round(set.ve*f)));saveSet();loadSet();VEH.saveVe();$('calVe').textContent=set.ve;toast('Tüketim hesabı ayarlandı: VE %'+set.ve+'. Yeni değerler bundan sonraki okumalara uygulanır.')};
 setInterval(()=>{if(S.page!=='fuel')return;const v=S.vals['0D']?.v;$('calDash').textContent=v==null?'—':fmtN(v*1.05,0);$('calTrip').textContent=S.trip.km>.3?fmtN(S.trip.l/S.trip.km*100,1):'—';$('calVe').textContent=set.ve},1000);
 $('tripReset').onclick=()=>{S.trip={km:0,l:0,time:0,max:0};dirty=true};
 
@@ -2087,13 +2102,13 @@ function drawChart(){if(S.page!=='chart'||S.chartPause)return;const c=$('chart')
   leg.push('<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+col+';margin-right:6px"></i>'+esc(d.n)+' <b>'+fmt(k)+'</b> '+esc(d.u)+'</span>')});
  const L=leg.join('');if($('leg').innerHTML!==L)$('leg').innerHTML=L}
 /* ===== Veri kaydı: eşit aralıklı CSV ===== */
-const APPV='1.4';const REC_DT=.5,REC_GAP=5;let recT=0,recWall=0,RECS=[];
+const APPV='1.5';const REC_DT=.5,REC_GAP=5;let recT=0,recWall=0,RECS=[];
 const slugEN=t=>(window.__en?window.__en(t):t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').toLowerCase().replace(/%/g,'pct').replace(/°c/g,'c').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').replace(/voltaji/g,'voltage').replace(/sensor_voltage/g,'sensor_voltage');
 const unitSlug=u=>!u?'':u==='km/s'?'kmh':u==='°C'?'c':u==='%'?'pct':u==='dev/dk'?'rpm':u==='sn'?'s':u==='dk'?'min':u.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\//g,'_per_').replace(/°/g,'deg').replace(/[^A-Za-z0-9_]+/g,'').toLowerCase();
 const fileSafe=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function pad2(n){return String(n).padStart(2,'0')}
 function isoLocal(d){const o=-d.getTimezoneOffset(),sg=o>=0?'+':'-';return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds())+sg+pad2(Math.floor(Math.abs(o)/60))+':'+pad2(Math.abs(o)%60)}
-function vehName(){const c=set.exCar;return c&&(c.brand||c.model)?[c.brand,c.model,c.eng].filter(Boolean).join(' '):'Opel Corsa D 1.2 A12XER'}
+function vehName(){const s=VEH.active||VEH.mine();return s?[s.b,s.m,s.g&&s.g!==s.m?s.g.replace(s.m,'').trim():'',s.e].filter(Boolean).join(' '):'Araç'}
 function buildCSV(raw,t0,t1,wall,meta){const by={};for(const[t,k,v]of raw)(by[k]=by[k]||[]).push([(t-t0)/1000,v]);
  const keys=Object.keys(by).filter(k=>by[k].length>=2||PIDS[k]).sort((a,b)=>{const o=['0D','0C','11','04','0B','05','0F','10','06','07','14','RV'];const ia=o.indexOf(a),ib=o.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
  const cols=[],used=new Set();for(const k of keys){const d=def(k);let n=slugEN(d.n)+(unitSlug(d.u)?'_'+unitSlug(d.u):'');if(used.has(n))n+='_'+k.toLowerCase();used.add(n);cols.push({k,n,d})}
@@ -2106,7 +2121,7 @@ function buildCSV(raw,t0,t1,wall,meta){const by={};for(const[t,k,v]of raw)(by[k]
   r.push(ge);rows.push(r.join(','))}
  const M=['# CorsaOBD veri kaydı / data log','# app: CorsaOBD '+APPV,'# vehicle: '+meta.veh,'# adapter: '+meta.ad,'# start: '+isoLocal(new Date(wall)),'# end: '+isoLocal(new Date(wall+dur*1000)),'# duration_s: '+dur.toFixed(1),
   '# sampling: uniform '+REC_DT+' s grid; linear interpolation between readings; empty = no reading within '+REC_GAP+' s; decimal point, comma separated',
-  '# raw_readings: '+raw.length+(meta.dtc?'\n# dtc_at_start: '+meta.dtc:''),'# columns:','#   time_s = seconds since start','#   clock = local time','#   gear_est = estimated gear from speed/rpm ratio (Opel Corsa D 1.2, 5-speed)'];
+  '# raw_readings: '+raw.length+(meta.dtc?'\n# dtc_at_start: '+meta.dtc:''),'# columns:','#   time_s = seconds since start','#   clock = local time','#   gear_est = estimated gear from speed/rpm ratio ('+(KMH1000.length?KMH1000.length+' gears: '+KMH1000.join('/')+' km/h per 1000 rpm':'gear ratios not learned yet')+')'];
  cols.forEach(c=>M.push('#   '+c.n+' = '+(PIDS[c.k]?'PID 01 '+c.k:c.k)+' · '+c.d.n+(c.d.u?' ['+c.d.u+']':'')));
  return M.join('\n')+'\n'+['time_s','clock',...cols.map(c=>c.n),'gear_est'].join(',')+'\n'+rows.join('\n')+'\n'}
 function recName(r){const d=new Date(r.wall);return'CorsaOBD_'+fileSafe(r.veh)+'_'+d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'_'+pad2(d.getHours())+pad2(d.getMinutes())+'_'+Math.max(1,Math.round(r.dur/60))+'dk_surus-kaydi.csv'}
@@ -2137,7 +2152,7 @@ $('iRead').onclick=async()=>{if(!needConn())return;const i=S.obd.info;
  try{i.vin=await S.obd.text09('02');i.cal=await S.obd.text09('04');i.ecu=await S.obd.text09('0A');const r=await S.elm.send('ATRV',2000,'ui');i.volt=r;
   const v=await S.obd.query01('1C','ui').catch(()=>null);if(v)setVal('1C',v)}catch(e){toast('Okuma hatası: '+e.message)}renderInfo()};
 $('iRep').onclick=()=>{if(!S.obd)return toast('Önce araca bağlanın.');const o=S.obd;
- const rep={uygulama:'Corsa OBD 1.4',tarih:new Date().toLocaleString('tr-TR'),test:TEST,baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
+ const rep={uygulama:'Corsa OBD 1.5',tarih:new Date().toLocaleString('tr-TR'),test:TEST,baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
   vin:o.info.vin,kalibrasyon:o.info.cal,motorBeyni:o.info.ecu,desteklenenPID:[...o.supported].sort(),
   sonDegerler:Object.fromEntries(Object.entries(S.vals).map(([k,x])=>[k,{ad:def(k)?.n,deger:x.v,min:x.min,maks:x.max}]))};
  exportText('corsa-rapor.json',JSON.stringify(rep,null,2),'application/json')};
@@ -2182,9 +2197,9 @@ const GZ=(()=>{
    name:['Hız','Speed'],unit:['km/s','km/h'],zones:[],st:()=>'',
    sub:()=>S.on||S.trip.km?T('Yolculuk ','Trip ')+fmtN(S.trip.km,1)+' km':''},
   cool:{kind:'mid',k:'05',lo:50,hi:130,maj:20,mid:10,mnr:5,nl:v=>String(v),dec:0,tau:.5,pulse:true,
-   name:['Motor sıcaklığı','Coolant temp'],unit:['°C','°C'],zones:[[50,70,'cold'],[85,110,'ok'],[112,116,'warn'],[116,130,'bad']],
-   st:v=>v>116?'bad':v>112?'warn':'',
-   word:v=>v>116?T('HARARET','OVERHEATING'):v>112?T('Yüksek','High'):v<70?T('Soğuk','Cold'):T('Normal','Normal')},
+   name:['Motor sıcaklığı','Coolant temp'],unit:['°C','°C'],get zones(){const c=set.coolMax||110;return[[50,70,'cold'],[85,c,'ok'],[c+2,c+6,'warn'],[c+6,130,'bad']]},
+   st:v=>v>(set.coolMax||110)+6?'bad':v>(set.coolMax||110)+2?'warn':'',
+   word:v=>v>(set.coolMax||110)+6?T('HARARET','OVERHEATING'):v>(set.coolMax||110)+2?T('Yüksek','High'):v<70?T('Soğuk','Cold'):T('Normal','Normal')},
   volt:{kind:'mid',k:'RV',get:()=>gv('RV')??gv('42'),lo:10,hi:16,maj:1,mid:.5,mnr:.25,nl:v=>String(v),dec:1,tau:.5,
    name:['Akü / şarj','Battery'],unit:['V','V'],zones:[[10,11.8,'bad'],[11.8,12.3,'warn'],[13.6,14.8,'ok'],[14.9,15.2,'warn'],[15.2,16,'bad']],
    st:v=>v<11.8||v>15.2?'bad':v<12.3||v>14.9||(run()&&v<13.2)?'warn':'',
@@ -2314,6 +2329,209 @@ if(Car3D.loadGLB){
  $('glbClr').onclick=async()=>{Car3D.clearModel();try{await idb('readwrite',s=>s.delete('glb'))}catch(e){}glbUI('Varsayılan araç gösteriliyor.')};
  idb('readonly',s=>s.get('glb')).then(v=>{if(v&&v.ab)useGLB(v.ab,v.name,false)}).catch(()=>{});
 }else $('glbIn').disabled=true;
+
+/* ===== ARAÇ VERİ TABANI =====
+   Kapsam: Türkiye ikinci el pazarında en çok ilanı olan 20 model (sahibinden.com segment verileri + arabam.com 2025 model sıralaması).
+   Kaynak: üretici katalog değerleri (auto-data.net, üretici broşürleri, arabam.com ve epey.com teknik sayfaları ile karşılaştırıldı).
+   Alanlar (motor satırı): [ad, yakıt, cc, hp(PS), Nm, boş kg, şanzıman, 0-100 sn, turbo(1/0), silindir]
+   yakıt: B benzin, D dizel, H hibrit, L fabrika LPG'li benzin
+   Nesil: {n:ad, y:[başlangıç, bitiş], tank:L, c: normal çalışma üst sıcaklığı °C (tipik), e:[motorlar]}
+   Ağırlık ve 0-100 değerleri donanıma göre ±%5 değişebilir. */
+const VDB=[
+{b:'Renault',m:'Clio',g:[
+ {n:'Clio III',y:[2006,2013],tank:55,c:103,e:[['1.2 16V 75',  'B',1149, 75,105,1040,'M5',13.9,0,4],['1.4 16V 98','B',1390, 98,127,1100,'M5/A4',11.8,0,4],['1.6 16V 112','B',1598,112,151,1135,'M5/A4',10.6,0,4],['1.5 dCi 86','D',1461, 86,200,1130,'M5',12.4,1,4],['1.5 dCi 106','D',1461,106,240,1160,'M6',10.5,1,4]]},
+ {n:'Clio IV',y:[2012,2019],tank:45,c:103,e:[['1.2 16V 75','B',1149, 75,107,1009,'M5',14.5,0,4],['0.9 TCe 90','B', 898, 90,135,1009,'M5',12.2,1,3],['1.2 TCe 120 EDC','B',1197,120,190,1090,'EDC6',9.4,1,4],['1.5 dCi 75','D',1461, 75,180,1071,'M5',14.3,1,4],['1.5 dCi 90','D',1461, 90,220,1071,'M5/EDC6',11.9,1,4]]},
+ {n:'Clio V',y:[2019,2026],tank:42,c:103,e:[['1.0 SCe 65','B', 999, 65, 95,1040,'M5',17.1,0,3],['1.0 TCe 90','B', 999, 90,160,1088,'M6/CVT',12.2,1,3],['1.3 TCe 130 EDC','B',1333,130,240,1170,'EDC7',9.0,1,4],['1.5 Blue dCi 85','D',1461, 85,220,1124,'M6',14.7,1,4],['1.6 E-Tech Hybrid 140','H',1598,140,148,1240,'Multi-mode',9.9,0,4]]}]},
+{b:'Renault',m:'Megane',g:[
+ {n:'Megane II',y:[2003,2009],tank:60,c:103,e:[['1.4 16V 98','B',1390, 98,127,1170,'M5',12.5,0,4],['1.6 16V 110','B',1598,110,151,1200,'M5/A4',11.0,0,4],['1.5 dCi 86','D',1461, 86,200,1220,'M5',13.4,1,4],['1.5 dCi 106','D',1461,106,240,1250,'M6',11.4,1,4]]},
+ {n:'Megane III',y:[2008,2016],tank:60,c:103,e:[['1.6 16V 110','B',1598,110,151,1205,'M5/CVT',11.7,0,4],['1.2 TCe 115','B',1197,115,190,1250,'M6',10.9,1,4],['1.5 dCi 90','D',1461, 90,200,1280,'M5',12.5,1,4],['1.5 dCi 110','D',1461,110,240,1300,'M6/EDC6',11.3,1,4]]},
+ {n:'Megane IV',y:[2016,2024],tank:50,c:103,e:[['1.6 16V 115','B',1598,115,156,1270,'M5/CVT',10.8,0,4],['1.3 TCe 140 EDC','B',1332,140,240,1310,'EDC7',9.6,1,4],['1.2 TCe 130','B',1197,130,205,1300,'M6/EDC7',10.1,1,4],['1.5 dCi 110 EDC','D',1461,110,260,1320,'M6/EDC6',11.3,1,4],['1.5 Blue dCi 115 EDC','D',1461,115,260,1360,'EDC7',10.9,1,4]]}]},
+{b:'Fiat',m:'Egea',g:[
+ {n:'Egea',y:[2015,2020],tank:50,c:103,e:[['1.4 Fire 95','B',1368, 95,127,1150,'M6',12.1,0,4],['1.6 E-Torq 110','B',1598,110,152,1255,'A6',11.6,0,4],['1.3 Multijet 95','D',1248, 95,200,1185,'M5',11.5,1,4],['1.6 Multijet 120','D',1598,120,320,1270,'M6/DCT6',9.8,1,4]]},
+ {n:'Egea (makyajlı)',y:[2020,2026],tank:50,c:103,e:[['1.0 Firefly Turbo 100','B', 999,100,190,1190,'M5',11.5,1,3],['1.4 Fire 95','B',1368, 95,127,1170,'M6',12.1,0,4],['1.6 Multijet 130','D',1598,130,320,1280,'M6/DCT6',9.7,1,4],['1.5 Hybrid 130','H',1469,130,240,1340,'DCT7',9.3,1,4]]}]},
+{b:'Toyota',m:'Corolla',g:[
+ {n:'Corolla E150',y:[2007,2013],tank:55,c:100,e:[['1.33 Dual VVT-i 101','B',1329,101,132,1220,'M6',12.3,0,4],['1.6 Dual VVT-i 124','B',1598,124,157,1270,'M6/MMT',10.4,0,4],['1.4 D-4D 90','D',1364, 90,190,1300,'M6/MMT',12.3,1,4]]},
+ {n:'Corolla E170',y:[2013,2018],tank:55,c:100,e:[['1.33 Dual VVT-i 99','B',1329, 99,128,1235,'M6',12.6,0,4],['1.6 Valvematic 132','B',1598,132,160,1260,'M6/CVT',10.2,0,4],['1.4 D-4D 90','D',1364, 90,205,1320,'M6',12.5,1,4]]},
+ {n:'Corolla E210',y:[2019,2026],tank:50,c:100,e:[['1.6 Valvematic 132','B',1598,132,159,1295,'M6/CVT',10.8,0,4],['1.5 Dynamic Force 125','B',1490,125,153,1290,'M6/CVT',11.5,0,3],['1.8 Hybrid 122','H',1798,122,142,1365,'e-CVT',11.0,0,4],['1.8 Hybrid 140','H',1798,140,142,1385,'e-CVT',9.3,0,4]]}]},
+{b:'Opel',m:'Astra',g:[
+ {n:'Astra H',y:[2004,2014],tank:52,c:110,e:[['1.4 Twinport 90','B',1364, 90,125,1165,'M5',13.5,0,4],['1.6 Twinport 115','B',1598,115,155,1200,'M5/Easytronic',11.0,0,4],['1.3 CDTI 90','D',1248, 90,200,1230,'M6',12.9,1,4],['1.7 CDTI 110','D',1686,110,260,1280,'M6',11.1,1,4]]},
+ {n:'Astra J',y:[2009,2015],tank:56,c:110,e:[['1.4 100','B',1398,100,130,1300,'M5',13.3,0,4],['1.6 115','B',1598,115,155,1340,'M5/A6',11.5,0,4],['1.4 Turbo 140','B',1364,140,200,1370,'M6/A6',9.9,1,4],['1.3 CDTI 95','D',1248, 95,190,1380,'M6',13.6,1,4],['1.6 CDTI 136','D',1598,136,320,1430,'M6/A6',10.3,1,4]]},
+ {n:'Astra K',y:[2015,2021],tank:48,c:110,e:[['1.0 Turbo 105','B', 999,105,170,1160,'M5',11.0,1,3],['1.4 Turbo 150','B',1399,150,245,1240,'M6/A6',8.9,1,4],['1.6 115','B',1598,115,155,1300,'A6',12.5,0,4],['1.6 CDTI 110','D',1598,110,300,1280,'M6',10.9,1,4],['1.6 CDTI 136','D',1598,136,320,1320,'M6/A6',9.5,1,4]]},
+ {n:'Astra L',y:[2022,2026],tank:52,c:105,e:[['1.2 Turbo 130','B',1199,130,230,1320,'A8',9.7,1,3],['1.5 Dizel 130','D',1499,130,300,1400,'A8',10.6,1,4]]}]},
+{b:'Ford',m:'Focus',g:[
+ {n:'Focus II',y:[2004,2011],tank:55,c:105,e:[['1.4 80','B',1388, 80,124,1210,'M5',14.1,0,4],['1.6 Duratec 100','B',1596,100,150,1250,'M5/A4',11.9,0,4],['1.6 TDCi 90','D',1560, 90,215,1300,'M5',13.0,1,4],['1.6 TDCi 109','D',1560,109,240,1310,'M5',11.3,1,4]]},
+ {n:'Focus III',y:[2011,2018],tank:55,c:105,e:[['1.6 Ti-VCT 105','B',1596,105,150,1270,'M5',11.9,0,4],['1.6 Ti-VCT 125','B',1596,125,159,1280,'M5/Powershift6',10.9,0,4],['1.0 EcoBoost 125','B', 999,125,170,1200,'M6',11.3,1,3],['1.6 TDCi 115','D',1560,115,270,1310,'M6',10.9,1,4],['1.5 TDCi 120','D',1499,120,270,1330,'M6/Powershift6',10.4,1,4]]},
+ {n:'Focus IV',y:[2018,2026],tank:52,c:105,e:[['1.5 Ti-VCT 123','B',1497,123,150,1320,'A6',11.7,0,3],['1.0 EcoBoost 125','B', 999,125,170,1300,'M6/A8',10.0,1,3],['1.5 EcoBlue 120','D',1499,120,300,1380,'M6/A8',10.2,1,4]]}]},
+{b:'Volkswagen',m:'Passat',g:[
+ {n:'Passat B6',y:[2005,2010],tank:70,c:105,e:[['1.6 102','B',1595,102,148,1400,'M5',12.4,0,4],['1.4 TSI 122','B',1390,122,200,1430,'M6/DSG7',10.6,1,4],['1.9 TDI 105','D',1896,105,250,1430,'M5/DSG6',12.1,1,4],['2.0 TDI 140','D',1968,140,320,1500,'M6/DSG6',9.8,1,4]]},
+ {n:'Passat B7',y:[2010,2014],tank:70,c:105,e:[['1.4 TSI 122','B',1390,122,200,1420,'M6/DSG7',10.3,1,4],['1.8 TSI 160','B',1798,160,250,1460,'M6/DSG7',8.5,1,4],['1.6 TDI 105','D',1598,105,250,1480,'M6/DSG7',12.2,1,4],['2.0 TDI 140','D',1968,140,320,1540,'M6/DSG6',9.8,1,4]]},
+ {n:'Passat B8',y:[2015,2023],tank:66,c:105,e:[['1.4 TSI 150','B',1395,150,250,1370,'M6/DSG7',8.4,1,4],['1.5 TSI 150','B',1498,150,250,1440,'DSG7',8.7,1,4],['1.6 TDI 120','D',1598,120,250,1420,'M6/DSG7',10.7,1,4],['2.0 TDI 150','D',1968,150,340,1500,'M6/DSG7',8.9,1,4]]}]},
+{b:'Honda',m:'Civic',g:[
+ {n:'Civic FD',y:[2006,2011],tank:50,c:100,e:[['1.6 i-VTEC 125','B',1595,125,152,1237,'M5/A5',10.3,0,4]]},
+ {n:'Civic FB',y:[2012,2016],tank:50,c:100,e:[['1.6 i-VTEC 125','B',1597,125,152,1240,'M5/A5',11.3,0,4],['1.6 i-DTEC 120','D',1597,120,300,1380,'M6',10.5,1,4]]},
+ {n:'Civic FC',y:[2016,2021],tank:47,c:100,e:[['1.6 i-VTEC 125','B',1597,125,152,1270,'M6/CVT',10.6,0,4],['1.5 VTEC Turbo 182','B',1498,182,240,1310,'CVT',8.2,1,4],['1.6 i-DTEC 120','D',1597,120,300,1380,'A9',11.0,1,4]]},
+ {n:'Civic FE',y:[2021,2026],tank:47,c:100,e:[['1.5 VTEC Turbo 182','B',1498,182,240,1380,'CVT',8.6,1,4],['1.5 VTEC Turbo ECO 129 (LPG)','L',1498,129,180,1400,'CVT',10.5,1,4]]}]},
+{b:'Volkswagen',m:'Polo',g:[
+ {n:'Polo 9N',y:[2002,2009],tank:45,c:105,e:[['1.2 64','B',1198, 64,112,1000,'M5',14.9,0,3],['1.4 80','B',1390, 80,132,1050,'M5/A4',12.9,0,4],['1.4 TDI 80','D',1422, 80,195,1100,'M5',12.4,1,3]]},
+ {n:'Polo 6R/6C',y:[2009,2017],tank:45,c:105,e:[['1.2 70','B',1198, 70,112,1030,'M5',14.1,0,3],['1.0 MPI 75','B', 999, 75, 95,1030,'M5',14.3,0,3],['1.4 85','B',1390, 85,132,1070,'M5/DSG7',11.9,0,4],['1.2 TSI 90','B',1197, 90,160,1080,'M5/DSG7',10.8,1,4],['1.2 TDI 75','D',1199, 75,180,1120,'M5',13.9,1,3],['1.4 TDI 90','D',1422, 90,230,1100,'M5/DSG7',10.9,1,3],['1.6 TDI 90','D',1598, 90,230,1150,'M5/DSG7',11.5,1,4]]},
+ {n:'Polo AW',y:[2017,2026],tank:40,c:105,e:[['1.0 MPI 80','B', 999, 80, 93,1095,'M5',15.2,0,3],['1.0 TSI 95','B', 999, 95,175,1145,'M5/DSG7',10.8,1,3],['1.6 TDI 95','D',1598, 95,250,1210,'M5/DSG7',10.6,1,4]]}]},
+{b:'Opel',m:'Corsa',g:[
+ {n:'Corsa C',y:[2000,2006],tank:44,c:110,e:[['1.2 Twinport 80','B',1229, 80,110,1015,'M5',13.9,0,4],['1.4 90','B',1364, 90,125,1040,'M5/A4',12.0,0,4],['1.3 CDTI 70','D',1248, 70,170,1080,'M5',15.0,1,4]]},
+ {n:'Corsa D',y:[2006,2014],tank:45,c:110,e:[['1.2 80 (Z12XEP)','B',1229, 80,110,1100,'M5/Easytronic',13.9,0,4],['1.2 85 (A12XER)','B',1229, 85,115,1105,'M5/Easytronic',13.6,0,4],['1.4 90','B',1364, 90,125,1120,'M5/A4',12.3,0,4],['1.3 CDTI 75','D',1248, 75,190,1150,'M5',14.5,1,4],['1.3 CDTI 90','D',1248, 90,200,1160,'M6',12.4,1,4]]},
+ {n:'Corsa E',y:[2014,2019],tank:45,c:110,e:[['1.2 70','B',1229, 70,115,1100,'M5',15.9,0,4],['1.4 90','B',1398, 90,130,1120,'M5/Easytronic/A6',13.2,0,4],['1.0 Turbo 115','B', 999,115,170,1160,'M6',10.3,1,3],['1.3 CDTI 95','D',1248, 95,190,1180,'M5',11.9,1,4]]},
+ {n:'Corsa F',y:[2019,2026],tank:44,c:105,e:[['1.2 75','B',1199, 75,118,1090,'M5',13.2,0,3],['1.2 Turbo 100','B',1199,100,205,1165,'M6/A8',9.9,1,3],['1.5 Dizel 100','D',1499,100,250,1185,'M6',10.2,1,4]]}]},
+{b:'Volkswagen',m:'Golf',g:[
+ {n:'Golf V',y:[2003,2008],tank:55,c:105,e:[['1.6 102','B',1595,102,148,1200,'M5/A6',11.4,0,4],['1.6 FSI 115','B',1598,115,155,1230,'M6',10.8,0,4],['1.4 TSI 122','B',1390,122,200,1250,'M6/DSG7',9.8,1,4],['1.9 TDI 105','D',1896,105,250,1280,'M5/DSG6',11.3,1,4],['2.0 TDI 140','D',1968,140,320,1330,'M6/DSG6',9.3,1,4]]},
+ {n:'Golf VI',y:[2008,2012],tank:55,c:105,e:[['1.6 102','B',1595,102,148,1220,'M5/DSG7',11.6,0,4],['1.2 TSI 105','B',1197,105,175,1220,'M6/DSG7',10.2,1,4],['1.4 TSI 122','B',1390,122,200,1240,'M6/DSG7',9.5,1,4],['1.6 TDI 105','D',1598,105,250,1300,'M5/DSG7',11.3,1,4],['2.0 TDI 140','D',1968,140,320,1350,'M6/DSG6',9.3,1,4]]},
+ {n:'Golf VII',y:[2012,2020],tank:50,c:105,e:[['1.2 TSI 110','B',1197,110,175,1205,'M6/DSG7',10.2,1,4],['1.4 TSI 125','B',1395,125,200,1230,'M6/DSG7',9.1,1,4],['1.0 TSI 115','B', 999,115,200,1200,'M6/DSG7',9.9,1,3],['1.5 TSI 150','B',1498,150,250,1290,'M6/DSG7',8.3,1,4],['1.6 TDI 110','D',1598,110,250,1295,'M5/DSG7',10.7,1,4],['2.0 TDI 150','D',1968,150,340,1375,'M6/DSG6',8.6,1,4]]},
+ {n:'Golf VIII',y:[2020,2026],tank:50,c:105,e:[['1.0 eTSI 110','H', 999,110,200,1300,'DSG7',10.3,1,3],['1.5 eTSI 150','H',1498,150,250,1360,'DSG7',8.5,1,4],['2.0 TDI 150','D',1968,150,360,1430,'DSG7',8.8,1,4]]}]},
+{b:'BMW',m:'3 Serisi',g:[
+ {n:'E90',y:[2005,2012],tank:63,c:110,e:[['316i 122','B',1597,122,160,1350,'M6',10.4,0,4],['318i 143','B',1995,143,190,1380,'M6/A6',9.1,0,4],['320i 150','B',1995,150,200,1395,'M6/A6',9.0,0,4],['320d 163/177','D',1995,177,350,1450,'M6/A6',7.9,1,4]]},
+ {n:'F30',y:[2012,2019],tank:60,c:110,e:[['316i 136','B',1598,136,220,1450,'M6/A8',8.9,1,4],['318i 136','B',1499,136,220,1430,'M6/A8',8.9,1,3],['320i 184','B',1997,184,270,1470,'M6/A8',7.3,1,4],['320i ED 170','B',1997,170,270,1475,'A8',7.6,1,4],['320d 184','D',1995,184,380,1495,'M6/A8',7.5,1,4]]},
+ {n:'G20',y:[2019,2026],tank:59,c:110,e:[['318i 156','B',1998,156,250,1525,'A8',8.4,1,4],['320i 170/184','B',1998,184,300,1520,'A8',7.1,1,4],['320d 190','D',1995,190,400,1550,'A8',6.8,1,4]]}]},
+{b:'Hyundai',m:'i20',g:[
+ {n:'i20 (PB)',y:[2008,2014],tank:45,c:100,e:[['1.25 78','B',1248, 78,120,1050,'M5',13.2,0,4],['1.4 100','B',1396,100,137,1100,'M5/A4',11.6,0,4],['1.4 CRDi 90','D',1396, 90,220,1180,'M6',12.8,1,4]]},
+ {n:'i20 (GB)',y:[2014,2020],tank:50,c:100,e:[['1.2 84','B',1248, 84,122,1050,'M5',12.8,0,4],['1.4 100','B',1368,100,134,1110,'M6/A4',11.6,0,4],['1.0 T-GDI 100','B', 998,100,172,1110,'M6/DCT7',10.7,1,3],['1.4 CRDi 90','D',1396, 90,240,1170,'M6',12.1,1,4]]},
+ {n:'i20 (BC3)',y:[2020,2026],tank:40,c:100,e:[['1.2 MPI 84','B',1197, 84,118,1080,'M5',13.1,0,4],['1.4 MPI 100','B',1368,100,133,1110,'A6',12.4,0,4],['1.0 T-GDI 100','B', 998,100,172,1140,'M6/DCT7',10.4,1,3]]}]},
+{b:'Fiat',m:'Linea',g:[
+ {n:'Linea',y:[2007,2016],tank:45,c:103,e:[['1.4 Fire 77','B',1368, 77,115,1185,'M5',13.5,0,4],['1.4 T-Jet 120','B',1368,120,206,1245,'M6',9.7,1,4],['1.3 Multijet 95','D',1248, 95,200,1240,'M5/Dualogic',12.9,1,4],['1.6 Multijet 105','D',1598,105,290,1270,'M6',11.3,1,4]]}]},
+{b:'Renault',m:'Fluence',g:[
+ {n:'Fluence',y:[2009,2016],tank:60,c:103,e:[['1.6 16V 110','B',1598,110,151,1270,'M5/CVT',11.5,0,4],['1.5 dCi 90','D',1461, 90,200,1320,'M6',12.5,1,4],['1.5 dCi 110','D',1461,110,240,1330,'M6/EDC6',11.0,1,4]]}]},
+{b:'Peugeot',m:'301',g:[
+ {n:'301',y:[2012,2022],tank:50,c:103,e:[['1.2 VTi 72','B',1199, 72,110, 980,'M5',14.0,0,3],['1.6 VTi 115','B',1587,115,150,1090,'M5/A4',10.8,0,4],['1.6 HDi 92','D',1560, 92,230,1165,'M5',11.5,1,4],['1.6 BlueHDi 100','D',1560,100,254,1165,'M5',11.2,1,4],['1.5 BlueHDi 100','D',1499,100,250,1185,'M6',11.0,1,4]]}]},
+{b:'Dacia',m:'Duster',g:[
+ {n:'Duster I',y:[2010,2017],tank:50,c:103,e:[['1.6 16V 105','B',1598,105,148,1180,'M5',11.8,0,4],['1.5 dCi 90','D',1461, 90,200,1205,'M5',13.2,1,4],['1.5 dCi 110','D',1461,110,240,1240,'M6/EDC6',11.8,1,4]]},
+ {n:'Duster II',y:[2018,2023],tank:50,c:103,e:[['1.6 SCe 115','B',1598,115,156,1240,'M6',11.9,0,4],['1.3 TCe 130','B',1332,130,240,1280,'M6',10.4,1,4],['1.5 Blue dCi 115','D',1461,115,260,1300,'M6/EDC6',10.5,1,4]]},
+ {n:'Duster III',y:[2024,2026],tank:50,c:103,e:[['1.2 TCe 130 Mild Hybrid','H',1199,130,230,1300,'M6',9.9,1,3],['1.2 TCe 140 Mild Hybrid','H',1199,140,230,1330,'M6',9.4,1,3],['1.6 Hybrid 140','H',1598,140,148,1380,'Multi-mode',10.1,0,4]]}]},
+{b:'Nissan',m:'Qashqai',g:[
+ {n:'Qashqai J10',y:[2007,2013],tank:65,c:103,e:[['1.6 117','B',1598,117,156,1300,'M5/CVT',11.8,0,4],['2.0 141','B',1997,141,196,1400,'M6/CVT',10.1,0,4],['1.5 dCi 110','D',1461,110,240,1360,'M6',12.0,1,4]]},
+ {n:'Qashqai J11',y:[2014,2021],tank:55,c:103,e:[['1.2 DIG-T 115','B',1197,115,190,1300,'M6/CVT',10.9,1,4],['1.3 DIG-T 140/160','B',1332,160,260,1365,'M6/DCT7',9.9,1,4],['1.5 dCi 110','D',1461,110,260,1380,'M6',11.9,1,4],['1.6 dCi 130','D',1598,130,320,1480,'M6/CVT',9.9,1,4]]},
+ {n:'Qashqai J12',y:[2021,2026],tank:55,c:103,e:[['1.3 DIG-T MHEV 140','H',1332,140,240,1420,'M6',10.2,1,4],['1.3 DIG-T MHEV 158','H',1332,158,270,1450,'CVT',9.5,1,4],['1.5 e-Power 190','H',1497,190,330,1625,'e-Power',7.9,1,3]]}]},
+{b:'Hyundai',m:'Accent',g:[
+ {n:'Accent Era',y:[2006,2012],tank:45,c:100,e:[['1.4 97','B',1399, 97,125,1110,'M5/A4',12.3,0,4],['1.5 CRDi 110','D',1493,110,235,1240,'M5',11.4,1,4]]},
+ {n:'Accent Blue',y:[2011,2018],tank:43,c:100,e:[['1.4 CVVT 109','B',1396,109,137,1150,'M6/A4',11.5,0,4],['1.6 CRDi 136','D',1582,136,260,1280,'M6/A4',10.2,1,4]]}]},
+{b:'Skoda',m:'Octavia',g:[
+ {n:'Octavia A5',y:[2004,2013],tank:55,c:105,e:[['1.6 102','B',1595,102,148,1260,'M5/A6',11.9,0,4],['1.2 TSI 105','B',1197,105,175,1250,'M6/DSG7',11.2,1,4],['1.4 TSI 122','B',1390,122,200,1300,'M6/DSG7',9.8,1,4],['1.6 TDI 105','D',1598,105,250,1340,'M5/DSG7',12.2,1,4],['1.9 TDI 105','D',1896,105,250,1360,'M5/DSG6',11.8,1,4]]},
+ {n:'Octavia A7',y:[2013,2020],tank:50,c:105,e:[['1.2 TSI 110','B',1197,110,175,1215,'M6/DSG7',10.3,1,4],['1.0 TSI 115','B', 999,115,200,1240,'M6/DSG7',9.9,1,3],['1.4 TSI 150','B',1395,150,250,1270,'M6/DSG7',8.2,1,4],['1.6 TDI 110','D',1598,110,250,1300,'M5/DSG7',10.6,1,4],['2.0 TDI 150','D',1968,150,340,1380,'M6/DSG6',8.5,1,4]]},
+ {n:'Octavia A8',y:[2020,2026],tank:45,c:105,e:[['1.0 eTSI 110','H', 999,110,200,1350,'DSG7',10.6,1,3],['1.5 eTSI 150','H',1498,150,250,1400,'DSG7',8.5,1,4],['2.0 TDI 116','D',1968,116,300,1440,'M6/DSG7',10.2,1,4],['2.0 TDI 150','D',1968,150,360,1460,'DSG7',8.6,1,4]]}]}
+];
+const VFUEL={B:'Benzin',D:'Dizel',H:'Hibrit',L:'Benzin + LPG'};
+/* Bilinen vites oranları (km/s / 1000 dev/dk); diğer araçlarda sürüş sırasında öğrenilir */
+const VGEARS={'Opel|Corsa|Corsa D':[7.6,13.6,20.2,27,34.5]};
+
+/* ===== ARAÇ PROFİLİ: seçim, şasi no. çözümleme, araca göre ayarlar, vites öğrenme ===== */
+const VEH=(()=>{
+const DEF_MY={b:'Opel',m:'Corsa',g:'Corsa D',e:'1.2 85 (A12XER)',year:2011};
+const keyOf=v=>v?[v.b,v.m,v.g,v.e].join('|'):'';
+const gkeyOf=v=>v?[v.b,v.m,v.g].join('|'):'';
+function find(v){if(!v)return null;const M=VDB.find(x=>x.b===v.b&&x.m===v.m),G=M&&M.g.find(g=>g.n===v.g),E=G&&G.e.find(e=>e[0]===v.e);return M&&G&&E?{M,G,E}:null}
+function spec(v){if(!v)return null;const f=find(v);
+ if(f){const[n,fu,cc,hp,nm,kg,tr,z,tb,cyl]=f.E;return{b:v.b,m:v.m,g:v.g,e:n,fuel:fu,cc,hp,nm,kg,tr,z,turbo:!!tb,cyl,tank:f.G.tank,c:f.G.c,years:f.G.y,year:v.year||null,km:v.km||null,vin:v.vin||'',db:true}}
+ if(v.custom){const c=v.custom;return{b:v.b||'',m:v.m||'',g:'',e:v.e||'',fuel:c.fuel||'B',cc:c.cc||null,hp:c.hp||null,nm:null,kg:c.kg||null,tr:'',z:null,turbo:!!c.turbo,cyl:null,tank:c.tank||50,c:105,year:v.year||null,km:v.km||null,vin:v.vin||'',db:false}}
+ return null}
+const label=s=>s?[s.b,s.m].filter(Boolean).join(' ')+(s.g&&s.g!==s.m&&!String(s.g).startsWith(s.m)?' '+s.g:s.g&&s.g!==s.m?' '+s.g.replace(s.m,'').trim():''):'';
+const short=s=>s?(s.g||s.m||'Araç'):'Araç';
+/* --- şasi numarası (VIN) --- */
+const WMI={W0L:'Opel',W0V:'Opel',VF1:'Renault',VF3:'Peugeot',VF7:'Citroën',UU1:'Dacia',ZFA:'Fiat',WVW:'Volkswagen',WV1:'Volkswagen',WV2:'Volkswagen',WVG:'Volkswagen',TMB:'Skoda',WBA:'BMW',WBS:'BMW',WF0:'Ford',NM0:'Ford',KMH:'Hyundai',NLH:'Hyundai',JHM:'Honda',SHH:'Honda',JTD:'Toyota',JTN:'Toyota',SB1:'Toyota',NMT:'Toyota',SJN:'Nissan',JN1:'Nissan',VSS:'Seat',TRU:'Audi',WAU:'Audi',WDD:'Mercedes-Benz',KNA:'Kia',VNK:'Toyota'};
+const YC='ABCDEFGHJKLMNPRSTVWXY123456789';
+function decodeVin(raw){const v=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length!==17)return null;if(/[IOQ]/.test(v))return{vin:v,bad:'I, O ve Q harfleri şasi numarasında kullanılmaz.'};
+ const r={vin:v,brand:WMI[v.slice(0,3)]||null,year:null,model:null,gen:null};const i=YC.indexOf(v[9]);
+ if(i>=0){const now=new Date().getFullYear()+1,c=[1980+i,2010+i].filter(y=>y<=now);r.year=c[c.length-1]}
+ if(r.brand==='Opel'){const m={SDL:['Corsa','Corsa D'],SCL:['Corsa','Corsa C']}[v.slice(4,7)]||{SD:['Corsa','Corsa D']}[v.slice(4,6)];if(m){r.model=m[0];r.gen=m[1]}}
+ return r}
+/* --- seçici --- */
+const brands=()=>[...new Set(VDB.map(x=>x.b))].sort((a,b)=>a.localeCompare(b,'tr'));
+const opt=(v,t,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(t)+'</option>';
+function pickerHTML(p,showKm){return`<div class="vpick">
+ <div class="vvin"><label class="fld" style="margin:0;flex:1 1 220px"><span>Şasi numarası (isteğe bağlı)</span><input id="${p}Vin" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17 hane · ruhsatta yazar"></label><button class="btn" id="${p}VinRd" type="button">Araçtan oku</button></div>
+ <small class="vnote" id="${p}VinN"></small>
+ <div class="vgrid">
+  <label class="fld"><span>Marka</span><select id="${p}B"></select></label>
+  <label class="fld"><span>Model</span><select id="${p}M"></select></label>
+  <label class="fld"><span>Kasa / nesil</span><select id="${p}G"></select></label>
+  <label class="fld"><span>Motor</span><select id="${p}E"></select></label>
+  <label class="fld"><span>Model yılı</span><input type="number" id="${p}Y" min="1990" max="2027" inputmode="numeric"></label>
+  ${showKm?`<label class="fld"><span>Kilometre</span><input type="number" id="${p}K" min="0" max="999999" inputmode="numeric" placeholder="göstergeden"></label>`:''}
+ </div>
+ <div class="vman" id="${p}Man" hidden><div class="vgrid">
+  <label class="fld"><span>Marka</span><input id="${p}MB" maxlength="30"></label><label class="fld"><span>Model</span><input id="${p}MM" maxlength="30"></label>
+  <label class="fld"><span>Motor gücü (HP)</span><input type="number" id="${p}MH" min="30" max="700"></label><label class="fld"><span>Boş ağırlık (kg)</span><input type="number" id="${p}MK" min="500" max="3500"></label>
+  <label class="fld"><span>Motor hacmi (cc)</span><input type="number" id="${p}MC" min="500" max="7000"></label>
+  <label class="fld"><span>Yakıt</span><select id="${p}MF">${opt('B','Benzin')}${opt('D','Dizel')}${opt('H','Hibrit')}${opt('L','Benzin + LPG')}</select></label>
+ </div><small class="vnote">Listede olmayan araçlar için güç ve ağırlık ruhsattan veya ilandan alınabilir.</small></div>
+ <div class="vspec" id="${p}Spec"></div></div>`}
+function makePicker(p,init,onChange,showKm){const $p=s=>document.getElementById(p+s);let cur={...(init||{})};
+ const fill=()=>{const B=$p('B'),M=$p('M'),G=$p('G'),E=$p('E');const other=cur.b==='__other';
+  B.innerHTML=opt('','Seçin…',!cur.b)+brands().map(b=>opt(b,b,b===cur.b)).join('')+opt('__other','Listede yok · elle gir',other);
+  const ms=VDB.filter(x=>x.b===cur.b);M.innerHTML=ms.length?ms.map(x=>opt(x.m,x.m,x.m===cur.m)).join(''):opt('','—');M.disabled=!ms.length;
+  if(ms.length&&!ms.some(x=>x.m===cur.m))cur.m=ms[0].m;
+  const md=ms.find(x=>x.m===cur.m);const gs=md?md.g:[];
+  if(gs.length&&!gs.some(g=>g.n===cur.g)){const y=cur.year;cur.g=(y&&gs.find(g=>y>=g.y[0]&&y<=g.y[1])||gs[gs.length-1]).n}
+  G.innerHTML=gs.length?gs.map(g=>opt(g.n,g.n+' ('+g.y[0]+'–'+(g.y[1]>=2025?'':g.y[1])+')',g.n===cur.g)).join(''):opt('','—');G.disabled=!gs.length;
+  const gd=gs.find(g=>g.n===cur.g);const es=gd?gd.e:[];if(es.length&&!es.some(e=>e[0]===cur.e))cur.e=es[0][0];
+  E.innerHTML=es.length?es.map(e=>opt(e[0],e[0]+' · '+VFUEL[e[1]],e[0]===cur.e)).join(''):opt('','—');E.disabled=!es.length;
+  $p('Man').hidden=!other;for(const s of['M','G','E'])$p(s).closest('.fld').hidden=other;
+  if(other){const c=cur.custom||{};$p('MB').value=c.b??cur.mb??'';$p('MM').value=c.m??'';$p('MH').value=c.hp??'';$p('MK').value=c.kg??'';$p('MC').value=c.cc??'';$p('MF').value=c.fuel||'B'}
+  $p('Y').value=cur.year||'';if(showKm)$p('K').value=cur.km??'';if(cur.vin)$p('Vin').value=cur.vin;
+  show()};
+ const val=()=>{if(cur.b==='__other'){const n=id=>{const x=parseFloat($p(id).value);return isFinite(x)&&x>0?x:null};
+   return{b:$p('MB').value.trim(),m:$p('MM').value.trim(),e:'',year:cur.year||null,km:cur.km??null,vin:cur.vin||'',custom:{b:$p('MB').value.trim(),m:$p('MM').value.trim(),hp:n('MH'),kg:n('MK'),cc:n('MC'),fuel:$p('MF').value}}}
+  return cur.b?{b:cur.b,m:cur.m,g:cur.g,e:cur.e,year:cur.year||null,km:cur.km??null,vin:cur.vin||''}:null};
+ const show=()=>{const s=spec(val());const el=$p('Spec');
+  if(!s){el.innerHTML='<span class="vnote">Aracı seçin veya şasi numarasını girin.</span>';return}
+  const it=[[s.cc?fmtN(s.cc/1000,1)+' L':'',''],[VFUEL[s.fuel]||'',''],[s.hp?s.hp+' HP':'','güç'],[s.nm?s.nm+' Nm':'','tork'],[s.kg?fmtN(s.kg,0)+' kg':'','ağırlık'],[s.z?fmtN(s.z,1)+' sn':'','0–100'],[s.tr||'',''],[s.c?'≤ '+s.c+' °C':'','normal sıcaklık']].filter(x=>x[0]);
+  el.innerHTML=it.map(([v,l])=>'<span><b>'+esc(v)+'</b>'+(l?'<small>'+esc(l)+'</small>':'')+'</span>').join('')+(s.db?'':'<span class="vnote">Veri tabanında yok; girilen değerler kullanılır.</span>')};
+ const emit=()=>{show();onChange&&onChange(val())};
+ $p('B').onchange=e=>{cur.b=e.target.value;cur.m=cur.g=cur.e='';fill();emit()};
+ $p('M').onchange=e=>{cur.m=e.target.value;cur.g=cur.e='';fill();emit()};
+ $p('G').onchange=e=>{cur.g=e.target.value;cur.e='';const g=VDB.find(x=>x.b===cur.b&&x.m===cur.m)?.g.find(x=>x.n===cur.g);if(g&&cur.year&&(cur.year<g.y[0]||cur.year>g.y[1]))cur.year=null;fill();emit()};
+ $p('E').onchange=e=>{cur.e=e.target.value;emit()};
+ $p('Y').onchange=e=>{const y=parseInt(e.target.value);cur.year=isFinite(y)?y:null;
+  const md=VDB.find(x=>x.b===cur.b&&x.m===cur.m);if(md&&cur.year){const g=md.g.find(g=>cur.year>=g.y[0]&&cur.year<=g.y[1]);if(g&&g.n!==cur.g){cur.g=g.n;cur.e='';fill()}}emit()};
+ if(showKm)$p('K').onchange=e=>{const k=parseFloat(e.target.value);cur.km=isFinite(k)?k:null;emit()};
+ for(const s of['MB','MM','MH','MK','MC','MF'])$p(s).onchange=()=>{const v=val();cur.custom=v.custom;emit()};
+ const useVin=raw=>{const d=decodeVin(raw),n=$p('VinN');if(!d){n.textContent=String(raw||'').length?'Şasi numarası 17 hane olmalı.':'';return}
+  cur.vin=d.vin;if(d.bad){n.textContent=d.bad;return}
+  const parts=[d.brand||'Marka tanınmadı',d.year?d.year+' model':null,d.gen].filter(Boolean);n.textContent='Şasi numarasından: '+parts.join(' · ');
+  if(d.year)cur.year=d.year;
+  if(d.brand&&VDB.some(x=>x.b===d.brand)){if(cur.b!==d.brand){cur.b=d.brand;cur.m=cur.g=cur.e=''}if(d.model){cur.m=d.model;cur.g=d.gen||''}}
+  else if(d.brand){cur.b='__other';cur.custom={...(cur.custom||{}),b:d.brand}}
+  fill();emit()};
+ $p('Vin').oninput=e=>{const v=e.target.value.toUpperCase();if(v!==e.target.value)e.target.value=v;if(v.replace(/[^A-Z0-9]/g,'').length===17)useVin(v);else $p('VinN').textContent=''};
+ $p('VinRd').onclick=async()=>{if(!needConn())return;const b=$p('VinRd');b.disabled=true;b.textContent='Okunuyor…';
+  try{const v=await S.obd.text09('02');const c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+   if(c.length>=17){$p('Vin').value=c.slice(-17);useVin(c.slice(-17))}else{$p('VinN').textContent='Bu araç şasi numarasını OBD üzerinden vermiyor. Ruhsattan yazabilir veya listeden seçebilirsiniz.'}}
+  catch(e){$p('VinN').textContent='Şasi numarası okunamadı. Ruhsattan yazabilir veya listeden seçebilirsiniz.'}
+  finally{b.disabled=false;b.textContent='Araçtan oku'}};
+ fill();return{get:val,set:v=>{cur={...(v||{})};fill()},spec:()=>spec(val())}}
+/* --- etkin araç: kendi aracı veya ekspertizdeki araç --- */
+let active=null,tempOn=false;
+function apply(s,temp){active=s;if(!s)return;
+ if(s.cc)set.cc=s.cc;if(s.kg)set.mass=s.kg+75;if(s.tank)set.tank=s.tank;set.coolMax=s.c||105;set.fuelType=s.fuel||'B';
+ const k=gkeyOf(s)+'|'+s.e;set.veBy=set.veBy||{};set.ve=set.veBy[k]??(s.fuel==='D'?85:s.turbo?88:80);
+ const gk=gkeyOf(s);KMH1000=(VGEARS[gk]||(set.gearsBy||{})[k]||[]).slice();glReset();
+ if(!temp){const br=document.querySelector('.brand');if(br){br.querySelector('b').textContent=short(s);br.querySelector('small').textContent=s.e||(VFUEL[s.fuel]||'')}}
+ buildGears();try{GZ.invalidate&&GZ.invalidate()}catch(e){}if(typeof loadSet==='function')loadSet();if(!temp)saveSet();dirty=true}
+function mine(){return spec(set.myVeh||DEF_MY)}
+function useTemp(s){tempOn=true;apply(s,true)}
+function restore(){if(!tempOn)return;tempOn=false;apply(mine())}
+function saveVe(){if(!active)return;set.veBy=set.veBy||{};set.veBy[gkeyOf(active)+'|'+active.e]=set.ve;saveSet()}
+/* --- vites oranlarını sürüşten öğrenme --- */
+const NB=110,GL={b:new Float32Array(NB),n:0};
+function glReset(){GL.b.fill(0);GL.n=0}
+function glAdd(v,r,thr){if(KMH1000.length&&VGEARS[gkeyOf(active)])return;if(v<12||r<1150||r>5200)return;const k=v/r*1000,i=Math.round(Math.log(k/3)/Math.log(1.03));if(i<0||i>=NB)return;GL.b[i]+=1;GL.n++;
+ if(GL.n%150===0)glSolve()}
+function glSolve(){const s=new Float32Array(NB);for(let i=0;i<NB;i++){let a=0;for(let j=-2;j<=2;j++){const q=i+j;if(q>=0&&q<NB)a+=GL.b[q]*(3-Math.abs(j))}s[i]=a}
+ const mx=Math.max(...s);if(mx<20)return;const pk=[];for(let i=2;i<NB-2;i++)if(s[i]>=mx*.10&&s[i]>s[i-1]&&s[i]>=s[i+1]&&s[i]>=s[i-2]&&s[i]>=s[i+2])pk.push(3*Math.pow(1.03,i));
+ const g=pk.filter((k,i)=>!i||k/pk[i-1]>1.14);if(g.length<3||g.length>8)return;
+ KMH1000=g.map(x=>+x.toFixed(1));set.gearsBy=set.gearsBy||{};set.gearsBy[gkeyOf(active)+'|'+active.e]=KMH1000;saveSet();buildGears()}
+function buildGears(){const el=document.getElementById('gears');if(!el)return;const n=KMH1000.length||5;
+ const h='<span>N</span>'+Array.from({length:n},(_,i)=>'<span>'+(i+1)+'</span>').join('');if(el.dataset.n!==String(n)){el.innerHTML=h;el.dataset.n=n}}
+return{find,spec,label,short,decodeVin,pickerHTML,makePicker,apply,mine,useTemp,restore,saveVe,glAdd,get active(){return active},keyOf}})();
+
+$('myPickBox').innerHTML=VEH.pickerHTML('my',false);
+const MYP=VEH.makePicker('my',set.myVeh||{b:'Opel',m:'Corsa',g:'Corsa D',e:'1.2 85 (A12XER)',year:2011},v=>{const sp=VEH.spec(v);if(!sp)return;set.myVeh=v;saveSet();VEH.apply(sp);toast(VEH.label(sp)+' seçildi.')},false);
+VEH.apply(VEH.mine());
 
 /* ===== EKSPERTİZ: sürüş sırasında kendiliğinden ölçülen dinamik ön kontrol ===== */
 const EX=(()=>{
@@ -2468,7 +2686,7 @@ const CATS=[['motor','Motor performansı',1.3,0,'Motor'],['debriyaj','Debriyaj v
 function scoreAll(rep){const D=id=>rep.data[id]?.d,car=rep.car,hp=car.hp||null,kg=car.kg||null;const s={},why={};
  const mean=a=>{a=a.filter(x=>x!=null);return a.length?Math.round(avg(a)):null};
  const k=D('kayit'),m=D('mars'),i=D('rolanti'),g=D('gaz'),h=D('h060'),p=D('cekis'),cr=D('sabit'),co=D('serbest'),f=D('fren'),su=D('susp'),en=D('son');
- const exp060=hp&&kg?.41*(kg+90)/hp:null;rep.exp060=exp060;
+ const exp060=car.z?.43*car.z:hp&&kg?.41*(kg+90)/hp:null;rep.exp060=exp060;
  s.motor=mean([h&&exp060?lin(h.t060/exp060,1.7,1.05):null,p&&hp?lin(p.hp/(hp*(p.frac||.6)),.6,.92):null,g?lin(g.rise,1.1,.45):null]);
  s.debriyaj=p&&p.slip!=null?lin(p.slip,9,1.5):null;
  const fs=f?lin(f.dec,3.5,7.2):null,cs=co&&co.neutral?lin(co.ratio,1.9,1.15):null;s.fren=fs!=null&&cs!=null?Math.round(fs*.8+cs*.2):fs;
@@ -2479,7 +2697,7 @@ function scoreAll(rep){const D=id=>rep.data[id]?.d,car=rep.car,hp=car.hp||null,k
  const tr=[i&&i.stft!=null?Math.abs((i.stft||0)+(i.ltft||0)):null,cr&&cr.stft!=null?Math.abs((cr.stft||0)+(cr.ltft||0)):null].filter(x=>x!=null);
  s.yakit=mean([tr.length?lin(Math.max(...tr),16,3):null,i&&i.o2sw!=null?lin(i.o2sw,4,14):null,k&&k.notReady?Math.max(40,100-k.notReady.length*15):null]);
  const cool=Math.max(i?.cool??-99,cr?.cool??-99,en?.cool??-99,k?.p05??-99);
- s.sogutma=cool<0?null:cool>=80&&cool<=112?100:cool<80?lin(cool,60,82):lin(cool,122,112);
+ const CM=car.c||110;s.sogutma=cool<0?null:cool>=80&&cool<=CM+2?100:cool<80?lin(cool,60,82):lin(cool,CM+12,CM+2);
  if(k){let a=100;const n=(k.dtc||[]).length,pd=(k.pend||[]).length,pm=(k.perm||[]).length;a-=n*16+pd*9+pm*8;if(k.mil)a-=10;
   if(k.p31!=null){if(k.p31<150)a-=30;else if(k.p31<600)a-=14}if(k.p30!=null&&k.p30<5)a-=8;if(en&&en.newCodes&&en.newCodes.length)a-=12*en.newCodes.length;s.ariza=Math.max(0,Math.min(100,a))}else s.ariza=null;
  let tw=0,ts=0;for(const[id,,w]of CATS)if(s[id]!=null){tw+=w;ts+=s[id]*w}
@@ -2496,7 +2714,7 @@ function recs(rep){const s=rep.score,D=id=>rep.data[id]?.d,out=[];const k=D('kay
   aku:'Akü veya şarj değeri sınırda: akü testi yaptırın, alternatör çıkışını kontrol ettirin.',
   rolanti:'Rölanti dalgalı veya emme basıncı yüksek: gaz kelebeği temizliği, vakum kaçağı ve bujiler kontrol edilmeli.',
   yakit:'Yakıt karışımı düzeltmesi yüksek: emme kaçağı, enjektör, oksijen sensörü ve katalizör kontrol edilmeli.',
-  sogutma:'Motor sıcaklığı normal aralıkta değil: termostat, fan ve soğutma suyu kontrol edilmeli.',
+  sogutma:'Motor sıcaklığı bu araç için normal aralıkta değil: termostat, fan ve soğutma suyu kontrol edilmeli.',
   ariza:'Arıza kaydı dikkat istiyor'};
  CATS.filter(([id])=>s[id]!=null&&s[id]<70).sort((a,b)=>s[a[0]]-s[b[0]]).forEach(([id])=>{let t=T[id];
   if(id==='ariza'&&k){const x=[];if((k.dtc||[]).length)x.push('kayıtlı kodlar: '+k.dtc.join(', '));if((k.pend||[]).length)x.push('bekleyen: '+k.pend.join(', '));
@@ -2526,19 +2744,20 @@ function view(v){$$('exStart').hidden=v!=='start';$$('exRun').hidden=v!=='run';$
 function left(){return Math.max(0,ST.until-Date.now())}
 const mmss=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function startBtn(){const l=left();const t=l>0?'kalan '+mmss(l):ACT_MIN+' dk';if($$('exGoS').textContent!==t)$$('exGoS').textContent=t}
-function readCar(){const n=id=>{const v=parseFloat($$(id).value);return isFinite(v)&&v>0?v:null};const t=id=>$$(id).value.trim();
- return{brand:t('exBrand'),model:t('exModel'),eng:t('exEng'),year:n('exYear'),km:n('exKm'),hp:n('exHp'),kg:n('exKg')}}
-function carName(c){return[c.brand,c.model].filter(Boolean).join(' ')||'Araç'}
-function carMeta(c){return[c.eng,c.year,c.km!=null?fmtN(c.km,0)+' km':''].filter(Boolean).join(' · ')}
-async function begin(){if(!needConn())return;
- const car=readCar();set.exCar=car;saveSet();
+function readCar(){const sp=EXP.spec(),v=EXP.get();if(sp)return{brand:sp.b,model:sp.m,gen:sp.g||'',eng:sp.e,year:sp.year,km:sp.km,hp:sp.hp,kg:sp.kg,z:sp.z,c:sp.c,fuel:sp.fuel,cc:sp.cc,vin:sp.vin,db:sp.db,v};
+ return null}
+function carName(c){return[c.brand,c.model,c.gen&&c.gen!==c.model?c.gen.replace(c.model,'').trim():''].filter(Boolean).join(' ')||'Araç'}
+function carMeta(c){return[c.eng,c.fuel?VFUEL[c.fuel]:'',c.year,c.km!=null?fmtN(c.km,0)+' km':''].filter(Boolean).join(' · ')}
+async function begin(){const car=readCar();
+ if(!car||!car.hp||!car.kg){toast(car&&!car.db?'Listede olmayan araç için motor gücü ve ağırlığı girin.':'Önce test edilecek aracı seçin.');$$('exCarCard').scrollIntoView({behavior:'smooth'});return}
+ if(!needConn())return;set.exVeh=car.v;saveSet();
  /* iPhone hareket sensörü izni bu dokunuşla istenmeli */
  let motOk=false;try{if(typeof DeviceMotionEvent!=='undefined'){if(typeof DeviceMotionEvent.requestPermission==='function'&&set.tx!=='demo')motOk=(await DeviceMotionEvent.requestPermission())==='granted';else motOk='ondevicemotion' in window}}catch(e){}
  if(left()<=0){const ok=await ask('Ekspertiz başlasın mı?','Yol testlerini yalnızca boş ve güvenli yolda, hız sınırlarına uyarak yapın. Mod '+ACT_MIN+' dakika açık kalır. Ücretli kullanım (200 TL) yakında; şimdilik ücretsiz.','Başlat');if(!ok)return;ST.until=Date.now()+ACT_MIN*60000;saveST()}
  R={car,data:{},st:Object.fromEntries(STEPS.map(s=>[s.id,{p:0,txt:''}])),L:{},P:{},mot:[],tp:performance.now(),t0:Date.now(),dirty:true,motOk};
  if(set.tx==='demo'){window.__exDemo={t0:Date.now(),f:F()};R.fk=setInterval(fakeMotion,16)}else if(motOk)addEventListener('devicemotion',motion);
- view('run');list();loop()}
-function stopRun(){if(!R)return;R.stop=true;window.__exDemo=null;window.__exBump=-1;if(R.fk)clearInterval(R.fk);removeEventListener('devicemotion',motion)}
+ VEH.useTemp(VEH.spec(car.v));view('run');list();loop()}
+function stopRun(){if(!R)return;R.stop=true;VEH.restore();window.__exDemo=null;window.__exBump=-1;if(R.fk)clearInterval(R.fk);removeEventListener('devicemotion',motion)}
 const COUNTED=STEPS.filter(s=>!s.opt&&s.id!=='son');
 function list(){const ul=$$('exList');ul.innerHTML=STEPS.map(s=>{const st=R.st[s.id],d=R.data[s.id],on=OPEN.has(s.id);
   const p=d?1:st.p,sub=d?d.sum:(s.id==='susp'&&!R.motOk&&set.tx!=='demo')?'Bu cihazda hareket sensörü yok':st.txt||s.auto||'';
@@ -2599,7 +2818,9 @@ function tick(){const tm=$$('exTimer');const l=left();tm.hidden=!(l>0);if(l>0){c
  const h=[['Araç hızı',V('0D'),'km/s',0],['Devir',R.off?0:V('0C'),'dev/dk',0],['Akü',V('RV'),'V',1],['Süre',mmss(el*1000),'',0]].map(([n,v,u,d])=>'<div><span>'+esc(n)+'</span><b>'+(v==null||!S.on?'—':typeof v==='string'?v:fmtN(v,d))+'</b><small>'+esc(u)+'</small></div>').join('');
  if(h!==lastL){lastL=h;$$('exLive').innerHTML=h}}
 /* bağlama */
-if(set.exCar)for(const[k,id]of[['brand','exBrand'],['model','exModel'],['eng','exEng'],['year','exYear'],['km','exKm'],['hp','exHp'],['kg','exKg']])if(set.exCar[k]!=null)$$(id).value=set.exCar[k];
+
+$$('exPickBox').innerHTML=VEH.pickerHTML('ex',true);
+const EXP=VEH.makePicker('ex',set.exVeh||null,()=>{},true);
 $$('exGo').onclick=begin;$$('exAbort').onclick=abort;$$('exFin').onclick=finish;
 $$('exList').onclick=e=>{const b=e.target.closest('.ib');if(!b||!R)return;const id=b.closest('li').dataset.id;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);list()};
 $$('rNew').onclick=()=>{view('start');renderHist()};$$('rBack').onclick=()=>{view('start');renderHist()};
@@ -2639,6 +2860,7 @@ else if(!IN_APP&&set.tx==='ble'&&!navigator.bluetooth&&IOS)toast('iPhone’da ar
 /* ===== DİL: Türkçe ⇄ English (ekrandaki metinleri anında çevirir, bağlantıyı koparmaz) ===== */
 {
 const EN=new Map(Object.entries({
+"Aracım":"My car","Test edilecek araç":"Vehicle under test","Şasi numarası (isteğe bağlı)":"VIN (optional)","17 hane · ruhsatta yazar":"17 characters · on the registration","Araçtan oku":"Read from car","Okunuyor…":"Reading…","Kasa / nesil":"Generation","Motor":"Engine","Model yılı":"Model year","Kilometre":"Mileage","göstergeden":"from the dashboard","Seçin…":"Select…","Listede yok · elle gir":"Not listed · enter manually","Motor gücü (HP)":"Engine power (hp)","Boş ağırlık (kg)":"Kerb weight (kg)","Motor hacmi (cc)":"Displacement (cc)","Yakıt":"Fuel","Benzin":"Petrol","Dizel":"Diesel","Hibrit":"Hybrid","Benzin + LPG":"Petrol + LPG","Listede olmayan araçlar için güç ve ağırlık ruhsattan veya ilandan alınabilir.":"For unlisted cars, power and weight can be taken from the registration or the listing.","Aracı seçin veya şasi numarasını girin.":"Select the car or enter the VIN.","Veri tabanında yok; girilen değerler kullanılır.":"Not in the database; entered values are used.","güç":"power","tork":"torque","ağırlık":"weight","normal sıcaklık":"normal temp","araç seçimine göre dolar":"filled from car selection","Araç seçimine göre dolar.":"Filled from car selection.","Seçilen araca göre motor hacmi, ağırlık, depo, normal motor sıcaklığı ve tüketim hesabı ayarlanır. Vites oranları sürüş sırasında öğrenilir.":"Displacement, weight, tank, normal engine temperature and fuel calculation are set from the selected car. Gear ratios are learned while driving.","Şasi numarası 17 hane olmalı.":"The VIN must be 17 characters.","I, O ve Q harfleri şasi numarasında kullanılmaz.":"The letters I, O and Q are not used in VINs.","Marka tanınmadı":"Make not recognised","Bu araç şasi numarasını OBD üzerinden vermiyor. Ruhsattan yazabilir veya listeden seçebilirsiniz.":"This car does not report its VIN over OBD. Type it from the registration or pick from the list.","Şasi numarası okunamadı. Ruhsattan yazabilir veya listeden seçebilirsiniz.":"Could not read the VIN. Type it from the registration or pick from the list.","Listede olmayan araç için motor gücü ve ağırlığı girin.":"Enter engine power and weight for an unlisted car.","Önce test edilecek aracı seçin.":"Select the vehicle under test first.","Motor sıcaklığı bu araç için normal aralıkta değil: termostat, fan ve soğutma suyu kontrol edilmeli.":"Engine temperature is out of the normal range for this car: check the thermostat, fan and coolant.","Egea (makyajlı)":"Egea (facelift)",
 "Aracın yol bilgisayarını ve buradaki yolculuğu aynı anda sıfırlayın, en az 10 km sürün, sonra iki ortalamayı karşılaştırın. Şu anki düzeltme: VE %":"Reset the car’s trip computer and this trip at the same time, drive at least 10 km, then compare the two averages. Current correction: VE ",
 "Hız ve tüketim doğrulama":"Speed and consumption check","Doğrulama":"Check","OBD hızı":"OBD speed","Göstergede yaklaşık":"On the dashboard ≈","Bu yolculuk":"This trip","Aracın yol bilgisayarındaki ortalama (L/100)":"Average on the car’s trip computer (L/100)","ör. 6,4":"e.g. 6.4","Hesabı buna göre ayarla":"Calibrate to this","Hız, motor beyninin tekerlekten ölçtüğü gerçek hızdır. Araç göstergeleri yasal olarak gerçek hızdan biraz fazla gösterir (genelde %3–8); bu yüzden göstergede 100 görürken burada 94–97 görmeniz normaldir. Tüketim bu motorda doğrudan okunmaz; emme basıncı, devir ve hava sıcaklığından hesaplanır. Hesabı aracın yol bilgisayarına veya gerçek depo dolumuna göre ayarlayabilirsiniz; en doğrusu depo dolumudur.":"Speed is the real speed the engine computer measures from the wheels. Dashboards legally read a little higher than real speed (usually 3–8%), so seeing 94–97 here while the dashboard shows 100 is normal. Consumption is not read directly on this engine; it is calculated from intake pressure, rpm and air temperature. You can calibrate it to the car’s trip computer or to a real fill-up; a fill-up is the most accurate.","Önce yol bilgisayarındaki ortalamayı girin.":"Enter the trip computer average first.","Dosyayı kaydet":"Save file","Paylaş veya Dosyalar’a kaydet":"Share or save to Files","Panoya kopyala":"Copy to clipboard","Yeni sekmede aç":"Open in new tab","Panoya kopyaladıktan sonra Claude sohbetine yapıştırarak da analiz için gönderebilirsiniz.":"After copying, you can also paste it into a Claude chat for analysis.","Paylaşılamadı; panoya kopyalamayı deneyin.":"Could not share; try copying to the clipboard.","Panoya kopyalandı.":"Copied to the clipboard.","Yeni sekme açılamadı.":"Could not open a new tab.","Sabit hız sürüşü":"Steady-speed drive",
 "Bu tarayıcı Bluetooth’a erişemiyor. iPhone’da bu sayfayı Bluefy uygulamasında açın.":"This browser cannot access Bluetooth. On iPhone, open this page in the Bluefy app.","Bu tarayıcı Bluetooth’a erişemiyor. Chrome veya Edge kullanın.":"This browser cannot access Bluetooth. Use Chrome or Edge.","iPhone’da araca bağlanmak için bu sayfayı Bluefy uygulamasında açın.":"To connect on iPhone, open this page in the Bluefy app.","Bluetooth 4.0/LE adaptör. iPhone’da bu sayfayı Bluefy’da açın; bilgisayar ve Android’de Chrome yeterli. Sağ üstteki Bağlan’a basın ve listeden adaptörü seçin (adı genelde OBDII, OBD, V-LINK veya IOS-Vlink).":"Bluetooth 4.0/LE adapter. On iPhone open this page in Bluefy; on a computer or Android, Chrome is enough. Press Connect at the top right and pick the adapter from the list (usually named OBDII, OBD, V-LINK or IOS-Vlink).",
@@ -2905,7 +3127,7 @@ const FR=[
 [' · model yılı ',' · model year '],['Elle kayıt','Manual save'],['Debriyaj kaçırma','Clutch slip'],['sapma ','deviation '],['Son: ','Last: '],[' km/s. Yük altında devir hızdan fazla arttı.',' km/h. Under load, rpm rose faster than speed.'],
 ['O2 sensör voltajı ','O2 sensor voltage '],['Geniş bant O2 λ (akım) ','Wideband O2 λ (current) '],['Geniş bant O2 λ ','Wideband O2 λ '],['ATMA (dinleme) herhangi bir tuşla durur; 3 sn sonra otomatik durduruluyor.','ATMA (monitor) stops on any key; stopping automatically after 3 s.'],['Bu önizlemede','In this preview'],
 ];
-const RX0=[[/^Aracın yol bilgisayarını ve buradaki yolculuğu aynı anda sıfırlayın, en az 10 km sürün, sonra iki ortalamayı karşılaştırın\. Şu anki düzeltme: VE %(\d+)\.$/,"Reset the car’s trip computer and this trip at the same time, drive at least 10 km, then compare the two averages. Current correction: VE $1%."],[/^Doğru ayar için bu yolculukta en az 10 km gerekli \(şu an ([\d.,]+) km\)\.$/,"At least 10 km on this trip is needed (now $1 km)."],[/^Fark çok büyük \((.+)\)\. Yolculukların aynı anda sıfırlandığından emin olun\.$/,"The difference is too large ($1). Make sure both trips were reset at the same time."],[/^Tüketim hesabı ayarlandı: VE %(\d+)\. Yeni değerler bundan sonraki okumalara uygulanır\.$/,"Consumption calibrated: VE $1%. New values apply to readings from now on."],[/^Panoya kopyalandı \(([\d.,]+) KB\)\.$/,"Copied to the clipboard ($1 KB)."],[/^Bluefy’ın Bluetooth izni kapalı\. iPhone Ayarlar › Bluefy › Bluetooth’u açın, sonra tekrar Bağlan’a basın\. \(Hata: (.*)\)$/,"Bluefy’s Bluetooth permission is off. Turn on iPhone Settings › Bluefy › Bluetooth, then press Connect again. (Error: $1)"],[/^iPhone’un Bluetooth’u kapalı görünüyor\. Denetim Merkezi’nden açıp tekrar deneyin\. \(Hata: (.*)\)$/,"The iPhone’s Bluetooth seems to be off. Turn it on in Control Centre and try again. (Error: $1)"],[/^Adaptör bulunamadı\. Kontak açık mı, adaptörün ışığı yanıyor mu\? Başka bir OBD uygulaması bağlıysa kapatın\. \(Hata: (.*)\)$/,"Adapter not found. Is the ignition on and the adapter light on? Close any other OBD app that is connected. (Error: $1)"],[/^Adaptöre bağlanılamadı\. Adaptörü çıkarıp takın, kontağı kapatıp açın ve tekrar deneyin\. \(Hata: (.*)\)$/,"Could not connect to the adapter. Unplug and replug it, switch the ignition off and on, and try again. (Error: $1)"],[/^Bluetooth bağlantısı başlatılamadı\. iPhone Ayarlar › Bluefy › Bluetooth izni açık mı kontrol edin\. \(Hata: (.*)\)$/,"Could not start the Bluetooth connection. Check that iPhone Settings › Bluefy › Bluetooth is allowed. (Error: $1)"],[/^Yol testlerini yalnızca boş ve güvenli yolda, hız sınırlarına uyarak yapın\. Mod (\d+) dakika açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"Do the road tests only on an empty, safe road within the speed limits. The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^kalan (\d\d:\d\d)$/,"$1 left"],[/^● Kaydediliyor · ([\d.,]+) okuma · durdurmak için dokunun$/,"● Recording · $1 readings · tap to stop"],[/^(.+\.csv) kaydedildi\.$/,"$1 saved."],[/^(.+\.csv) silinsin mi\?$/,"Delete $1?"],[/ · ([\d.,]+) dk · ([\d.,]+) satır$/g," · $1 min · $2 rows"],[/^(\d+) test tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 test(s) completed. Create a report from the data so far?"],[/^(\d+) \/ 3 basış$/,"$1 / 3 blips"],[/^(\d+) \/ 3 darbe$/,"$1 / 3 bumps"],[/^([\d.,]+) \/ ([\d.,]+) sn · ([\d.,]+) km\/s$/,"$1 / $2 s · $3 km/h"],[/^([\d.,]+) \/ ([\d.,]+) sn$/,"$1 / $2 s"],[/^Son duruş yumuşaktı \(([\d.,]+) m\/s²\)$/,"Last stop was gentle ($1 m/s²)"],[/^✓ (.+)$/,"✓ $1"],[/km\/s\/sn/g,"km/h/s"],[/^Testi başlat · (\d+) dk$/,"Start test · $1 min"],[/^Teste devam · kalan (.+)$/,"Continue test · $1 left"],[/^(\d+) kayıtlı arıza kodu/,"$1 stored fault code(s)"],[/ · (\d+) bekleyen/g," · $1 pending"],[/ · kodlar silineli ([\d.,]+) km/g," · codes cleared $1 km ago"],[/^Dinlenme ([\d,.]+) V · marşta en düşük ([\d,.]+) V · şarj ([\d,.]+) V$/,"Rest $1 V · lowest while cranking $2 V · charging $3 V"],[/^Motor zaten çalışıyordu; marş düşüşü ölçülemedi\. Şarj (.+)$/,"Engine was already running; cranking dip not measured. Charging $1"],[/^Motor çalışmadı veya şarj yok: son voltaj (.+)\. Tekrar deneyebilirsiniz\.$/,"Engine did not start or no charging: last voltage $1. You can try again."],[/^Ortalama ([\d.,]+) dev\/dk · dalgalanma ±([\d.,]+) · trim (.+) %$/,"Average $1 rpm · fluctuation ±$2 · trim $3 %"],[/^(\d+) basış · yükselme ([\d,.]+) sn · düşüş ([\d,.]+) sn$/,"$1 blips · rise $2 s · fall $3 s"],[/^0–60 km\/s: ([\d,.]+) sn$/,"0–60 km/h: $1 s"],[/^45→75 km\/s: ([\d,.]+) sn · /,"45→75 km/h: $1 s · "],[/vites değişti, kayma hesaplanamadı/g,"gear changed, slip not calculated"],[/en fazla kayma %([\d,.]+)/g,"max slip $1%"],[/tahmini güç ([\d.,]+) HP/g,"estimated power $1 hp"],[/^([\d.,]+) km\/s · ([\d.,]+) dev\/dk · sıcaklık en çok ([\d.,]+) °C · şarj (.+)$/,"$1 km/h · $2 rpm · max temp $3 °C · charging $4"],[/^Yavaşlama ([\d,.]+) km\/s\/sn \(beklenen ≈([\d,.]+)\)/,"Deceleration $1 km/h/s (expected ≈$2)"],[/ · vites boşta değildi, sonuç güvenilmez/g," · not in neutral, result unreliable"],[/^Ortalama yavaşlama ([\d,.]+) m\/s² · 50 km\/s’den durma ≈ ([\d,.]+) m$/,"Average deceleration $1 m/s² · stop from 50 km/h ≈ $2 m"],[/^(\d+) darbe · darbe sonrası ortalama ([\d,.]+) salınım$/,"$1 bumps · average $2 oscillations after a bump"],[/^Test sırasında yeni kod: (.+)$/,"New code(s) during the test: $1"],[/^(\d+) \/ (\d+)$/,"$1 / $2"],[/ · (\d+)\/(\d+) adım$/g," · $1/$2 steps"],[/^(\d+) km\/s’ye çıkın ve sabit tutun\.$/,"Get to $1 km/h and hold it."],[/^Beklenen ≈ /,"Expected ≈ "],[/Katalog (\d+) HP · ölçüm ([\d.,]+) dev\/dk civarında/g,"Catalog $1 hp · measured around $2 rpm"],[/^Mod (\d+) dakika boyunca açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^(\d+) adım tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 step(s) completed. Create a report from the data so far?"],[/^Arıza kaydı dikkat istiyor: /,"Fault history needs attention: "],[/kayıtlı kodlar: /g,"stored codes: "],[/bekleyen: /g,"pending: "],[/kodlar yalnızca ([\d.,]+) km önce silinmiş; satış öncesi silme olabilir/g,"codes were cleared only $1 km ago; possibly cleared before sale"],[/^Kayıtlı arıza kodları: /,"Stored fault codes: "],[/ Serbest yavaşlama beklenenden hızlı; fren veya rulman sürtünmesi olabilir\./g," Coast-down is faster than expected; possible brake or bearing drag."],[/^Hata: /,"Error: "],];
+const RX0=[[/^Şasi numarasından: (.+)$/,"From VIN: $1"],[/(\d{4}) model/g,"$1 model year"],[/^(.+) seçildi\.$/,"$1 selected."],[/^Aracın yol bilgisayarını ve buradaki yolculuğu aynı anda sıfırlayın, en az 10 km sürün, sonra iki ortalamayı karşılaştırın\. Şu anki düzeltme: VE %(\d+)\.$/,"Reset the car’s trip computer and this trip at the same time, drive at least 10 km, then compare the two averages. Current correction: VE $1%."],[/^Doğru ayar için bu yolculukta en az 10 km gerekli \(şu an ([\d.,]+) km\)\.$/,"At least 10 km on this trip is needed (now $1 km)."],[/^Fark çok büyük \((.+)\)\. Yolculukların aynı anda sıfırlandığından emin olun\.$/,"The difference is too large ($1). Make sure both trips were reset at the same time."],[/^Tüketim hesabı ayarlandı: VE %(\d+)\. Yeni değerler bundan sonraki okumalara uygulanır\.$/,"Consumption calibrated: VE $1%. New values apply to readings from now on."],[/^Panoya kopyalandı \(([\d.,]+) KB\)\.$/,"Copied to the clipboard ($1 KB)."],[/^Bluefy’ın Bluetooth izni kapalı\. iPhone Ayarlar › Bluefy › Bluetooth’u açın, sonra tekrar Bağlan’a basın\. \(Hata: (.*)\)$/,"Bluefy’s Bluetooth permission is off. Turn on iPhone Settings › Bluefy › Bluetooth, then press Connect again. (Error: $1)"],[/^iPhone’un Bluetooth’u kapalı görünüyor\. Denetim Merkezi’nden açıp tekrar deneyin\. \(Hata: (.*)\)$/,"The iPhone’s Bluetooth seems to be off. Turn it on in Control Centre and try again. (Error: $1)"],[/^Adaptör bulunamadı\. Kontak açık mı, adaptörün ışığı yanıyor mu\? Başka bir OBD uygulaması bağlıysa kapatın\. \(Hata: (.*)\)$/,"Adapter not found. Is the ignition on and the adapter light on? Close any other OBD app that is connected. (Error: $1)"],[/^Adaptöre bağlanılamadı\. Adaptörü çıkarıp takın, kontağı kapatıp açın ve tekrar deneyin\. \(Hata: (.*)\)$/,"Could not connect to the adapter. Unplug and replug it, switch the ignition off and on, and try again. (Error: $1)"],[/^Bluetooth bağlantısı başlatılamadı\. iPhone Ayarlar › Bluefy › Bluetooth izni açık mı kontrol edin\. \(Hata: (.*)\)$/,"Could not start the Bluetooth connection. Check that iPhone Settings › Bluefy › Bluetooth is allowed. (Error: $1)"],[/^Yol testlerini yalnızca boş ve güvenli yolda, hız sınırlarına uyarak yapın\. Mod (\d+) dakika açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"Do the road tests only on an empty, safe road within the speed limits. The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^kalan (\d\d:\d\d)$/,"$1 left"],[/^● Kaydediliyor · ([\d.,]+) okuma · durdurmak için dokunun$/,"● Recording · $1 readings · tap to stop"],[/^(.+\.csv) kaydedildi\.$/,"$1 saved."],[/^(.+\.csv) silinsin mi\?$/,"Delete $1?"],[/ · ([\d.,]+) dk · ([\d.,]+) satır$/g," · $1 min · $2 rows"],[/^(\d+) test tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 test(s) completed. Create a report from the data so far?"],[/^(\d+) \/ 3 basış$/,"$1 / 3 blips"],[/^(\d+) \/ 3 darbe$/,"$1 / 3 bumps"],[/^([\d.,]+) \/ ([\d.,]+) sn · ([\d.,]+) km\/s$/,"$1 / $2 s · $3 km/h"],[/^([\d.,]+) \/ ([\d.,]+) sn$/,"$1 / $2 s"],[/^Son duruş yumuşaktı \(([\d.,]+) m\/s²\)$/,"Last stop was gentle ($1 m/s²)"],[/^✓ (.+)$/,"✓ $1"],[/km\/s\/sn/g,"km/h/s"],[/^Testi başlat · (\d+) dk$/,"Start test · $1 min"],[/^Teste devam · kalan (.+)$/,"Continue test · $1 left"],[/^(\d+) kayıtlı arıza kodu/,"$1 stored fault code(s)"],[/ · (\d+) bekleyen/g," · $1 pending"],[/ · kodlar silineli ([\d.,]+) km/g," · codes cleared $1 km ago"],[/^Dinlenme ([\d,.]+) V · marşta en düşük ([\d,.]+) V · şarj ([\d,.]+) V$/,"Rest $1 V · lowest while cranking $2 V · charging $3 V"],[/^Motor zaten çalışıyordu; marş düşüşü ölçülemedi\. Şarj (.+)$/,"Engine was already running; cranking dip not measured. Charging $1"],[/^Motor çalışmadı veya şarj yok: son voltaj (.+)\. Tekrar deneyebilirsiniz\.$/,"Engine did not start or no charging: last voltage $1. You can try again."],[/^Ortalama ([\d.,]+) dev\/dk · dalgalanma ±([\d.,]+) · trim (.+) %$/,"Average $1 rpm · fluctuation ±$2 · trim $3 %"],[/^(\d+) basış · yükselme ([\d,.]+) sn · düşüş ([\d,.]+) sn$/,"$1 blips · rise $2 s · fall $3 s"],[/^0–60 km\/s: ([\d,.]+) sn$/,"0–60 km/h: $1 s"],[/^45→75 km\/s: ([\d,.]+) sn · /,"45→75 km/h: $1 s · "],[/vites değişti, kayma hesaplanamadı/g,"gear changed, slip not calculated"],[/en fazla kayma %([\d,.]+)/g,"max slip $1%"],[/tahmini güç ([\d.,]+) HP/g,"estimated power $1 hp"],[/^([\d.,]+) km\/s · ([\d.,]+) dev\/dk · sıcaklık en çok ([\d.,]+) °C · şarj (.+)$/,"$1 km/h · $2 rpm · max temp $3 °C · charging $4"],[/^Yavaşlama ([\d,.]+) km\/s\/sn \(beklenen ≈([\d,.]+)\)/,"Deceleration $1 km/h/s (expected ≈$2)"],[/ · vites boşta değildi, sonuç güvenilmez/g," · not in neutral, result unreliable"],[/^Ortalama yavaşlama ([\d,.]+) m\/s² · 50 km\/s’den durma ≈ ([\d,.]+) m$/,"Average deceleration $1 m/s² · stop from 50 km/h ≈ $2 m"],[/^(\d+) darbe · darbe sonrası ortalama ([\d,.]+) salınım$/,"$1 bumps · average $2 oscillations after a bump"],[/^Test sırasında yeni kod: (.+)$/,"New code(s) during the test: $1"],[/^(\d+) \/ (\d+)$/,"$1 / $2"],[/ · (\d+)\/(\d+) adım$/g," · $1/$2 steps"],[/^(\d+) km\/s’ye çıkın ve sabit tutun\.$/,"Get to $1 km/h and hold it."],[/^Beklenen ≈ /,"Expected ≈ "],[/Katalog (\d+) HP · ölçüm ([\d.,]+) dev\/dk civarında/g,"Catalog $1 hp · measured around $2 rpm"],[/^Mod (\d+) dakika boyunca açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^(\d+) adım tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 step(s) completed. Create a report from the data so far?"],[/^Arıza kaydı dikkat istiyor: /,"Fault history needs attention: "],[/kayıtlı kodlar: /g,"stored codes: "],[/bekleyen: /g,"pending: "],[/kodlar yalnızca ([\d.,]+) km önce silinmiş; satış öncesi silme olabilir/g,"codes were cleared only $1 km ago; possibly cleared before sale"],[/^Kayıtlı arıza kodları: /,"Stored fault codes: "],[/ Serbest yavaşlama beklenenden hızlı; fren veya rulman sürtünmesi olabilir\./g," Coast-down is faster than expected; possible brake or bearing drag."],[/^Hata: /,"Error: "],];
 const RX=[
 [/^Mod 06 · (\d+) test$/,'Mode 06 · $1 tests'],[/^(\d+:\d+) sürüş$/,'$1 driving'],[/^(\d+)\. vites$/,'gear $1'],
 [/(\d+)\. vitese geçin/g,'shift up to $1'],[/(\d+)\. vitese düşün/g,'shift down to $1'],[/(\d+)\. vites/g,'gear $1'],[/(\d+) sa (\d+) dk/g,'$1 h $2 min'],[/(\d+) dk’da ısındı/g,'warmed up in $1 min'],
