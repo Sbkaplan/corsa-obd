@@ -467,7 +467,7 @@ details.more>.in{padding:0 16px 16px}
 </section>
 
 <section class="page" id="p-fuel">
- <div class="ph"><h2>Yolculuk &amp; Yakıt</h2><nav class="secnav" aria-label="Bölümler"><button data-t="c-sum">Özet</button><button data-t="c-ideal">İdeal hız</button><button data-t="c-pv">Peygamber Vitesi</button><button data-t="c-road">Yol tipi</button><button data-t="c-tank">Depo</button><button data-t="c-map">Çalışma haritası</button></nav></div>
+ <div class="ph"><h2>Yolculuk &amp; Yakıt</h2><nav class="secnav" aria-label="Bölümler"><button data-t="c-sum">Özet</button><button data-t="c-cal">Doğrulama</button><button data-t="c-ideal">İdeal hız</button><button data-t="c-pv">Peygamber Vitesi</button><button data-t="c-road">Yol tipi</button><button data-t="c-tank">Depo</button><button data-t="c-map">Çalışma haritası</button></nav></div>
  <div class="stack">
  <div class="g4" id="c-sum" style="scroll-margin-top:66px">
   <div class="card">
@@ -495,6 +495,16 @@ details.more>.in{padding:0 16px 16px}
    <div class="kv c3"><div><span>Sert kalkış</span><b id="aHa">0</b></div><div><span>Sert fren</span><b id="aHb">0</b></div><div><span>Rölanti</span><b id="aIdle">0</b></div></div>
    <p class="note" id="aTip"></p>
   </div>
+ </div>
+ <div class="card" id="c-cal">
+  <div class="ch"><h3>Hız ve tüketim doğrulama</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
+  <p class="hint" hidden>Hız, motor beyninin tekerlekten ölçtüğü gerçek hızdır. Araç göstergeleri yasal olarak gerçek hızdan biraz fazla gösterir (genelde %3–8); bu yüzden göstergede 100 görürken burada 94–97 görmeniz normaldir. Tüketim bu motorda doğrudan okunmaz; emme basıncı, devir ve hava sıcaklığından hesaplanır. Hesabı aracın yol bilgisayarına veya gerçek depo dolumuna göre ayarlayabilirsiniz; en doğrusu depo dolumudur.</p>
+  <div class="kv c3"><div><span>OBD hızı</span><b data-k="0D">—</b> km/s</div><div><span>Göstergede yaklaşık</span><b id="calDash">—</b> km/s</div><div><span>Bu yolculuk</span><b id="calTrip">—</b> L/100</div></div>
+  <div class="row" style="align-items:flex-end;flex-wrap:wrap">
+   <label class="fld" style="margin:0;flex:1 1 220px"><span>Aracın yol bilgisayarındaki ortalama (L/100)</span><input type="number" id="calCar" min="2" max="25" step="0.1" inputmode="decimal" placeholder="ör. 6,4"></label>
+   <button class="btn pri" id="calGo">Hesabı buna göre ayarla</button>
+  </div>
+  <p class="note" id="calNote">Aracın yol bilgisayarını ve buradaki yolculuğu aynı anda sıfırlayın, en az 10 km sürün, sonra iki ortalamayı karşılaştırın. Şu anki düzeltme: VE %<span id="calVe">—</span>.</p>
  </div>
  <div class="card" id="c-ideal">
   <div class="ch"><h3>İdeal seyir hızı</h3><span class="sp"></span><button class="ib" aria-label="Bilgi" aria-expanded="false"></button></div>
@@ -792,6 +802,11 @@ details.more>.in{padding:0 16px 16px}
 .modal p{margin:6px 0 16px;color:var(--mute)}
 </style>
 <div class="toast" id="toast" hidden role="status"></div>
+<div class="modal" id="xport" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="xT"><h3 id="xT">Dosyayı kaydet</h3>
+ <p class="note" id="xName" style="word-break:break-all"></p>
+ <div style="display:grid;gap:8px"><button class="btn pri" id="xShare">Paylaş veya Dosyalar’a kaydet</button><button class="btn" id="xCopy">Panoya kopyala</button><button class="btn" id="xOpen">Yeni sekmede aç</button><button class="btn" id="xNo">Kapat</button></div>
+ <p class="note" id="xHelp">Panoya kopyaladıktan sonra Claude sohbetine yapıştırarak da analiz için gönderebilirsiniz.</p>
+</div></div>
 <div class="modal" id="fill" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="fT"><h3 id="fT">Depo doldurdum</h3>
  <div class="fld"><span>İstasyon / marka</span><input type="text" id="fSt" maxlength="40" placeholder="ör. Opet, Shell"></div>
  <div class="fld"><span>Alınan litre</span><input type="number" id="fL" min="0" max="90" step="0.01" inputmode="decimal"></div>
@@ -1102,23 +1117,86 @@ function lathe(prof,seg){const g=G();for(let i=0;i<seg;i++){const f1=i/seg*Math.
 function ring2(r1,r2,z,seg,nz){const g=G();for(let i=0;i<seg;i++){const f1=i/seg*Math.PI*2,f2=(i+1)/seg*Math.PI*2,P=(r,f)=>[r*Math.cos(f),r*Math.sin(f),z],n=[0,0,nz];
  tri(g,P(r1,f1),P(r2,f1),P(r2,f2),n);tri(g,P(r1,f1),P(r2,f2),P(r1,f2),n)}return g}
 
-/* --- araç ölçüleri (m): uzunluk 3.95, ön +x --- */
-const HL=1.975,XF=1.22,XR=-1.30,TR=.30,ARCH=.39;
-const topPts=[[-1.985,.58],[-1.975,.86],[-1.94,.98],[-1.86,1.16],[-1.76,1.31],[-1.6,1.385],[-1.1,1.43],[-.45,1.455],[.05,1.44],[.25,1.40],[1.12,.985],[1.5,.91],[1.80,.81],[1.93,.71],[1.985,.55]];
-const lin=(pts,x)=>{for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]];if(x<=b[0]){const t=clamp((x-a[0])/(b[0]-a[0]),0,1);return a[1]+(b[1]-a[1])*t}}return pts[pts.length-1][1]};
-const xs=[];for(let i=0;i<=170;i++)xs.push(-HL+2*HL*i/170);
-let topS=xs.map(x=>lin(topPts,x));for(let k=0;k<3;k++)topS=topS.map((v,i)=>i&&i<topS.length-1?(topS[i-1]+2*v+topS[i+1])/4:v);
-const top=x=>{const i=clamp(Math.round((x+HL)/(2*HL)*170),0,170);return topS[i]};
-const belt=x=>x>1.1?.95:.95+(1.1-x)*.024;
-const HW=x=>.865*(.76+.24*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(x)/1.995,4))));
-const endK=x=>{const z=x<0?.16:.09,d=Math.abs(x)-(HL-z);return d>0?Math.sqrt(Math.max(0,1-(d/z)**2)):1};
-const bottom=x=>{let b=.24+.14*Math.pow(Math.max(0,(Math.abs(x)-1.55)/.43),2);
- for(const w of[XF,XR]){const d=Math.abs(x-w);if(d<ARCH)b=Math.max(b,.31+Math.sqrt(ARCH*ARCH-d*d))}return b};
-function bodySec(x){const k=endK(x),b=bottom(x),t=Math.min(top(x),belt(x)),cy=(b+t)/2,hh=(t-b)/2*(.55+.45*k);return{b:cy-hh,t:cy+hh,hw:HW(x)*(.75+.25*k)}}
-const gx=xs.filter(x=>top(x)>belt(x)+.006);
-function glassSec(x){return{b:belt(x)-.05,t:top(x)-.004,hw:HW(x)*.93,tap:.36}}
-const rx_=xs.filter(x=>x>-1.58&&x<.12);
-function roofSec(x){const e=Math.min(1,(x+1.58)/.14,(.12-x)/.14),t=top(x);return{b:t-.04,t:t+.012,hw:(HW(x)*.93*.64+.012)*(.7+.3*e),tap:.08}}
+/* --- araç ölçüleri (m): ön +x, yukarı +y; özgün, genel 3 kapılı hatchback --- */
+const HL=1.98,XF=1.22,XR=-1.30,TR=.30,ARCH=.375;
+const BX0=-1.965,BX1=1.995,PW=.862,TRACK=.738;
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const smaxk=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k,0,1);return a*(1-h)+b*h+k*h*(1-h)};
+const sminK=(a,b,k)=>-smaxk(-a,-b,k);
+/* yan görünüş üst çizgisi (arka -> ön) */
+const topPts=[[-1.965,.46],[-1.975,.70],[-1.962,.92],[-1.925,1.045],[-1.83,1.225],[-1.72,1.345],[-1.60,1.392],[-1.30,1.425],[-.70,1.452],[-.20,1.447],[.03,1.418],[.25,1.33],[.98,1.005],[1.20,.978],[1.50,.94],[1.74,.893],[1.88,.85],[1.955,.79],[1.985,.68],[1.995,.52]];
+const NT=600,topT=new Float32Array(NT+1);
+{const lin=x=>{for(let i=0;i<topPts.length-1;i++){const a=topPts[i],b=topPts[i+1];if(x<=b[0]){const t=clamp((x-a[0])/(b[0]-a[0]),0,1);return a[1]+(b[1]-a[1])*t}}return topPts[topPts.length-1][1]};
+ for(let i=0;i<=NT;i++)topT[i]=lin(BX0+(BX1-BX0)*i/NT);
+ for(let k=0;k<14;k++){const c=topT.slice();for(let i=1;i<NT;i++)topT[i]=(c[i-1]+2*c[i]+c[i+1])/4}}
+const top=x=>{const f=clamp((x-BX0)/(BX1-BX0),0,1)*NT,i=Math.min(NT-1,Math.floor(f)),t=f-i;return topT[i]*(1-t)+topT[i+1]*t};
+const belt=x=>.945-.042*x;
+function bot(x){let b=.212;
+ if(x>1.50)b+=.16*Math.pow((x-1.50)/(BX1-1.50),2.2);
+ if(x<-1.58)b+=.20*Math.pow((-1.58-x)/(-1.58-BX0),2.0);
+ for(const w of[XF,XR]){const d=Math.abs(x-w);const a=d<ARCH?TR+Math.sqrt(ARCH*ARCH-d*d)*.98:0;b=smaxk(b,a,.035)}
+ return b}
+function planK(x){let k=1;
+ if(x>BX1-.34)k=sminK(1,Math.pow(Math.max(0,(BX1-x)/.34),1/2.3),.12);
+ if(x<BX0+.20)k=Math.min(k,sminK(1,Math.pow(Math.max(0,(x-BX0)/.20),1/2.7),.10));
+ return Math.max(0,k)}
+const sR=(d,R)=>d<=0?0:d>=R?1:Math.sqrt(1-(1-d/R)*(1-d/R));
+function Wnom(x,y){const b=belt(x),tp=top(x);
+ let w=PW*planK(x);
+ /* çamurluk şişkinliği */
+ for(const wx of[XF,XR]){const d=Math.hypot(x-wx,(y-TR)*1.15);w+=.026*Math.exp(-Math.pow((d-.435)/.09,2))*smooth(.30,.48,y)*(1-smooth(b-.05,b+.02,y))}
+ /* omuz çizgisi */
+ w+=.006*Math.exp(-Math.pow((y-(b-.07))/.016,2));
+ w+=.007*Math.exp(-Math.pow((y-(.47+.03*x))/.03,2))*smooth(1.45,1.0,x)*smooth(-1.75,-1.4,x);
+ /* kabin daralması ve alt içe kıvrım */
+ const g=smooth(b-.012,b+.30,y);w*=1-.215*g-.05*smooth(b+.25,tp,y)-.05*g*smooth(-.1,.9,x);
+ w*=1-.05*smooth(.50,.24,y);
+ return w}
+const Rtop=x=>.11+.06*smooth(.95,.55,x)*smooth(-1.9,-1.6,x);
+function Wat(x,y){const b=bot(x),tp=top(x);return Wnom(x,y)*sR(tp-y,Rtop(x))*sR(y-b,.075)}
+/* gövde ağı: (u,t) ızgarası, iki yan */
+function bodyMesh(){const NU=260,NV=78,P=[],N=[],F=[],I=[];
+ const xu=u=>{const c=(BX0+BX1)/2,h=(BX1-BX0)/2;return c+h*(.45*(2*u-1)+.55*Math.sin(Math.PI*(u-.5)))};
+ const tv=v=>(1-Math.cos(Math.PI*v))/2;
+ const pt=(u,v,s)=>{const x=xu(clamp(u,0,1)),b=bot(x),tp=top(x),y=b+tv(clamp(v,0,1))*(tp-b);return[x,y,s*Wat(x,y)]};
+ for(const s of[1,-1]){const base=P.length/3;
+  for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const u=i/NU,v=j/NV,p=pt(u,v,s);
+   const du=1/NU*.5,dv=1/NV*.5;const a=pt(Math.min(1,u+du),v,s),b=pt(Math.max(0,u-du),v,s),c=pt(u,Math.min(1,v+dv),s),d=pt(u,Math.max(0,v-dv),s);
+   const pu=sub(a,b),pv=sub(c,d);let n=cross(pu,pv);if(s<0)n=[-n[0],-n[1],-n[2]];
+   if(!isFinite(n[0])||Math.hypot(...n)<1e-12)n=[0,v>.5?1:-1,0];n=norm(n);
+   const wn=Wnom(p[0],p[1]);P.push(...p);N.push(...n);F.push(wn>0?Math.abs(p[2])/wn:0,top(p[0])-p[1])}
+  for(let j=0;j<NV;j++)for(let i=0;i<NU;i++){const a=base+j*(NU+1)+i,b=a+1,c=a+NU+1,d=c+1;I.push(a,b,d,a,d,c)}}
+ return{P,N,F,I}}
+function superEll(c,rad,e,nu=26,nv=18){const P=[],N=[],F=[],I=[];const sg=(v,p)=>Math.sign(v)*Math.pow(Math.abs(v),p);
+ for(let j=0;j<=nv;j++){const ph=-Math.PI/2+Math.PI*j/nv;for(let i=0;i<=nu;i++){const th=-Math.PI+2*Math.PI*i/nu;
+  const cx=sg(Math.cos(ph),2/e)*sg(Math.cos(th),2/e),cy=sg(Math.sin(ph),2/e),cz=sg(Math.cos(ph),2/e)*sg(Math.sin(th),2/e);
+  P.push(c[0]+rad[0]*cx,c[1]+rad[1]*cy,c[2]+rad[2]*cz);
+  const nx=sg(Math.cos(ph),2-2/e)*sg(Math.cos(th),2-2/e)/rad[0],ny=sg(Math.sin(ph),2-2/e)/rad[1],nz=sg(Math.cos(ph),2-2/e)*sg(Math.sin(th),2-2/e)/rad[2];
+  N.push(...norm([nx,ny,nz]));F.push(1,1)}}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+1,c=a+nu+1,d=c+1;I.push(a,b,d,a,d,c)}return{P,N,F,I}}
+function archMesh(){const P=[],N=[],F=[],I=[];const na=40,nz=2;
+ for(const wx of[XF,XR]){const base=P.length/3;
+  for(let j=0;j<=nz;j++)for(let i=0;i<=na;i++){const a=-.15+(Math.PI+.3)*i/na,z=-.84+1.68*j/nz,r=ARCH*.985;
+   P.push(wx+Math.cos(a)*r,TR+Math.sin(a)*r,z);N.push(-Math.cos(a),-Math.sin(a),0);F.push(0,1)}
+  for(let j=0;j<nz;j++)for(let i=0;i<na;i++){const a=base+j*(na+1)+i,b=a+1,c=a+na+1,d=c+1;I.push(a,b,d,a,d,c)}}
+ return{P,N,F,I}}
+function catMesh(...ms){const o={P:[],N:[],F:[],I:[]};for(const m of ms){const b=o.P.length/3;o.P.push(...m.P);o.N.push(...m.N);o.F.push(...m.F);o.I.push(...m.I.map(i=>i+b))}return o}
+function uploadIdx(m){const B=(d,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};
+ const big=m.P.length/3>65535;return{pb:B(new Float32Array(m.P)),nb:B(new Float32Array(m.N)),fb:B(new Float32Array(m.F)),ib:B(big?new Uint32Array(m.I):new Uint16Array(m.I),gl.ELEMENT_ARRAY_BUFFER),n:m.I.length,t:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT}}
+/* tekerlek parçaları (eksen z, dış yüz +z) */
+function latheIdx(prof,seg){const P=[],N=[],F=[],I=[];
+ for(let j=0;j<prof.length;j++)for(let i=0;i<=seg;i++){const f=i/seg*Math.PI*2,q=prof[j],c=Math.cos(f),s=Math.sin(f);P.push(q.r*c,q.r*s,q.z);N.push(...norm([q.nr*c,q.nr*s,q.nz]));F.push(q.r,q.z)}
+ for(let j=0;j<prof.length-1;j++)for(let i=0;i<seg;i++){const a=j*(seg+1)+i,b=a+1,c=a+seg+1,d=c+1;I.push(a,b,d,a,d,c)}return{P,N,F,I}}
+const tireProf=[];for(let i=0;i<=32;i++){const a=-Math.PI/2+i/32*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),e=3.6,hr=.052,hz=.094;
+ const cr=Math.sign(ca)*Math.pow(Math.abs(ca),2/e),sz=Math.sign(sa)*Math.pow(Math.abs(sa),2/e);
+ tireProf.push({r:.248+hr*cr,z:hz*sz,nr:Math.sign(ca)*Math.pow(Math.abs(ca),2-2/e)/hr,nz:Math.sign(sa)*Math.pow(Math.abs(sa),2-2/e)/hz})}
+const rimProf=[{r:.0,z:.062,nr:0,nz:1},{r:.03,z:.062,nr:0,nz:1},{r:.05,z:.058,nr:.15,nz:1},{r:.15,z:.046,nr:.12,nz:1},{r:.184,z:.050,nr:-.3,nz:1},{r:.196,z:.062,nr:-.5,nz:1},{r:.204,z:.066,nr:.2,nz:1},{r:.212,z:.058,nr:1,nz:.3},{r:.206,z:.03,nr:-1,nz:0},{r:.206,z:-.08,nr:-1,nz:0}];
+const BODYM=uploadIdx(bodyMesh());
+const ARCHM=uploadIdx(archMesh());
+const MIRM=uploadIdx(catMesh(superEll([.60,1.05,.905],[.075,.052,.105],2.6),superEll([.60,1.05,-.905],[.075,.052,.105],2.6),superEll([.64,1.005,.80],[.05,.018,.06],2.2),superEll([.64,1.005,-.80],[.05,.018,.06],2.2)));
+const TIREM=uploadIdx(latheIdx(tireProf,56)),RIMM=uploadIdx(latheIdx(rimProf,64));
+const wheels=[[XF,1],[XF,-1],[XR,1],[XR,-1]].map(([x,s])=>({x,s,z:s*TRACK}));
+const HW=x=>PW*planK(x);
 
 /* --- malzemeler --- */
 const hex=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)};
@@ -1136,31 +1214,142 @@ const MAT={
  mark:{col:[0,0,0],spec:0,shin:1,env:0,emis:[1,.2,.2],a:.3}
 };
 
-/* --- sahne parçaları --- */
-const parts=[];
-const add=(g,mat,grp)=>parts.push({...upload(g),mat,grp});
-add(loft(xs,bodySec,56,5),MAT.paint,'body');
-add(loft(gx,glassSec,44,3.2),MAT.glass,'body');
-add(loft(rx_,roofSec,40,4),MAT.paint,'body');
-// kapı aynası, ızgara, farlar, stoplar, tampon altı, B direği, tekerlek yuvaları
-for(const s of[1,-1]){
- add(xform(box(.20,.10,.10),M.tr(.92,1.0,s*(HW(.92)*.93+.04))),MAT.paint,'body');
- add(xform(box(.06,.08,.26),chain(M.tr(1.86,.775,s*.57),M.ry(s*.45),M.rz(-.5))),MAT.head,'body');
- add(xform(box(.06,.17,.20),chain(M.tr(-1.925,.93,s*.6),M.ry(-s*.5))),MAT.tail,'tail');
- add(xform(box(.06,.30,.012),M.tr(-.38,1.12,s*(HW(-.38)*.925*.86+.006))),MAT.trim,'body');
-}
-add(xform(box(.03,.12,.70),M.tr(1.955,.50,0)),MAT.trim,'body');
-add(xform(box(.03,.06,1.0),M.tr(1.96,.34,0)),MAT.trim,'body');
-add(xform(box(.03,.08,1.05),M.tr(-1.96,.42,0)),MAT.trim,'body');
-for(const w of[XF,XR])add(xform(box(.74,.46,1.30),M.tr(w,.47,0)),MAT.well,'body');
-// tekerlek (eksen z, dış yüz +z)
-const tireP=[];for(let i=0;i<=28;i++){const a=i/28*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),e=4,hr=.048,hz=.096;
- const cr=Math.sign(ca)*Math.pow(Math.abs(ca),2/e),sz=Math.sign(sa)*Math.pow(Math.abs(sa),2/e);
- tireP.push({r:.252+hr*cr,z:hz*sz,nr:Math.sign(ca)*Math.pow(Math.abs(ca),2-2/e)/hr,nz:Math.sign(sa)*Math.pow(Math.abs(sa),2-2/e)/hz})}
-const W={tire:upload(lathe(tireP,48)),face:upload(ring2(.04,.205,.062,40,1)),lip:upload(lathe([{r:.205,z:.04,nr:-1,nz:0},{r:.205,z:.075,nr:-1,nz:.2},{r:.215,z:.08,nr:0,nz:1},{r:.225,z:.07,nr:1,nz:.4}],40)),
- spokes:upload(merge(...[0,1,2,3,4].map(i=>xform(box(.17,.05,.03),chain(M.rz(i*Math.PI*2/5),M.tr(.12,0,.072)))),xform(box(.08,.08,.035),M.tr(0,0,.074)))),
- blur:upload(ring2(.03,.2,.09,40,1))};
-const wheels=[[XF,1],[XF,-1],[XR,1],[XR,-1]].map(([x,s])=>({x,s,z:s*(HW(x)-.085)}));
+/* --- gerçekçi araç gölgelendiricisi: bölgeler nesne uzayında analitik çizilir --- */
+const DERIV=!!gl.getExtension('OES_standard_derivatives');
+const BODYP=prog(
+`attribute vec3 aP;attribute vec3 aN;attribute vec2 aF;uniform mat4 uM,uVP;varying vec3 vO,vW,vN;varying vec2 vF;
+void main(){vO=aP;vF=aF;vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;gl_Position=uVP*w;}`,
+(DERIV?'#extension GL_OES_standard_derivatives : enable\n':'')+
+`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 vO,vW,vN;varying vec2 vF;
+uniform vec3 uCam,uPaint,uKey;uniform float uKind,uDark,uBrake,uBlur,uLights;
+${DERIV?'#define AAW(x) max(fwidth(x),1e-4)':'#define AAW(x) 0.004'}
+float aa(float d){float w=AAW(d);return smoothstep(-w,w,d);}
+float capsule(vec2 p,vec2 a,vec2 b,float r0,float r1){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return mix(r0,r1,h)-length(pa-ba*h);}
+float rbox(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return -(length(max(q,0.))+min(max(q.x,q.y),0.)-r);}
+vec3 envc(vec3 r){
+ vec3 top=mix(vec3(.74,.79,.86),vec3(.055,.06,.07),uDark),hor=mix(vec3(.96,.97,.99),vec3(.16,.17,.19),uDark),gnd=mix(vec3(.36,.37,.39),vec3(.012,.012,.014),uDark);
+ vec3 c=r.y>0.?mix(hor,top,pow(clamp(r.y,0.,1.),.55)):mix(hor*.55,gnd,clamp(-r.y*5.,0.,1.));
+ float soft=smoothstep(.80,.93,r.y)*smoothstep(.55,.15,abs(r.z));
+ float band=smoothstep(.035,0.,abs(r.y-.10))*.9+smoothstep(.02,0.,abs(r.y-.24))*.45;
+ float side=smoothstep(.5,.9,abs(r.z))*smoothstep(.45,.15,abs(r.y-.32));
+ c+=vec3(1.)*(soft*mix(1.1,1.6,uDark)+band*mix(.55,.9,uDark)+side*mix(.25,.5,uDark));
+ return c;}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+ vec3 n=normalize(vN);vec3 v=normalize(uCam-vW);if(dot(n,v)<-.2)n=-n;
+ float ndv=clamp(dot(n,v),0.,1.);vec3 L=normalize(uKey);float ndl=max(dot(n,L),0.);vec3 h=normalize(L+v);
+ vec3 r=reflect(-v,n);vec3 E=envc(r);float F0=pow(1.-ndv,5.);
+ vec3 skyA=mix(vec3(.62,.66,.72),vec3(.30,.31,.34),uDark),gndA=mix(vec3(.20,.20,.21),vec3(.05,.05,.055),uDark);
+ float fill=max(dot(n,v),0.)*mix(.30,.42,uDark);ndl=ndl*.85+fill;
+ vec3 amb=mix(gndA,skyA,.5+.5*n.y);
+ float ao=mix(.38,1.,smoothstep(.04,.62,vW.y))*mix(.55,1.,smoothstep(-.7,-.1,n.y));
+ vec3 paint=uPaint;
+ /* varsayılan: boya */
+ vec3 base=paint;float spec=.55,shin=140.,refl=.04+.96*F0,met=.10,emis=0.;
+ vec3 col;
+ if(uKind<.5){
+  vec3 p=vO;float x=p.x,y=p.y,ax=abs(p.z),rr=vF.x,dTop=vF.y;
+  float bl=.945-.042*x,gh=y-bl;
+  float xw=.95-(y-1.)/.478;
+  float sideG=min(min(gh-.028,dTop-.068),min(xw-.105-x,x+1.32-(y-1.)*.95));sideG=min(sideG,(rr-.60)*.4);
+  float wind=min(min(min(x-.05,.935-x),min((.835-rr)*.45,gh-.018)),.085-dTop);
+  float rear=min(min(-1.665-x,.64-(y-1.)*.40-ax),y-.985);
+  float spoil=aa(min(min(-1.575-x,x+1.68),(.86-rr)*.45));
+  float glass=aa(max(max(sideG,wind),rear));
+  float frame=aa(sideG+.016)*(1.-glass)*step(.5,rr);
+  float bp=aa(min(min(x+.505,-.445-x),min(gh-.028,dTop-.068)))*step(.6,rr);
+  /* farlar */
+  float fr=smoothstep(1.40,1.52,x);
+  float hl=capsule(vec2(ax,y),vec2(.37,.805),vec2(.745,.748),.040,.054)*fr;
+  float hlm=aa(capsule(vec2(ax,y),vec2(.37,.805),vec2(.745,.748),.040,.054))*fr;
+  float drl=(1.-smoothstep(.0035,.0075,abs(hl-.009)))*fr;
+  float grille=aa(rbox(vec2(ax,y-.545),vec2(.38,.052),.03))*smoothstep(1.70,1.80,x);
+  float intake=aa(rbox(vec2(ax,y-.375),vec2(.54,.055),.045))*smoothstep(1.62,1.74,x);
+  float fog=aa(.032-length(vec2(ax-.62,y-.39)))*smoothstep(1.55,1.66,x);
+  /* stoplar */
+  float rf=smoothstep(-1.68,-1.78,x);
+  float tl=capsule(vec2(ax,y),vec2(.745,.905),vec2(.63,1.035),.058,.046);float tlm=aa(tl)*rf;
+  float tbar=aa(rbox(vec2(ax,y-.505),vec2(.70,.012),.01))*smoothstep(-1.85,-1.93,x);
+  /* alt kaplama, çamurluk kenarı */
+  float clad=aa(.285-y);
+  float wx=x>0.?1.22:-1.30;float dA=length(vec2(x-wx,y-.30));
+  float lip=aa(min(.405-dA,dA-.372))*step(.27,y);
+  float rearDiff=aa(.37-y)*smoothstep(-1.60,-1.75,x);
+  float bump=(1.-smoothstep(.002,.006,abs(y-.60)))*smoothstep(-1.80,-1.90,x)*step(ax,.78);
+  /* kapı, kol, bagaj çizgileri */
+  float sd=step(.80,rr)*step(.30,y)*step(y,bl-.004);
+  float seam=(1.-smoothstep(.0012,.0035,abs(x-.80)))*sd+(1.-smoothstep(.0012,.0035,abs(x+.515)))*sd;
+  float hood=(1.-smoothstep(.0012,.0035,abs(y-(.905-(x-1.6)*.12))))*smoothstep(1.,1.08,x)*step(x,1.96)*step(rr,.97)*step(.5,n.y+.4);
+  float tg=(1.-smoothstep(.0012,.0035,abs(x+1.875)))*step(.55,y)*step(y,1.30)*step(ax,.70);
+  float handle=aa(rbox(vec2(x+.33,y-.905),vec2(.075,.011),.01))*step(.84,rr);
+  float plate=aa(rbox(vec2(ax,y-.70),vec2(.235,.058),.008))*smoothstep(-1.86,-1.93,x);
+  /* birleşim */
+  col=vec3(0.);
+  vec3 pc=paint*(amb*.50+ndl*.72)*ao*mix(.86,1.,smoothstep(-.2,.6,n.y));
+  vec3 ps=vec3(pow(max(dot(n,h),0.),shin)*spec*ndl);
+  vec3 pr=E*(refl*.85+.05)+E*paint*met;
+  vec3 C=pc+ps+pr;
+  vec3 trimC=vec3(.035)*(amb*.7+ndl*.5)*ao+E*(.03+.25*F0)+vec3(pow(max(dot(n,h),0.),30.)*.06*ndl);
+  vec3 gloss=vec3(.012)*(amb+ndl)+E*(.05+.95*F0)*.9+vec3(pow(max(dot(n,h),0.),200.)*ndl);
+  vec3 glassC=vec3(.010,.013,.017)+E*(.07+.93*F0)*.95+vec3(pow(max(dot(n,h),0.),300.)*1.2*ndl);
+  vec3 lensC=vec3(.06)+E*(.25+.7*F0)*.8;
+  C=mix(C,trimC,max(clad,rearDiff));C=mix(C,trimC*.9,lip);
+  C=mix(C,gloss,max(max(grille,frame),max(max(bp,handle),spoil)));
+  C=mix(C,trimC*.8,intake);
+  if(grille>0.){float sl=step(.55,fract((y-.49)/.021));C=mix(C,C*.35,sl*grille*.7);}
+  C=mix(C,lensC+vec3(.9,.9,1.)*.15*uLights,fog);
+  C=mix(C,lensC,hlm);C+=vec3(.92,.96,1.)*drl*(.55+1.6*uLights);
+  vec3 tlc=vec3(.20,.01,.012)+E*(.06+.8*F0)*.6+vec3(1.,.04,.03)*(.18+.25*uLights+1.6*uBrake);
+  C=mix(C,tlc,tlm);C=mix(C,vec3(.25,.01,.01)+vec3(1.,.05,.04)*(.1+.25*uLights+1.2*uBrake),tbar);
+  C=mix(C,vec3(.82,.83,.84)*(amb*.6+ndl*.6)+E*.05,plate*.95);
+  C*=1.-.75*max(max(seam,tg),bump*.6);
+  C=mix(C,glassC,glass);
+  col=C;
+ }else if(uKind<1.5){/* jant */
+  vec2 q=vO.xy;float rr=length(q),a=atan(q.y,q.x);
+  float sp=0.;for(int i=0;i<5;i++){float aa0=float(i)*1.2566;vec2 d=vec2(cos(aa0),sin(aa0));float t=dot(q,d);vec2 pr=q-d*t;
+   float w=mix(.020,.011,clamp((t-.05)/.14,0.,1.));sp=max(sp,step(.0,t)*(1.-smoothstep(w-.003,w+.003,length(pr)))*step(t,.19));}
+  float hub=1.-smoothstep(.052,.058,rr),lipm=smoothstep(.178,.184,rr);
+  float m=max(max(sp,hub),lipm);m=mix(m,.5,uBlur);
+  vec3 metal=vec3(.55,.56,.58)*(amb*.5+ndl*.6)+E*(.35+.6*F0)*.85+vec3(pow(max(dot(n,h),0.),90.)*.8*ndl);
+  vec3 hole=vec3(.025)*(amb+ndl*.3);
+  float disc=smoothstep(.07,.075,rr)*(1.-smoothstep(.15,.16,rr));hole+=vec3(.06)*disc*(amb+ndl*.4);
+  col=mix(hole,metal,m);if(rr<.022)col=vec3(.03)+E*.2*F0;
+  if(vO.z<.02)col=vec3(.02);
+ }else if(uKind<2.5){/* lastik */
+  float side=smoothstep(.27,.25,vF.x);
+  col=vec3(.028)*(amb*.8+ndl*.7)*ao+E*(.01+.1*F0)+vec3(pow(max(dot(n,h),0.),24.)*.05*ndl);
+  col*=mix(1.,.8,side);
+ }else if(uKind<3.5){/* çamurluk içi */
+  col=vec3(.012)*(amb+ndl*.2);
+ }else{/* ayna */
+  float cap=step(1.03,vO.y);
+  vec3 pc=paint*(amb*.55+ndl*.8)*ao+vec3(pow(max(dot(n,h),0.),shin)*spec*ndl)+E*refl*.85;
+  vec3 gl2=vec3(.012)*(amb+ndl)+E*(.05+.9*F0)*.9;
+  col=mix(gl2,pc,cap);
+ }
+ col=aces(col*1.08);
+ gl_FragColor=vec4(pow(col,vec3(1./2.2)),1.);
+}`,['aP','aN','aF']);
+function bindIdx(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.pb);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,o.nb);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(1);
+ gl.bindBuffer(gl.ARRAY_BUFFER,o.fb);gl.vertexAttribPointer(2,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(2);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,o.ib)}
+const lin2=c=>c.map(v=>Math.pow(v,2.2));
+function drawCar(VP,eye,BODY,C,blur){gl.useProgram(BODYP.p);const u=BODYP.u;
+ gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye);gl.uniform3fv(u.uPaint,lin2(MAT.paint.col));gl.uniform3fv(u.uKey,[.35,.85,.45]);
+ gl.uniform1f(u.uDark,C.dark?1:0);gl.uniform1f(u.uBrake,st.brake);gl.uniform1f(u.uLights,C.dark?1:.25);gl.uniform1f(u.uBlur,blur);
+ const D=(o,k,m)=>{gl.uniform1f(u.uKind,k);gl.uniformMatrix4fv(u.uM,false,m);bindIdx(o);gl.drawElements(gl.TRIANGLES,o.n,o.t,0)};
+ D(BODYM,0,BODY);D(ARCHM,3,BODY);D(MIRM,4,BODY);
+ for(const wh of wheels){const a=wh.s>0?-st.wheel:st.wheel;
+  const Mw=chain(M.tr(wh.x,TR,wh.z),M.ry(wh.s>0?0:Math.PI),M.rz(a));D(TIREM,2,Mw);D(RIMM,1,Mw)}
+ gl.disableVertexAttribArray(2)}
+
 // zemin, gölge, hız çizgileri, teşhis işareti
 const quad=s=>({p:[-s,0,-s,s,0,-s,s,0,s,-s,0,-s,s,0,s,-s,0,s]});
 const ROAD=upload(quad(1)),SHADOW=upload(quad(1)),STREAK=upload({p:[-.5,0,-.5,.5,0,-.5,.5,0,.5,-.5,0,-.5,.5,0,.5,-.5,0,.5]});
@@ -1271,6 +1460,7 @@ api.setPaint=h=>{try{MAT.paint.col=hex(h)}catch(e){}};
 api.mount=(el,mode)=>{if(!el)return;if(cv.parentNode!==el)el.insertBefore(cv,el.firstChild);st.host=el;
  if(st.mode!==mode){st.mode=mode;st.dragT=-1e9;const d=DEF[mode];st.az=d.az;st.el=d.el}api.active=true};
 
+api._cam=(az,el,dist)=>{st.az=az;st.el=el;st.dragT=performance.now()+1e9;if(dist)st.camDist=dist};
 api.frame=(inp)=>{
  if(!api.active||!st.host||!st.host.offsetParent)return;
  const now=performance.now(),dt=Math.min(.05,(now-st.last)/1000)||.016;st.last=now;
@@ -1288,7 +1478,7 @@ api.frame=(inp)=>{
  // kamera
  const d=DEF[st.mode]||DEF.drive;
  if(!st.drag&&now-st.dragT>3500){if(st.mode==='show')st.az+=dt*.22;else{let da=((d.az-st.az+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;st.az+=da*Math.min(1,dt*1.5);st.el+=(d.el-st.el)*Math.min(1,dt*1.5)}}
- const asp=w/h,dist=d.dist*(asp<1.3?Math.pow(1.3/asp,.85):1)*(1-Math.min(.08,st.v*.0006)),el=st.el+(asp<1.1?.2:0);
+ const asp=w/h,dist=(st.camDist||d.dist)*(asp<1.3?Math.pow(1.3/asp,.85):1)*(1-Math.min(.08,st.v*.0006)),el=st.el+(asp<1.1?.2:0);
  const tg=[st.mode==='drive'?.2:0,asp<1.1?.35:.55,0];
  const eye=[tg[0]+dist*Math.cos(el)*Math.cos(st.az),tg[1]+dist*Math.sin(el),tg[2]+dist*Math.cos(el)*Math.sin(st.az)];
  const fov=(30+Math.min(9,st.v*.055))*Math.PI/180;
@@ -1301,21 +1491,16 @@ api.frame=(inp)=>{
  gl.uniform3fv(u.uRoad,C.road);gl.uniform3fv(u.uLine,C.line);gl.uniform3fv(u.uBg,C.bg);gl.uniform1f(u.uFade,26);gl.uniform1f(u.uOff,st.mode==='drive'?st.road:0);
  gl.uniform1f(u.uMode,0);gl.uniform1f(u.uA,1);gl.uniformMatrix4fv(u.uM,false,M.sc(40,1,40));bind(ROAD);gl.drawArrays(gl.TRIANGLES,0,ROAD.count);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
- gl.uniform1f(u.uMode,1);gl.uniform1f(u.uA,C.dark?1:.7);gl.uniformMatrix4fv(u.uM,false,chain(M.tr(0,.004,0),M.sc(2.45,1,1.12)));bind(SHADOW);gl.drawArrays(gl.TRIANGLES,0,SHADOW.count);
+ gl.uniform1f(u.uMode,1);gl.uniform1f(u.uA,C.dark?.95:.55);gl.uniformMatrix4fv(u.uM,false,chain(M.tr(0,.004,0),M.sc(2.75,1,1.32)));bind(SHADOW);gl.drawArrays(gl.TRIANGLES,0,SHADOW.count);
+ gl.uniform1f(u.uA,C.dark?.9:.6);gl.uniformMatrix4fv(u.uM,false,chain(M.tr(-.04,.005,0),M.sc(2.15,1,.98)));bind(SHADOW);gl.drawArrays(gl.TRIANGLES,0,SHADOW.count);
+ if(!custom)for(const wh of wheels){gl.uniform1f(u.uA,.85);gl.uniformMatrix4fv(u.uM,false,chain(M.tr(wh.x,.006,wh.z),M.sc(.36,1,.17)));bind(SHADOW);gl.drawArrays(gl.TRIANGLES,0,SHADOW.count)}
  gl.depthMask(true);gl.disable(gl.BLEND);
  // araç
  gl.useProgram(LIT.p);u=LIT.u;gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uCam,eye);gl.uniform3fv(u.uSky,C.sky);gl.uniform3fv(u.uGnd,C.gnd);
  const BODY=chain(M.tr(0,.02*Math.sin(now*.0007)*0+idle,0),M.tr(XR,0,0),M.rz(st.pitch),M.tr(-XR,0,0));
  gl.uniform1f(u.uHasTex,0);gl.disableVertexAttribArray(2);
  if(custom)drawCustom(u,BODY,st.wheel*TR/custom.wheelR);
- else{for(const p of parts){gl.uniformMatrix4fv(u.uM,false,BODY);setMat(u,p.mat,p.grp==='tail'?1+st.brake*2.4:0);bind(p);gl.drawArrays(gl.TRIANGLES,0,p.count)}
- for(const wh of wheels){const a=wh.s>0?-st.wheel:st.wheel;
-  const Mw=chain(M.tr(wh.x,TR,wh.z),M.ry(wh.s>0?0:Math.PI),M.rz(a));gl.uniformMatrix4fv(u.uM,false,Mw);
-  for(const[o,m]of[[W.tire,MAT.tire],[W.face,MAT.rim],[W.lip,MAT.alloy]]){setMat(u,m);bind(o);gl.drawArrays(gl.TRIANGLES,0,o.count)}
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  setMat(u,{...MAT.alloy,a:1-blur*.85});bind(W.spokes);gl.drawArrays(gl.TRIANGLES,0,W.spokes.count);
-  if(blur>0){gl.depthMask(false);setMat(u,{...MAT.blur,a:blur*.7});bind(W.blur);gl.drawArrays(gl.TRIANGLES,0,W.blur.count);gl.depthMask(true)}
-  gl.disable(gl.BLEND)}}
+ else drawCar(VP,eye,BODY,C,blur);
  // teşhis işareti
  if(st.mode==='diag'&&inp.mil!=null){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
   const pulse=.5+.5*Math.sin(now*.004),c=inp.mil?[1,.18,.15]:[.15,.9,.5];
@@ -1420,10 +1605,21 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clear
 function ask(title,text,ok){return new Promise(res=>{$('mT').textContent=title;$('mP').textContent=text;$('mOk').textContent=ok||'Tamam';$('modal').hidden=false;$('mOk').focus();
  const done=v=>{$('modal').hidden=true;$('mOk').onclick=$('mNo').onclick=null;res(v)};$('mOk').onclick=()=>done(true);$('mNo').onclick=()=>done(false)})}
 function setStatus(st,txt){$('sdot').className='dot '+(st||'');$('stxt').textContent=txt;$('cbtn').textContent=st==='off'?'Bağlan':'Kes';$('cbtn').classList.toggle('pri',st==='off')}
+let XP=null;
 function exportText(name,text,mime){
  if(IN_APP&&window.AndroidOBD.saveFile){const r=window.AndroidOBD.saveFile(name,text);toast(r.startsWith('HATA')?r:'Kaydedildi: '+r);return}
- if(window.self===window.top){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast(name+' indirildi');return}catch(e){}}
- navigator.clipboard.writeText(text).then(()=>toast('Bu önizlemede indirme kapalı; içerik panoya kopyalandı.'),()=>toast('Kopyalanamadı.'))}
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(!ios&&window.self===window.top){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast(name+' indirildi');return}catch(e){}}
+ /* iPhone / Bluefy: indirme bağlantısı çalışmaz; paylaş, kopyala veya aç seçenekleri */
+ XP={name,text,mime};$('xName').textContent=name+' · '+fmtN(text.length/1024,0)+' KB';
+ let can=false;try{can=!!(navigator.share&&(!navigator.canShare||navigator.canShare({files:[new File([''],name,{type:mime})]})))}catch(e){}
+ $('xShare').hidden=!can;$('xport').hidden=false}
+$('xNo').onclick=()=>{$('xport').hidden=true};
+$('xShare').onclick=async()=>{if(!XP)return;try{const f=new File([XP.text],XP.name,{type:XP.mime});await navigator.share({files:[f],title:XP.name});$('xport').hidden=true}
+ catch(e){if(e.name!=='AbortError'){try{await navigator.share({title:XP.name,text:XP.text});$('xport').hidden=true}catch(e2){if(e2.name!=='AbortError')toast('Paylaşılamadı; panoya kopyalamayı deneyin.')}}}};
+$('xCopy').onclick=async()=>{if(!XP)return;try{await navigator.clipboard.writeText(XP.text);toast('Panoya kopyalandı ('+fmtN(XP.text.length/1024,0)+' KB).')}
+ catch(e){const t=document.createElement('textarea');t.value=XP.text;t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.focus();t.select();try{document.execCommand('copy');toast('Panoya kopyalandı.')}catch(_){toast('Kopyalanamadı.')}t.remove()}};
+$('xOpen').onclick=()=>{if(!XP)return;const w=window.open(URL.createObjectURL(new Blob([XP.text],{type:'text/plain;charset=utf-8'})),'_blank');if(!w)toast('Yeni sekme açılamadı.')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
 /* ===== Konsol günlüğü ===== */
@@ -1575,7 +1771,7 @@ function anExtra(v,dt,now){const g=k=>S.vals[k]?.v,rpm=g('0C')||0,lh=g('LH'),loa
   if(rpm>=2000&&rpm<=3000&&load>=40&&load<=70&&(g('05')||0)>80&&ad!=null){T.adv[0]+=ad*dt;T.adv[1]+=dt}}
  // kara kutu tetikleyicileri
  const ct=g('05'),vb=g('RV')??g('42');
- if(ct!=null&&ct>105)bbTrigger('Hararet ('+Math.round(ct)+' °C)','hot');
+ if(ct!=null&&ct>115)bbTrigger('Hararet ('+Math.round(ct)+' °C)','hot');
  if(vb!=null&&rpm>500&&vb<11.5)bbTrigger('Düşük voltaj ('+fmtN(vb,1)+' V)','lowv');
  if(vb!=null&&vb>15.2)bbTrigger('Aşırı şarj ('+fmtN(vb,1)+' V)','highv');
  if(rpm>6300)bbTrigger('Aşırı devir ('+Math.round(rpm)+')','rev');
@@ -1793,7 +1989,7 @@ function renderDrive(){const v=S.vals['0D']?.v,r=S.vals['0C']?.v;
  const g=S.on?gearEst():null;if(g!==lastGear){lastGear=g;[...$('gears').children].forEach((e,i)=>e.classList.toggle('on',g!=null&&i===g))}
  const w=[];const ct=S.vals['05']?.v,rv=S.vals.RV?.v;
  if(S.mil)w.push(['bad','Motor arıza lambası yanıyor'+(S.dtcCount?' · '+S.dtcCount+' kod':'')]);
- if(ct!=null&&ct>104)w.push([ct>110?'bad':'','Motor sıcaklığı yüksek']);
+ if(ct!=null&&ct>112)w.push([ct>116?'bad':'','Motor sıcaklığı yüksek']);
  if(rv!=null&&(rv<12.3||rv>14.8))w.push([rv<11.8||rv>15?'bad':'','Akü/şarj voltajı '+fmtN(rv,1)+' V']);
  if(ct!=null&&ct<60&&S.on)w.push(['','Motor henüz soğuk']);
  const sh=S.on?shiftHint():null;if(sh)w.unshift(['',sh]);
@@ -1803,7 +1999,7 @@ function renderDrive(){const v=S.vals['0D']?.v,r=S.vals['0C']?.v;
 
 /* ===== Sayfa güncelleme ===== */
 let dirty=true,lastUI=0;
-const ALERT={'05':v=>v>110?'bad':v>104?'warn':'',RV:v=>v<11.8||v>15?'bad':v<12.3||v>14.8?'warn':'','0C':v=>v>6200?'bad':''};
+const ALERT={'05':v=>v>116?'bad':v>112?'warn':'',RV:v=>v<11.8||v>15?'bad':v<12.3||v>14.8?'warn':'','0C':v=>v>6200?'bad':''};
 function renderPage(){const pg=$('p-'+S.page);
  pg.querySelectorAll('[data-k]').forEach(e=>{let k=e.dataset.k;if(k==='CONS'){const l100=S.vals.L100?.v;k=l100!=null?'L100':'LH';const u=e.querySelector('.u');if(u)u.textContent=k==='L100'?'L/100':'L/sa'}
   const tgt=e.querySelector('.v')||e;const s=fmt(k);if(tgt.textContent!==s)tgt.textContent=s;
@@ -1815,7 +2011,7 @@ function renderPage(){const pg=$('p-'+S.page);
   if(S.page==='dtc'&&(!TRENDS._r||Date.now()-TRENDS._r>5000)){TRENDS._r=Date.now();renderTrends()}}
  if(S.page==='dash'){const lvl=S.vals['2F']?.v;$('dFuelBar').style.width=lvl!=null?Math.max(0,Math.min(100,lvl))+'%':'0';
   {const l=S.vals.L100?.v,lh=S.vals.LH?.v;$('dConsS').textContent=l!=null&&lh!=null?fmtN(lh,2)+' L/sa':S.on?'araç duruyor':'—'}
-  const ct=S.vals['05']?.v;$('dCoolS').textContent=ct==null?'—':ct>110?'Hararet!':ct>104?'Yüksek':ct<70?'Isınıyor':'Normal';
+  const ct=S.vals['05']?.v;$('dCoolS').textContent=ct==null?'—':ct>116?'Hararet!':ct>112?'Yüksek':ct<70?'Isınıyor':'Normal';
   const T=S.trip;$('dTime').textContent=S.on||T.km?Math.floor(T.time/3600)+':'+String(Math.floor(T.time/60)%60).padStart(2,'0')+' sürüş':'—';
   const sc=drvScore();$('dScore').textContent=sc==null?'—':String(sc);$('dScoreT').classList.toggle('na',sc==null);$('dScore').style.color=sc==null?'':sc>=80?'var(--ok)':sc>=60?'var(--warn)':'var(--bad)';
   $('dScoreS').textContent=sc==null?'birkaç dakika sürün':sc>=80?'verimli':sc>=60?'orta':'sert sürüş'}
@@ -1829,6 +2025,11 @@ function renderPage(){const pg=$('p-'+S.page);
   $('tTime').textContent=Math.floor(T.time/3600)+':'+String(Math.floor(T.time/60)%60).padStart(2,'0');
   $('tAvg').textContent=T.km>0.2?fmtN(T.l/T.km*100,1):'—';$('tAvs').textContent=T.time>30?Math.round(T.km/(T.time/3600)):'—'}
  $('hrv').textContent=S.vals.RV?.v!=null?fmtN(S.vals.RV.v,1)+' V':'—';if(S.on)$('hhz').textContent=fmtN(S.rate,1)}
+$('calGo').onclick=()=>{const car=parseFloat(String($('calCar').value).replace(',','.'));const km=S.trip.km,app=km>0?S.trip.l/km*100:0;
+ if(!(car>1))return toast('Önce yol bilgisayarındaki ortalamayı girin.');if(km<10)return toast('Doğru ayar için bu yolculukta en az 10 km gerekli (şu an '+fmtN(km,1)+' km).');
+ const f=car/app;if(!(f>.5&&f<1.8))return toast('Fark çok büyük ('+fmtN(app,1)+' ↔ '+fmtN(car,1)+'). Yolculukların aynı anda sıfırlandığından emin olun.');
+ set.ve=Math.max(40,Math.min(120,Math.round(set.ve*f)));saveSet();loadSet();$('calVe').textContent=set.ve;toast('Tüketim hesabı ayarlandı: VE %'+set.ve+'. Yeni değerler bundan sonraki okumalara uygulanır.')};
+setInterval(()=>{if(S.page!=='fuel')return;const v=S.vals['0D']?.v;$('calDash').textContent=v==null?'—':fmtN(v*1.05,0);$('calTrip').textContent=S.trip.km>.3?fmtN(S.trip.l/S.trip.km*100,1):'—';$('calVe').textContent=set.ve},1000);
 $('tripReset').onclick=()=>{S.trip={km:0,l:0,time:0,max:0};dirty=true};
 
 /* ===== Canlı veri sayfası ===== */
@@ -1886,7 +2087,7 @@ function drawChart(){if(S.page!=='chart'||S.chartPause)return;const c=$('chart')
   leg.push('<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+col+';margin-right:6px"></i>'+esc(d.n)+' <b>'+fmt(k)+'</b> '+esc(d.u)+'</span>')});
  const L=leg.join('');if($('leg').innerHTML!==L)$('leg').innerHTML=L}
 /* ===== Veri kaydı: eşit aralıklı CSV ===== */
-const APPV='1.3.1';const REC_DT=.5,REC_GAP=5;let recT=0,recWall=0,RECS=[];
+const APPV='1.4';const REC_DT=.5,REC_GAP=5;let recT=0,recWall=0,RECS=[];
 const slugEN=t=>(window.__en?window.__en(t):t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').toLowerCase().replace(/%/g,'pct').replace(/°c/g,'c').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').replace(/voltaji/g,'voltage').replace(/sensor_voltage/g,'sensor_voltage');
 const unitSlug=u=>!u?'':u==='km/s'?'kmh':u==='°C'?'c':u==='%'?'pct':u==='dev/dk'?'rpm':u==='sn'?'s':u==='dk'?'min':u.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\//g,'_per_').replace(/°/g,'deg').replace(/[^A-Za-z0-9_]+/g,'').toLowerCase();
 const fileSafe=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -1936,7 +2137,7 @@ $('iRead').onclick=async()=>{if(!needConn())return;const i=S.obd.info;
  try{i.vin=await S.obd.text09('02');i.cal=await S.obd.text09('04');i.ecu=await S.obd.text09('0A');const r=await S.elm.send('ATRV',2000,'ui');i.volt=r;
   const v=await S.obd.query01('1C','ui').catch(()=>null);if(v)setVal('1C',v)}catch(e){toast('Okuma hatası: '+e.message)}renderInfo()};
 $('iRep').onclick=()=>{if(!S.obd)return toast('Önce araca bağlanın.');const o=S.obd;
- const rep={uygulama:'Corsa OBD 1.3',tarih:new Date().toLocaleString('tr-TR'),test:TEST,baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
+ const rep={uygulama:'Corsa OBD 1.4',tarih:new Date().toLocaleString('tr-TR'),test:TEST,baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
   vin:o.info.vin,kalibrasyon:o.info.cal,motorBeyni:o.info.ecu,desteklenenPID:[...o.supported].sort(),
   sonDegerler:Object.fromEntries(Object.entries(S.vals).map(([k,x])=>[k,{ad:def(k)?.n,deger:x.v,min:x.min,maks:x.max}]))};
  exportText('corsa-rapor.json',JSON.stringify(rep,null,2),'application/json')};
@@ -1981,9 +2182,9 @@ const GZ=(()=>{
    name:['Hız','Speed'],unit:['km/s','km/h'],zones:[],st:()=>'',
    sub:()=>S.on||S.trip.km?T('Yolculuk ','Trip ')+fmtN(S.trip.km,1)+' km':''},
   cool:{kind:'mid',k:'05',lo:50,hi:130,maj:20,mid:10,mnr:5,nl:v=>String(v),dec:0,tau:.5,pulse:true,
-   name:['Motor sıcaklığı','Coolant temp'],unit:['°C','°C'],zones:[[50,70,'cold'],[85,95,'ok'],[104,110,'warn'],[110,130,'bad']],
-   st:v=>v>110?'bad':v>104?'warn':'',
-   word:v=>v>110?T('HARARET','OVERHEATING'):v>104?T('Yüksek','High'):v<70?T('Soğuk','Cold'):T('Normal','Normal')},
+   name:['Motor sıcaklığı','Coolant temp'],unit:['°C','°C'],zones:[[50,70,'cold'],[85,110,'ok'],[112,116,'warn'],[116,130,'bad']],
+   st:v=>v>116?'bad':v>112?'warn':'',
+   word:v=>v>116?T('HARARET','OVERHEATING'):v>112?T('Yüksek','High'):v<70?T('Soğuk','Cold'):T('Normal','Normal')},
   volt:{kind:'mid',k:'RV',get:()=>gv('RV')??gv('42'),lo:10,hi:16,maj:1,mid:.5,mnr:.25,nl:v=>String(v),dec:1,tau:.5,
    name:['Akü / şarj','Battery'],unit:['V','V'],zones:[[10,11.8,'bad'],[11.8,12.3,'warn'],[13.6,14.8,'ok'],[14.9,15.2,'warn'],[15.2,16,'bad']],
    st:v=>v<11.8||v>15.2?'bad':v<12.3||v>14.9||(run()&&v<13.2)?'warn':'',
@@ -2157,11 +2358,11 @@ window.__exSim=s=>{const d=window.__exDemo;if(!d)return s;const o=tourAt((Date.n
 const STEPS=[
 {id:'kayit',t:'Kayıt kontrolü',auto:'Test başlarken kendiliğinden okunur.',i:'Bir şey yapmanıza gerek yok. Arıza kodları, kodların ne zaman silindiği ve emisyon hazırlık testleri test başında okunur.'},
 {id:'mars',t:'Marş ve akü testi',i:'Motoru kapatın (kontak açık kalsın), birkaç saniye bekleyin ve motoru yeniden çalıştırın. Marş anındaki voltaj düşüşü ve ardından şarj voltajı ölçülür.',next:'Motoru kapatıp yeniden çalıştırın'},
-{id:'rolanti',t:'Rölanti kararlılığı',i:'Araç dururken, vites boşta ve ayağınız pedallardayken toplam 1 dakika rölantide bekleyin. Trafik ışıklarındaki beklemeler de sayılır. Klima kapalıysa sonuç daha net olur.',next:'Araç dururken 1 dk rölantide bekleyin'},
+{id:'rolanti',t:'Rölanti kararlılığı',i:'Araç dururken, vites boşta ve ayağınız pedallardayken toplam 20 saniye rölantide bekleyin. Trafik ışıklarındaki beklemeler de sayılır. Klima kapalıysa sonuç daha net olur.',next:'Araç dururken 20 sn rölantide bekleyin'},
 {id:'gaz',t:'Gaz tepkisi',i:'Araç dururken ve vites boştayken gaza 3 kez hızlıca basıp bırakın (yaklaşık 3000 dev/dk). Her basıştan sonra devrin düşmesini bekleyin.',next:'Dururken gaza 3 kez hızlıca basıp bırakın'},
 {id:'h060',t:'0–60 km/s hızlanma',i:'Güvenli, boş ve düz bir yolda tamamen durduktan sonra kararlı şekilde 60 km/s’ye hızlanın. Kalkıştan 60’a kadar süre kendiliğinden tutulur; arada yavaşlamayın.',next:'Durduktan sonra kararlı şekilde 60 km/s’ye hızlanın',road:1},
 {id:'cekis',t:'Vites sonrası kökleme',i:'Yaklaşık 40 km/s’de 3. vitese geçin ve hemen gaza sonuna kadar basın; vites değiştirmeden 75 km/s’yi geçin. Debriyaj kayması ve çekiş gücü ölçülür.',next:'40 km/s’de 3. viteste gaza sonuna kadar basın, 75’e çıkın',road:1},
-{id:'sabit',t:'Sabit hızda 1 dakika',i:'Hız sınırına uygun bir yolda 70 km/s’nin üzerinde 1 dakika sabit hızla gidin (ör. 90, 100 veya 120). Hızı fazla değiştirmeyin; sayaç kendiliğinden ilerler.',next:'70 km/s üzerinde 1 dakika sabit gidin',road:1},
+{id:'sabit',t:'Sabit hız sürüşü',i:'Hız sınırına uygun bir yolda 70 km/s’nin üzerinde 20 saniye sabit hızla gidin (ör. 90, 100 veya 120). Hızı fazla değiştirmeyin; sayaç kendiliğinden ilerler.',next:'70 km/s üzerinde 20 sn sabit gidin',road:1},
 {id:'serbest',t:'Serbest yavaşlama',i:'Düz yolda 70 km/s’nin üzerindeyken vitesi boşa alın ve fren yapmadan hız 10–15 km/s düşene kadar süzülün. Takılan fren veya sıkı rulman burada belli olur.',next:'70 üzerinde boşa alıp frensiz süzülün',road:1},
 {id:'fren',t:'Frenleme',i:'Arkada araç yokken 40 km/s’nin üzerinden kararlı ve güçlü frenleyerek durun. Normal duruşlar sayılmaz; belirgin bir frenleme gerekir. Ani acil fren gerekmez.',next:'40 üzerinden güçlü frenleyerek durun',road:1},
 {id:'susp',t:'Süspansiyon (telefon sensörü)',opt:1,i:'Telefonu tutucuya sabitleyin ve 10–50 km/s ile 3 kez kasis veya bozuk yoldan geçin. Amortisör sönümü telefonun ivme sensöriyle tahmin edilir. Multimedya ekranında sensör yoksa bu test yapılamaz.',next:'Kasis veya bozuk yoldan 3 kez geçin',road:1},
@@ -2201,7 +2402,7 @@ function feed(r){const L=R.L,P=R.P,dt=Math.min(1,Math.max(0,r.t-(P.t??r.t)));con
   const i=st.rolanti;if(!R.data.rolanti&&rpm>400&&rpm<1300&&r.t-(R.lastBlip??-99)>3){i.acc=(i.acc||0)+dt;
    for(const k of['0C','06','07','0B','05','RV'])if(r[k]!=null)(i[k]=i[k]||[]).push(r[k]);
    if(r['14']!=null){if(i.o2l!=null&&(i.o2l-.45)*(r['14']-.45)<0)i.sw=(i.sw||0)+1;i.o2l=r['14'];i.o2n=(i.o2n||0)+1}
-   const need=60*F();prog('rolanti',i.acc/need,fmtN(Math.min(i.acc,need),0)+' / '+fmtN(need,0)+' sn');
+   const need=20*F();prog('rolanti',i.acc/need,fmtN(Math.min(i.acc,need),0)+' / '+fmtN(need,0)+' sn');
    if(i.acc>=need&&(i['0C']||[]).length>=8){const d={rpm:avg(i['0C']),rpmSd:sdv(i['0C']),stft:avg(i['06']||[]),ltft:avg(i['07']||[]),map:avg(i['0B']||[]),o2sw:i.o2n>10?i.sw/i.acc*60:null,cool:Math.max(...(i['05']||[]),-99),rv:med(i.RV||[])};
     done('rolanti',{d,sum:'Ortalama '+fmtN(d.rpm,0)+' dev/dk · dalgalanma ±'+fmtN(d.rpmSd,0)+' · trim '+fmtN((d.stft||0)+(d.ltft||0),1)+' %'})}}}
  if(v!=null){const pv=P.v,pt=P.vt;
@@ -2225,7 +2426,7 @@ function feed(r){const L=R.L,P=R.P,dt=Math.min(1,Math.max(0,r.t-(P.t??r.t)));con
   /* sabit hız */
   const cr=st.sabit;if(!R.data.sabit){if(v<70||cr.a!=null&&Math.abs(v-cr.a)>8){cr.t0=null;cr.a=v>=70?v:null;cr.v=[];cr.x={};if(!R.data.sabit&&st.sabit.p)prog('sabit',0,'')}
    else{if(cr.t0==null){cr.t0=r.t;cr.a=cr.a??v;cr.v=[];cr.x={}}cr.v.push(v);cr.m=avg(cr.v.slice(-15));for(const k of['0C','06','07','05','04','RV'])if(r[k]!=null)(cr.x[k]=cr.x[k]||[]).push(r[k]);
-    const need=60*F(),el=r.t-cr.t0;prog('sabit',el/need,fmtN(Math.min(el,need),0)+' / '+fmtN(need,0)+' sn · '+fmtN(cr.m,0)+' km/s');
+    const need=20*F(),el=r.t-cr.t0;prog('sabit',el/need,fmtN(Math.min(el,need),0)+' / '+fmtN(need,0)+' sn · '+fmtN(cr.m,0)+' km/s');
     if(el>=need){const x=cr.x,d={tg:Math.round(avg(cr.v)/10)*10,spd:avg(cr.v),spdSd:sdv(cr.v),rpm:avg(x['0C']||[]),stft:avg(x['06']||[]),ltft:avg(x['07']||[]),cool:Math.max(...(x['05']||[]),-99),load:avg(x['04']||[]),rv:med(x.RV||[])};
      done('sabit',{d,sum:fmtN(d.spd,0)+' km/s · '+fmtN(d.rpm,0)+' dev/dk · sıcaklık en çok '+fmtN(d.cool,0)+' °C · şarj '+(d.rv?fmtN(d.rv,1)+' V':'—')})}}}
   /* serbest yavaşlama (boşta) */
@@ -2278,7 +2479,7 @@ function scoreAll(rep){const D=id=>rep.data[id]?.d,car=rep.car,hp=car.hp||null,k
  const tr=[i&&i.stft!=null?Math.abs((i.stft||0)+(i.ltft||0)):null,cr&&cr.stft!=null?Math.abs((cr.stft||0)+(cr.ltft||0)):null].filter(x=>x!=null);
  s.yakit=mean([tr.length?lin(Math.max(...tr),16,3):null,i&&i.o2sw!=null?lin(i.o2sw,4,14):null,k&&k.notReady?Math.max(40,100-k.notReady.length*15):null]);
  const cool=Math.max(i?.cool??-99,cr?.cool??-99,en?.cool??-99,k?.p05??-99);
- s.sogutma=cool<0?null:cool>=80&&cool<=104?100:cool<80?lin(cool,60,82):lin(cool,114,104);
+ s.sogutma=cool<0?null:cool>=80&&cool<=112?100:cool<80?lin(cool,60,82):lin(cool,122,112);
  if(k){let a=100;const n=(k.dtc||[]).length,pd=(k.pend||[]).length,pm=(k.perm||[]).length;a-=n*16+pd*9+pm*8;if(k.mil)a-=10;
   if(k.p31!=null){if(k.p31<150)a-=30;else if(k.p31<600)a-=14}if(k.p30!=null&&k.p30<5)a-=8;if(en&&en.newCodes&&en.newCodes.length)a-=12*en.newCodes.length;s.ariza=Math.max(0,Math.min(100,a))}else s.ariza=null;
  let tw=0,ts=0;for(const[id,,w]of CATS)if(s[id]!=null){tw+=w;ts+=s[id]*w}
@@ -2438,11 +2639,13 @@ else if(!IN_APP&&set.tx==='ble'&&!navigator.bluetooth&&IOS)toast('iPhone’da ar
 /* ===== DİL: Türkçe ⇄ English (ekrandaki metinleri anında çevirir, bağlantıyı koparmaz) ===== */
 {
 const EN=new Map(Object.entries({
+"Aracın yol bilgisayarını ve buradaki yolculuğu aynı anda sıfırlayın, en az 10 km sürün, sonra iki ortalamayı karşılaştırın. Şu anki düzeltme: VE %":"Reset the car’s trip computer and this trip at the same time, drive at least 10 km, then compare the two averages. Current correction: VE ",
+"Hız ve tüketim doğrulama":"Speed and consumption check","Doğrulama":"Check","OBD hızı":"OBD speed","Göstergede yaklaşık":"On the dashboard ≈","Bu yolculuk":"This trip","Aracın yol bilgisayarındaki ortalama (L/100)":"Average on the car’s trip computer (L/100)","ör. 6,4":"e.g. 6.4","Hesabı buna göre ayarla":"Calibrate to this","Hız, motor beyninin tekerlekten ölçtüğü gerçek hızdır. Araç göstergeleri yasal olarak gerçek hızdan biraz fazla gösterir (genelde %3–8); bu yüzden göstergede 100 görürken burada 94–97 görmeniz normaldir. Tüketim bu motorda doğrudan okunmaz; emme basıncı, devir ve hava sıcaklığından hesaplanır. Hesabı aracın yol bilgisayarına veya gerçek depo dolumuna göre ayarlayabilirsiniz; en doğrusu depo dolumudur.":"Speed is the real speed the engine computer measures from the wheels. Dashboards legally read a little higher than real speed (usually 3–8%), so seeing 94–97 here while the dashboard shows 100 is normal. Consumption is not read directly on this engine; it is calculated from intake pressure, rpm and air temperature. You can calibrate it to the car’s trip computer or to a real fill-up; a fill-up is the most accurate.","Önce yol bilgisayarındaki ortalamayı girin.":"Enter the trip computer average first.","Dosyayı kaydet":"Save file","Paylaş veya Dosyalar’a kaydet":"Share or save to Files","Panoya kopyala":"Copy to clipboard","Yeni sekmede aç":"Open in new tab","Panoya kopyaladıktan sonra Claude sohbetine yapıştırarak da analiz için gönderebilirsiniz.":"After copying, you can also paste it into a Claude chat for analysis.","Paylaşılamadı; panoya kopyalamayı deneyin.":"Could not share; try copying to the clipboard.","Panoya kopyalandı.":"Copied to the clipboard.","Yeni sekme açılamadı.":"Could not open a new tab.","Sabit hız sürüşü":"Steady-speed drive",
 "Bu tarayıcı Bluetooth’a erişemiyor. iPhone’da bu sayfayı Bluefy uygulamasında açın.":"This browser cannot access Bluetooth. On iPhone, open this page in the Bluefy app.","Bu tarayıcı Bluetooth’a erişemiyor. Chrome veya Edge kullanın.":"This browser cannot access Bluetooth. Use Chrome or Edge.","iPhone’da araca bağlanmak için bu sayfayı Bluefy uygulamasında açın.":"To connect on iPhone, open this page in the Bluefy app.","Bluetooth 4.0/LE adaptör. iPhone’da bu sayfayı Bluefy’da açın; bilgisayar ve Android’de Chrome yeterli. Sağ üstteki Bağlan’a basın ve listeden adaptörü seçin (adı genelde OBDII, OBD, V-LINK veya IOS-Vlink).":"Bluetooth 4.0/LE adapter. On iPhone open this page in Bluefy; on a computer or Android, Chrome is enough. Press Connect at the top right and pick the adapter from the list (usually named OBDII, OBD, V-LINK or IOS-Vlink).",
 "En fazla dört veriyi aynı anda izleyin; her çizgi kendi ölçeğinde çizilir.":"Watch up to four values at once; each line has its own scale.",
 "DİNAMİK ÖN KONTROL":"DYNAMIC PRE-CHECK","Aracın sağlığını bir sürüşle ölçün":"Check the car’s health with one drive","Başlat’a basın ve normal sürün. Testler uygun anda kendiliğinden ölçülür, sonunda puanlı rapor hazırlanır.":"Press Start and drive normally. Tests are measured automatically at the right moment, and a scored report is prepared at the end.","Arıza kaydı":"Fault history","Akü ve marş":"Battery & cranking","Hızlanma":"Acceleration","BAŞLAT":"START","30 dk":"30 min","Araç bilgileri":"Vehicle details","isteğe bağlı · puanı daha doğru yapar":"optional · makes the score more accurate","Güç ve ağırlık ilandan veya ruhsattan alınabilir.":"Power and weight can be taken from the listing or registration.","Ekspertiz başlasın mı?":"Start the appraisal?","Gece / gündüz":"Night / day","Veri kaydı":"Data log","Grafik":"Chart","Tüm canlı veriler":"All live data","Canlı grafik":"Live chart","‹ Kayıt":"‹ Logging","Kaydı başlatmak için dokunun. Bitince CSV dosyası kendiliğinden kaydedilir.":"Tap to start logging. The CSV file is saved automatically when you stop.","Kayıt açıkken aracın desteklediği tüm veriler okunur ve saniyede 2 kez, eşit aralıklarla CSV dosyasına yazılır. Ölçümler arası değerler doğrusal olarak tamamlanır; 5 saniyeden uzun boşluklar boş bırakılır. Kayıt bitince dosya kendiliğinden indirilir ve aşağıdaki listede saklanır. Bu dosyayı detaylı analiz için Claude’a gönderebilirsiniz.":"While logging, every value the car supports is read and written to a CSV file twice per second at even intervals. Values between readings are interpolated linearly; gaps longer than 5 seconds are left empty. When you stop, the file is downloaded automatically and kept in the list below. You can send this file to Claude for detailed analysis.","Kayıt çok kısa; dosya oluşturulmadı.":"Recording too short; no file created.","Kaydı başlat":"Start logging","Kaydı durdur":"Stop logging","Kaydı sil":"Delete recording","Dosya açılamadı.":"Could not open the file.","Sil":"Delete","Kayıt’a dön":"Back to Logging",
-"Testler":"Tests","Sıradaki öneri":"Suggested next","İptal":"Cancel","otomatik":"automatic","yolda":"on the road","dururken":"stationary","Normal sürüşünüze devam edin. Uygun an geldiğinde testler kendiliğinden ölçülür ve yanları yeşil tik olur. Nasıl yapılacağını görmek için testin yanındaki i’ye dokunun.":"Just keep driving. Each test is measured automatically when the moment is right and gets a green tick. Tap the i next to a test to see how to do it.","Başlattıktan sonra butonlara basmanız gerekmez: normal sürün, testler uygun anda kendiliğinden ölçülür.":"After starting there are no buttons to press: just drive, and tests are measured automatically at the right moment.","Test başlarken kendiliğinden okunur.":"Read automatically when the test starts.","Rapor oluşturulurken kendiliğinden okunur.":"Read automatically when the report is created.","Bir şey yapmanıza gerek yok. Arıza kodları, kodların ne zaman silindiği ve emisyon hazırlık testleri test başında okunur.":"Nothing to do. Fault codes, when they were cleared and emission readiness tests are read at the start.","Motoru kapatın (kontak açık kalsın), birkaç saniye bekleyin ve motoru yeniden çalıştırın. Marş anındaki voltaj düşüşü ve ardından şarj voltajı ölçülür.":"Switch the engine off (leave the ignition on), wait a few seconds and start it again. The voltage dip while cranking and then the charging voltage are measured.","Araç dururken, vites boşta ve ayağınız pedallardayken toplam 1 dakika rölantide bekleyin. Trafik ışıklarındaki beklemeler de sayılır. Klima kapalıysa sonuç daha net olur.":"Idle for a total of 1 minute with the car stationary and in neutral. Waits at traffic lights count too. The result is clearer with the A/C off.","Araç dururken ve vites boştayken gaza 3 kez hızlıca basıp bırakın (yaklaşık 3000 dev/dk). Her basıştan sonra devrin düşmesini bekleyin.":"With the car stationary and in neutral, blip the throttle quickly 3 times (to about 3000 rpm). Let the revs drop after each blip.","Güvenli, boş ve düz bir yolda tamamen durduktan sonra kararlı şekilde 60 km/s’ye hızlanın. Kalkıştan 60’a kadar süre kendiliğinden tutulur; arada yavaşlamayın.":"On a safe, empty, level road, come to a full stop and then accelerate firmly to 60 km/h. The time is taken automatically; do not slow down in between.","Yaklaşık 40 km/s’de 3. vitese geçin ve hemen gaza sonuna kadar basın; vites değiştirmeden 75 km/s’yi geçin. Debriyaj kayması ve çekiş gücü ölçülür.":"At about 40 km/h shift into 3rd and immediately floor the throttle; pass 75 km/h without changing gear. Clutch slip and pulling power are measured.","Hız sınırına uygun bir yolda 70 km/s’nin üzerinde 1 dakika sabit hızla gidin (ör. 90, 100 veya 120). Hızı fazla değiştirmeyin; sayaç kendiliğinden ilerler.":"Where it is legal, drive at a steady speed above 70 km/h for 1 minute (e.g. 90, 100 or 120). Keep the speed steady; the counter runs by itself.","Düz yolda 70 km/s’nin üzerindeyken vitesi boşa alın ve fren yapmadan hız 10–15 km/s düşene kadar süzülün. Takılan fren veya sıkı rulman burada belli olur.":"On a level road above 70 km/h, select neutral and coast without braking until the speed drops by 10–15 km/h. Dragging brakes or tight bearings show up here.","Arkada araç yokken 40 km/s’nin üzerinden kararlı ve güçlü frenleyerek durun. Normal duruşlar sayılmaz; belirgin bir frenleme gerekir. Ani acil fren gerekmez.":"With no traffic behind, brake firmly from above 40 km/h to a stop. Gentle stops do not count; a firm stop is needed. A full emergency stop is not needed.","Telefonu tutucuya sabitleyin ve 10–50 km/s ile 3 kez kasis veya bozuk yoldan geçin. Amortisör sönümü telefonun ivme sensöriyle tahmin edilir. Multimedya ekranında sensör yoksa bu test yapılamaz.":"Fix the phone in a holder and drive over a speed bump or rough road 3 times at 10–50 km/h. Damping is estimated with the phone’s accelerometer. Not possible on a head unit without a motion sensor.","Bir şey yapmanıza gerek yok. Rapor oluşturulurken test sırasında yeni arıza kaydı oluşup oluşmadığı kontrol edilir.":"Nothing to do. When the report is created, it checks whether new faults were stored during the test.","Motoru kapatıp yeniden çalıştırın":"Switch the engine off and start it again","Araç dururken 1 dk rölantide bekleyin":"Idle for 1 min while stationary","Dururken gaza 3 kez hızlıca basıp bırakın":"Blip the throttle 3 times while stationary","Durduktan sonra kararlı şekilde 60 km/s’ye hızlanın":"From a stop, accelerate firmly to 60 km/h","40 km/s’de 3. viteste gaza sonuna kadar basın, 75’e çıkın":"At 40 km/h in 3rd, floor it up to 75","70 km/s üzerinde 1 dakika sabit gidin":"Hold a steady speed above 70 km/h for 1 minute","70 üzerinde boşa alıp frensiz süzülün":"Above 70, select neutral and coast without braking","40 üzerinden güçlü frenleyerek durun":"Brake firmly to a stop from above 40","Kasis veya bozuk yoldan 3 kez geçin":"Drive over a bump or rough road 3 times","Tüm sürüş testleri tamam":"All driving tests done","Raporu oluşturabilirsiniz.":"You can create the report.","Tüm testler tamamlandı. Raporu oluşturabilirsiniz.":"All tests done. You can create the report.","Bu cihazda hareket sensörü yok":"This device has no motion sensor","Marş algılandı…":"Cranking detected…","Motor kapalı: şimdi çalıştırın":"Engine off: start it now","Son okuma…":"Final read…","Nasıl yapılır":"How to","Henüz tamamlanan test yok. Test kapatılsın mı?":"No tests completed yet. Close the test?","Çekiş algılandı ama gaz tam basılmadı; tekrar deneyin.":"Pull detected but the throttle was not fully pressed; try again.",
-"Ekspertiz":"Appraisal","Dinamik ön kontrol · resmi ekspertiz yerine geçmez":"Dynamic pre-check · not an official appraisal","Test edilecek araç":"Vehicle under test","Marka":"Make","Model":"Model","Motor":"Engine","Model yılı":"Model year","Kilometre":"Mileage","Motor gücü (HP)":"Engine power (hp)","Boş ağırlık (kg)":"Kerb weight (kg)","ör. Peugeot":"e.g. Peugeot","ör. 206":"e.g. 206","ör. 1.4 Benzin":"e.g. 1.4 petrol","ör. 2006":"e.g. 2006","ör. 184500":"e.g. 184500","ör. 75":"e.g. 75","ör. 1050":"e.g. 1050","Güç ve ağırlık ilandan veya ruhsattan alınabilir; performans puanı bunlara göre hesaplanır.":"Power and weight can be taken from the listing or registration; the performance score is based on them.","Test adımları":"Test steps","≈ 25 dk":"≈ 25 min","Yol testlerini boş ve güvenli yolda, hız sınırlarına uyarak yapacağım.":"I will do the road tests on an empty, safe road within the speed limits.","Ödeme sistemi yakında eklenecek; şimdilik ücretsiz.":"Payment is coming soon; free for now.","Geçmiş raporlar":"Past reports","Henüz rapor yok.":"No reports yet.","İlerleme":"Progress","Bitir":"Finish","Atla":"Skip","Başla":"Start","Durdur":"Stop","Hazır":"Ready","Ölçülüyor":"Measuring","Tamamlandı":"Done","Tekrar deneyin":"Try again","Tekrar dene":"Try again","Tamam · sonraki":"OK · next","Raporu oluştur":"Create report","tamam":"done","atlandı":"skipped","isteğe bağlı":"optional","Atlandı":"Skipped","Yapılmadı":"Not done","tahmini":"estimated","ölçülmedi":"not measured","DİNAMİK ÖN KONTROL RAPORU":"DYNAMIC PRE-CHECK REPORT","Kategori karşılaştırması":"Category comparison","Bu araç":"This vehicle","Yaşına ve km’sine göre beklenen (tahmini)":"Expected for its age and mileage (estimated)","Ölçüm karşılaştırması":"Measured vs expected","Ölçülen":"Measured","Beklenen":"Expected","Normal aralık":"Normal range","Öncelikli kontrol önerileri":"Priority checks","Ölçüm ayrıntıları":"Measurement details","Bu rapor araçtan OBD-II ile okunan verilere ve sürüş testlerine dayanan bir ön değerlendirmedir; resmi ekspertiz raporu yerine geçmez. Fren ve süspansiyon puanları dolaylı ölçümden tahmin edilir.":"This report is a preliminary assessment based on OBD-II data and driving tests; it does not replace an official vehicle inspection. Brake and suspension scores are estimated from indirect measurements.","Yeni test":"New test","Paylaş":"Share","Raporu kaydet":"Save report","Kapat":"Close","Araç bilgisi girilmedi":"No vehicle details entered","Karşılaştırılacak ölçüm yok.":"No measurements to compare.","Motor performansı":"Engine performance","Debriyaj ve güç aktarımı":"Clutch & drivetrain","Frenleme":"Braking","Süspansiyon":"Suspension","Akü ve şarj":"Battery & charging","Rölanti kararlılığı":"Idle stability","Yakıt ve emisyon":"Fuel & emissions","Soğutma":"Cooling","Arıza kaydı":"Fault history","Debriyaj":"Clutch","Fren":"Brakes","Akü":"Battery","Rölanti":"Idle","Yakıt":"Fuel","Kayıt kontrolü":"Fault memory check","Marş ve akü testi":"Cranking & battery test","Gaz tepkisi":"Throttle response","0–60 km/s hızlanma":"0–60 km/h acceleration","Vites sonrası kökleme":"Full throttle after shift","Sabit hızda 1 dakika":"1 minute at steady speed","Serbest yavaşlama":"Coast-down","Süspansiyon (telefon sensörü)":"Suspension (phone sensor)","Son okuma":"Final read","Araç dururken motor çalışsın. Arıza kodları, kodların ne zaman silindiği ve emisyon hazırlık testleri okunur.":"Keep the engine running with the car stationary. Fault codes, when they were last cleared and emission readiness tests are read.","Motoru kapatın, kontak açık kalsın. Başla’ya bastıktan sonra 2 saniye içinde motoru çalıştırın.":"Switch the engine off, leave the ignition on. Start the engine within 2 seconds after pressing Start.","Araç dururken vitesi boşa alın, ayağınızı pedallardan çekin. Klima ve farlar kapalı olsun.":"With the car stationary, select neutral and take your feet off the pedals. Turn off A/C and headlights.","Araç boşta dururken gaza 3 kez hızlıca basıp bırakın (yaklaşık 3000 dev/dk). Her basıştan sonra devrin düşmesini bekleyin.":"In neutral, blip the throttle quickly 3 times (to about 3000 rpm). Let the revs drop after each blip.","Güvenli, boş ve düz bir yolda tamamen durun. Hazır olduğunuzda kararlı şekilde 60 km/s’ye hızlanın. Ölçüm kalkışla kendiliğinden başlar.":"Come to a full stop on a safe, empty, level road. When ready, accelerate firmly to 60 km/h. Timing starts automatically when you move off.","3. vitese takın ve 40 km/s civarında sabit gidin. Vitesi taktıktan sonra gaza sonuna kadar basın, 80 km/s’ye kadar hızlanın. Debriyaj kayması ve çekiş gücü ölçülür.":"Select 3rd gear and hold about 40 km/h. Right after the shift, press the throttle fully and accelerate to 80 km/h. Clutch slip and pulling power are measured.","Hız sınırına uygun bir yolda sabit hızda 1 dakika gidin. Hedef hız sabitlendiğinde ölçüm kendiliğinden başlar.":"Drive at a steady speed for 1 minute on a road where it is legal. Measurement starts once the target speed is steady.","Düz yolda 80 km/s’nin üzerine çıkın, vitesi boşa alın ve fren yapmadan 60 km/s’ye kadar süzülün. Takılan fren veya sıkı rulman burada belli olur.":"On a level road go above 80 km/h, select neutral and coast down to 60 km/h without braking. Dragging brakes or tight bearings show up here.","Arkada araç yokken yaklaşık 60 km/s’den kararlı ve güçlü frenleyerek durun. Ani acil fren gerekmez.":"With no traffic behind, brake firmly from about 60 km/h to a stop. A full emergency stop is not needed.","Telefonu tutucuya sabitleyin. 20–40 km/s ile kasis veya bozuk yoldan geçin. Amortisör sönümü telefonun ivme sensöriyle tahmin edilir.":"Fix the phone in a holder. Drive over a speed bump or rough road at 20–40 km/h. Damping is estimated with the phone’s accelerometer.","Aracı güvenli bir yerde durdurun, motor çalışır kalsın. Test sırasında yeni arıza kaydı oluşup oluşmadığı kontrol edilir.":"Stop in a safe place and keep the engine running. Checks whether new faults were stored during the test.","Yol testi: yalnızca boş ve güvenli yolda, trafik kurallarına uyarak yapın. Güvenli değilse atlayın.":"Road test: only on an empty, safe road, obeying traffic rules. Skip it if it is not safe.","Hız":"Speed","Devir":"RPM","Süre":"Time","Kalan":"Left","Darbe":"Bumps","Basış":"Blips","Gaz":"Throttle","Akü voltajı":"Battery voltage","Kısa trim":"Short trim","Uzun trim":"Long trim","Emme basıncı":"Intake pressure","Hafıza okunuyor…":"Reading memory…","Şimdi motoru çalıştırın.":"Start the engine now.","Tamamen durun…":"Come to a full stop…","Hazır. Kalkışla ölçüm başlar.":"Ready. Timing starts when you move off.","Ölçülüyor…":"Measuring…","3. viteste 40 km/s’ye gelin.":"Reach 40 km/h in 3rd gear.","Hazır: gaza sonuna kadar basın.":"Ready: floor the throttle.","Ölçülüyor, sabit tutun.":"Measuring, hold it steady.","80 km/s’nin üzerine çıkın, sonra boşa alın.":"Go above 80 km/h, then select neutral.","Şimdi boşa alın ve süzülün.":"Now select neutral and coast.","60 km/s’ye çıkın, sonra frenleyin.":"Get to 60 km/h, then brake.","Hazır. Frenleyin.":"Ready. Brake now.","Ölçüm durduruldu.":"Measurement stopped.","Araç hareket etti; sonuç etkilenebilir.":"The car moved; the result may be affected.","Voltaj okunamadı.":"Could not read voltage.","Devir okunamadı.":"Could not read RPM.","Gaz basışı algılanmadı (devir 2500’ü geçmedi).":"No throttle blip detected (revs did not pass 2500).","60 km/s’ye ulaşılmadı.":"60 km/h was not reached.","45→75 km/s çekişi tamamlanmadı.":"The 45→75 km/h pull was not completed.","Hedef hız sabitlenemedi.":"Target speed was not held.","78→62 km/s aralığı ölçülemedi.":"Could not measure the 78→62 km/h range.","Frenleme algılanmadı.":"No braking detected.","Bu cihazda hareket sensörü yok. Adımı telefonda yapın veya atlayın.":"This device has no motion sensor. Do this step on a phone or skip it.","Hareket sensörü izni verilmedi.":"Motion sensor permission was denied.","Sensör verisi alınamadı.":"No sensor data received.","Belirgin darbe algılanmadı; kasisten geçmeyi deneyin.":"No clear bump detected; try driving over a speed bump.","Kayıtlı arıza kodu yok":"No stored fault codes","Test sırasında yeni arıza kodu oluşmadı":"No new fault codes during the test","Önce güvenlik onayını işaretleyin.":"Tick the safety confirmation first.","Ekspertiz modu":"Appraisal mode","Aktifleştir":"Activate","Testi bitir":"Finish test","Henüz tamamlanan adım yok. Test kapatılsın mı?":"No steps completed yet. Close the test?","Ekspertiz süresi doldu; eldeki verilerle rapor oluşturuldu.":"Appraisal time is up; a report was created from the data so far.","Rapor panoya kopyalandı.":"Report copied to the clipboard.","Rapor açılamadı.":"Could not open the report.","Ön kontrol raporu":"Pre-check report","Ölçülen kategorilerde belirgin bir sorun bulunmadı. Yine de bir ustaya mekanik kontrol yaptırmanız önerilir.":"No clear problems in the measured categories. A mechanical check by a mechanic is still recommended.","Motor çekişi beklenenin altında: hava filtresi, bujiler, ateşleme bobini ve emme kaçağı kontrol ettirilmeli.":"Engine pull is below expectation: have the air filter, spark plugs, ignition coil and intake leaks checked.","Debriyaj kaçırıyor olabilir: yüksek viteste kökleme testini bir ustaya tekrar ettirin; balata ve baskı kontrol edilmeli.":"The clutch may be slipping: have a mechanic repeat a high-gear pull test; check the clutch disc and pressure plate.","Frenleme zayıf veya fren takılıyor: balata, disk ve kaliper kontrolü önerilir.":"Braking is weak or brakes are dragging: check pads, discs and calipers.","Darbe sonrası salınım fazla: amortisörler ve süspansiyon burçları kontrol ettirilmeli (tahmini ölçüm).":"Too much bouncing after bumps: have the shock absorbers and suspension bushes checked (estimated).","Akü veya şarj değeri sınırda: akü testi yaptırın, alternatör çıkışını kontrol ettirin.":"Battery or charging is borderline: have the battery tested and the alternator output checked.","Rölanti dalgalı veya emme basıncı yüksek: gaz kelebeği temizliği, vakum kaçağı ve bujiler kontrol edilmeli.":"Idle is unsteady or intake pressure is high: check throttle body cleanliness, vacuum leaks and spark plugs.","Yakıt karışımı düzeltmesi yüksek: emme kaçağı, enjektör, oksijen sensörü ve katalizör kontrol edilmeli.":"Fuel trim correction is high: check intake leaks, injectors, oxygen sensor and catalytic converter.","Motor sıcaklığı normal aralıkta değil: termostat, fan ve soğutma suyu kontrol edilmeli.":"Engine temperature is out of the normal range: check the thermostat, fan and coolant.","Çekişte ölçülen güç (tahmini)":"Power measured in the pull (estimated)","Debriyaj kayması":"Clutch slip","Frenleme yavaşlaması":"Braking deceleration","Marşta en düşük voltaj":"Lowest voltage while cranking","Şarj voltajı":"Charging voltage","Rölanti dalgalanması":"Idle fluctuation","Toplam yakıt düzeltmesi (rölanti)":"Total fuel trim (idle)","Gaz tepkisi (devir yükselme)":"Throttle response (rev rise)","Düşük daha iyi":"Lower is better","Yüksek daha iyi; kuru asfaltta iyi bir fren 7 m/s² civarı":"Higher is better; good brakes reach about 7 m/s² on dry asphalt","Beklenenden hızlıysa sürtünme var":"Faster than expected means drag","Araç":"Vehicle","± dev/dk":"± rpm","km/s/sn":"km/h/s",
+"Testler":"Tests","Sıradaki öneri":"Suggested next","İptal":"Cancel","otomatik":"automatic","yolda":"on the road","dururken":"stationary","Normal sürüşünüze devam edin. Uygun an geldiğinde testler kendiliğinden ölçülür ve yanları yeşil tik olur. Nasıl yapılacağını görmek için testin yanındaki i’ye dokunun.":"Just keep driving. Each test is measured automatically when the moment is right and gets a green tick. Tap the i next to a test to see how to do it.","Başlattıktan sonra butonlara basmanız gerekmez: normal sürün, testler uygun anda kendiliğinden ölçülür.":"After starting there are no buttons to press: just drive, and tests are measured automatically at the right moment.","Test başlarken kendiliğinden okunur.":"Read automatically when the test starts.","Rapor oluşturulurken kendiliğinden okunur.":"Read automatically when the report is created.","Bir şey yapmanıza gerek yok. Arıza kodları, kodların ne zaman silindiği ve emisyon hazırlık testleri test başında okunur.":"Nothing to do. Fault codes, when they were cleared and emission readiness tests are read at the start.","Motoru kapatın (kontak açık kalsın), birkaç saniye bekleyin ve motoru yeniden çalıştırın. Marş anındaki voltaj düşüşü ve ardından şarj voltajı ölçülür.":"Switch the engine off (leave the ignition on), wait a few seconds and start it again. The voltage dip while cranking and then the charging voltage are measured.","Araç dururken, vites boşta ve ayağınız pedallardayken toplam 20 saniye rölantide bekleyin. Trafik ışıklarındaki beklemeler de sayılır. Klima kapalıysa sonuç daha net olur.":"Idle for a total of 20 seconds with the car stationary and in neutral. Waits at traffic lights count too. The result is clearer with the A/C off.","Araç dururken ve vites boştayken gaza 3 kez hızlıca basıp bırakın (yaklaşık 3000 dev/dk). Her basıştan sonra devrin düşmesini bekleyin.":"With the car stationary and in neutral, blip the throttle quickly 3 times (to about 3000 rpm). Let the revs drop after each blip.","Güvenli, boş ve düz bir yolda tamamen durduktan sonra kararlı şekilde 60 km/s’ye hızlanın. Kalkıştan 60’a kadar süre kendiliğinden tutulur; arada yavaşlamayın.":"On a safe, empty, level road, come to a full stop and then accelerate firmly to 60 km/h. The time is taken automatically; do not slow down in between.","Yaklaşık 40 km/s’de 3. vitese geçin ve hemen gaza sonuna kadar basın; vites değiştirmeden 75 km/s’yi geçin. Debriyaj kayması ve çekiş gücü ölçülür.":"At about 40 km/h shift into 3rd and immediately floor the throttle; pass 75 km/h without changing gear. Clutch slip and pulling power are measured.","Hız sınırına uygun bir yolda 70 km/s’nin üzerinde 20 saniye sabit hızla gidin (ör. 90, 100 veya 120). Hızı fazla değiştirmeyin; sayaç kendiliğinden ilerler.":"Where it is legal, drive at a steady speed above 70 km/h for 20 seconds (e.g. 90, 100 or 120). Keep the speed steady; the counter runs by itself.","Düz yolda 70 km/s’nin üzerindeyken vitesi boşa alın ve fren yapmadan hız 10–15 km/s düşene kadar süzülün. Takılan fren veya sıkı rulman burada belli olur.":"On a level road above 70 km/h, select neutral and coast without braking until the speed drops by 10–15 km/h. Dragging brakes or tight bearings show up here.","Arkada araç yokken 40 km/s’nin üzerinden kararlı ve güçlü frenleyerek durun. Normal duruşlar sayılmaz; belirgin bir frenleme gerekir. Ani acil fren gerekmez.":"With no traffic behind, brake firmly from above 40 km/h to a stop. Gentle stops do not count; a firm stop is needed. A full emergency stop is not needed.","Telefonu tutucuya sabitleyin ve 10–50 km/s ile 3 kez kasis veya bozuk yoldan geçin. Amortisör sönümü telefonun ivme sensöriyle tahmin edilir. Multimedya ekranında sensör yoksa bu test yapılamaz.":"Fix the phone in a holder and drive over a speed bump or rough road 3 times at 10–50 km/h. Damping is estimated with the phone’s accelerometer. Not possible on a head unit without a motion sensor.","Bir şey yapmanıza gerek yok. Rapor oluşturulurken test sırasında yeni arıza kaydı oluşup oluşmadığı kontrol edilir.":"Nothing to do. When the report is created, it checks whether new faults were stored during the test.","Motoru kapatıp yeniden çalıştırın":"Switch the engine off and start it again","Araç dururken 20 sn rölantide bekleyin":"Idle for 20 s while stationary","Dururken gaza 3 kez hızlıca basıp bırakın":"Blip the throttle 3 times while stationary","Durduktan sonra kararlı şekilde 60 km/s’ye hızlanın":"From a stop, accelerate firmly to 60 km/h","40 km/s’de 3. viteste gaza sonuna kadar basın, 75’e çıkın":"At 40 km/h in 3rd, floor it up to 75","70 km/s üzerinde 20 sn sabit gidin":"Hold a steady speed above 70 km/h for 20 s","70 üzerinde boşa alıp frensiz süzülün":"Above 70, select neutral and coast without braking","40 üzerinden güçlü frenleyerek durun":"Brake firmly to a stop from above 40","Kasis veya bozuk yoldan 3 kez geçin":"Drive over a bump or rough road 3 times","Tüm sürüş testleri tamam":"All driving tests done","Raporu oluşturabilirsiniz.":"You can create the report.","Tüm testler tamamlandı. Raporu oluşturabilirsiniz.":"All tests done. You can create the report.","Bu cihazda hareket sensörü yok":"This device has no motion sensor","Marş algılandı…":"Cranking detected…","Motor kapalı: şimdi çalıştırın":"Engine off: start it now","Son okuma…":"Final read…","Nasıl yapılır":"How to","Henüz tamamlanan test yok. Test kapatılsın mı?":"No tests completed yet. Close the test?","Çekiş algılandı ama gaz tam basılmadı; tekrar deneyin.":"Pull detected but the throttle was not fully pressed; try again.",
+"Ekspertiz":"Appraisal","Dinamik ön kontrol · resmi ekspertiz yerine geçmez":"Dynamic pre-check · not an official appraisal","Test edilecek araç":"Vehicle under test","Marka":"Make","Model":"Model","Motor":"Engine","Model yılı":"Model year","Kilometre":"Mileage","Motor gücü (HP)":"Engine power (hp)","Boş ağırlık (kg)":"Kerb weight (kg)","ör. Peugeot":"e.g. Peugeot","ör. 206":"e.g. 206","ör. 1.4 Benzin":"e.g. 1.4 petrol","ör. 2006":"e.g. 2006","ör. 184500":"e.g. 184500","ör. 75":"e.g. 75","ör. 1050":"e.g. 1050","Güç ve ağırlık ilandan veya ruhsattan alınabilir; performans puanı bunlara göre hesaplanır.":"Power and weight can be taken from the listing or registration; the performance score is based on them.","Test adımları":"Test steps","≈ 25 dk":"≈ 25 min","Yol testlerini boş ve güvenli yolda, hız sınırlarına uyarak yapacağım.":"I will do the road tests on an empty, safe road within the speed limits.","Ödeme sistemi yakında eklenecek; şimdilik ücretsiz.":"Payment is coming soon; free for now.","Geçmiş raporlar":"Past reports","Henüz rapor yok.":"No reports yet.","İlerleme":"Progress","Bitir":"Finish","Atla":"Skip","Başla":"Start","Durdur":"Stop","Hazır":"Ready","Ölçülüyor":"Measuring","Tamamlandı":"Done","Tekrar deneyin":"Try again","Tekrar dene":"Try again","Tamam · sonraki":"OK · next","Raporu oluştur":"Create report","tamam":"done","atlandı":"skipped","isteğe bağlı":"optional","Atlandı":"Skipped","Yapılmadı":"Not done","tahmini":"estimated","ölçülmedi":"not measured","DİNAMİK ÖN KONTROL RAPORU":"DYNAMIC PRE-CHECK REPORT","Kategori karşılaştırması":"Category comparison","Bu araç":"This vehicle","Yaşına ve km’sine göre beklenen (tahmini)":"Expected for its age and mileage (estimated)","Ölçüm karşılaştırması":"Measured vs expected","Ölçülen":"Measured","Beklenen":"Expected","Normal aralık":"Normal range","Öncelikli kontrol önerileri":"Priority checks","Ölçüm ayrıntıları":"Measurement details","Bu rapor araçtan OBD-II ile okunan verilere ve sürüş testlerine dayanan bir ön değerlendirmedir; resmi ekspertiz raporu yerine geçmez. Fren ve süspansiyon puanları dolaylı ölçümden tahmin edilir.":"This report is a preliminary assessment based on OBD-II data and driving tests; it does not replace an official vehicle inspection. Brake and suspension scores are estimated from indirect measurements.","Yeni test":"New test","Paylaş":"Share","Raporu kaydet":"Save report","Kapat":"Close","Araç bilgisi girilmedi":"No vehicle details entered","Karşılaştırılacak ölçüm yok.":"No measurements to compare.","Motor performansı":"Engine performance","Debriyaj ve güç aktarımı":"Clutch & drivetrain","Frenleme":"Braking","Süspansiyon":"Suspension","Akü ve şarj":"Battery & charging","Rölanti kararlılığı":"Idle stability","Yakıt ve emisyon":"Fuel & emissions","Soğutma":"Cooling","Arıza kaydı":"Fault history","Debriyaj":"Clutch","Fren":"Brakes","Akü":"Battery","Rölanti":"Idle","Yakıt":"Fuel","Kayıt kontrolü":"Fault memory check","Marş ve akü testi":"Cranking & battery test","Gaz tepkisi":"Throttle response","0–60 km/s hızlanma":"0–60 km/h acceleration","Vites sonrası kökleme":"Full throttle after shift","Sabit hız sürüşü":"Steady-speed drive","Serbest yavaşlama":"Coast-down","Süspansiyon (telefon sensörü)":"Suspension (phone sensor)","Son okuma":"Final read","Araç dururken motor çalışsın. Arıza kodları, kodların ne zaman silindiği ve emisyon hazırlık testleri okunur.":"Keep the engine running with the car stationary. Fault codes, when they were last cleared and emission readiness tests are read.","Motoru kapatın, kontak açık kalsın. Başla’ya bastıktan sonra 2 saniye içinde motoru çalıştırın.":"Switch the engine off, leave the ignition on. Start the engine within 2 seconds after pressing Start.","Araç dururken vitesi boşa alın, ayağınızı pedallardan çekin. Klima ve farlar kapalı olsun.":"With the car stationary, select neutral and take your feet off the pedals. Turn off A/C and headlights.","Araç boşta dururken gaza 3 kez hızlıca basıp bırakın (yaklaşık 3000 dev/dk). Her basıştan sonra devrin düşmesini bekleyin.":"In neutral, blip the throttle quickly 3 times (to about 3000 rpm). Let the revs drop after each blip.","Güvenli, boş ve düz bir yolda tamamen durun. Hazır olduğunuzda kararlı şekilde 60 km/s’ye hızlanın. Ölçüm kalkışla kendiliğinden başlar.":"Come to a full stop on a safe, empty, level road. When ready, accelerate firmly to 60 km/h. Timing starts automatically when you move off.","3. vitese takın ve 40 km/s civarında sabit gidin. Vitesi taktıktan sonra gaza sonuna kadar basın, 80 km/s’ye kadar hızlanın. Debriyaj kayması ve çekiş gücü ölçülür.":"Select 3rd gear and hold about 40 km/h. Right after the shift, press the throttle fully and accelerate to 80 km/h. Clutch slip and pulling power are measured.","Hız sınırına uygun bir yolda sabit hızda 1 dakika gidin. Hedef hız sabitlendiğinde ölçüm kendiliğinden başlar.":"Drive at a steady speed for 1 minute on a road where it is legal. Measurement starts once the target speed is steady.","Düz yolda 80 km/s’nin üzerine çıkın, vitesi boşa alın ve fren yapmadan 60 km/s’ye kadar süzülün. Takılan fren veya sıkı rulman burada belli olur.":"On a level road go above 80 km/h, select neutral and coast down to 60 km/h without braking. Dragging brakes or tight bearings show up here.","Arkada araç yokken yaklaşık 60 km/s’den kararlı ve güçlü frenleyerek durun. Ani acil fren gerekmez.":"With no traffic behind, brake firmly from about 60 km/h to a stop. A full emergency stop is not needed.","Telefonu tutucuya sabitleyin. 20–40 km/s ile kasis veya bozuk yoldan geçin. Amortisör sönümü telefonun ivme sensöriyle tahmin edilir.":"Fix the phone in a holder. Drive over a speed bump or rough road at 20–40 km/h. Damping is estimated with the phone’s accelerometer.","Aracı güvenli bir yerde durdurun, motor çalışır kalsın. Test sırasında yeni arıza kaydı oluşup oluşmadığı kontrol edilir.":"Stop in a safe place and keep the engine running. Checks whether new faults were stored during the test.","Yol testi: yalnızca boş ve güvenli yolda, trafik kurallarına uyarak yapın. Güvenli değilse atlayın.":"Road test: only on an empty, safe road, obeying traffic rules. Skip it if it is not safe.","Hız":"Speed","Devir":"RPM","Süre":"Time","Kalan":"Left","Darbe":"Bumps","Basış":"Blips","Gaz":"Throttle","Akü voltajı":"Battery voltage","Kısa trim":"Short trim","Uzun trim":"Long trim","Emme basıncı":"Intake pressure","Hafıza okunuyor…":"Reading memory…","Şimdi motoru çalıştırın.":"Start the engine now.","Tamamen durun…":"Come to a full stop…","Hazır. Kalkışla ölçüm başlar.":"Ready. Timing starts when you move off.","Ölçülüyor…":"Measuring…","3. viteste 40 km/s’ye gelin.":"Reach 40 km/h in 3rd gear.","Hazır: gaza sonuna kadar basın.":"Ready: floor the throttle.","Ölçülüyor, sabit tutun.":"Measuring, hold it steady.","80 km/s’nin üzerine çıkın, sonra boşa alın.":"Go above 80 km/h, then select neutral.","Şimdi boşa alın ve süzülün.":"Now select neutral and coast.","60 km/s’ye çıkın, sonra frenleyin.":"Get to 60 km/h, then brake.","Hazır. Frenleyin.":"Ready. Brake now.","Ölçüm durduruldu.":"Measurement stopped.","Araç hareket etti; sonuç etkilenebilir.":"The car moved; the result may be affected.","Voltaj okunamadı.":"Could not read voltage.","Devir okunamadı.":"Could not read RPM.","Gaz basışı algılanmadı (devir 2500’ü geçmedi).":"No throttle blip detected (revs did not pass 2500).","60 km/s’ye ulaşılmadı.":"60 km/h was not reached.","45→75 km/s çekişi tamamlanmadı.":"The 45→75 km/h pull was not completed.","Hedef hız sabitlenemedi.":"Target speed was not held.","78→62 km/s aralığı ölçülemedi.":"Could not measure the 78→62 km/h range.","Frenleme algılanmadı.":"No braking detected.","Bu cihazda hareket sensörü yok. Adımı telefonda yapın veya atlayın.":"This device has no motion sensor. Do this step on a phone or skip it.","Hareket sensörü izni verilmedi.":"Motion sensor permission was denied.","Sensör verisi alınamadı.":"No sensor data received.","Belirgin darbe algılanmadı; kasisten geçmeyi deneyin.":"No clear bump detected; try driving over a speed bump.","Kayıtlı arıza kodu yok":"No stored fault codes","Test sırasında yeni arıza kodu oluşmadı":"No new fault codes during the test","Önce güvenlik onayını işaretleyin.":"Tick the safety confirmation first.","Ekspertiz modu":"Appraisal mode","Aktifleştir":"Activate","Testi bitir":"Finish test","Henüz tamamlanan adım yok. Test kapatılsın mı?":"No steps completed yet. Close the test?","Ekspertiz süresi doldu; eldeki verilerle rapor oluşturuldu.":"Appraisal time is up; a report was created from the data so far.","Rapor panoya kopyalandı.":"Report copied to the clipboard.","Rapor açılamadı.":"Could not open the report.","Ön kontrol raporu":"Pre-check report","Ölçülen kategorilerde belirgin bir sorun bulunmadı. Yine de bir ustaya mekanik kontrol yaptırmanız önerilir.":"No clear problems in the measured categories. A mechanical check by a mechanic is still recommended.","Motor çekişi beklenenin altında: hava filtresi, bujiler, ateşleme bobini ve emme kaçağı kontrol ettirilmeli.":"Engine pull is below expectation: have the air filter, spark plugs, ignition coil and intake leaks checked.","Debriyaj kaçırıyor olabilir: yüksek viteste kökleme testini bir ustaya tekrar ettirin; balata ve baskı kontrol edilmeli.":"The clutch may be slipping: have a mechanic repeat a high-gear pull test; check the clutch disc and pressure plate.","Frenleme zayıf veya fren takılıyor: balata, disk ve kaliper kontrolü önerilir.":"Braking is weak or brakes are dragging: check pads, discs and calipers.","Darbe sonrası salınım fazla: amortisörler ve süspansiyon burçları kontrol ettirilmeli (tahmini ölçüm).":"Too much bouncing after bumps: have the shock absorbers and suspension bushes checked (estimated).","Akü veya şarj değeri sınırda: akü testi yaptırın, alternatör çıkışını kontrol ettirin.":"Battery or charging is borderline: have the battery tested and the alternator output checked.","Rölanti dalgalı veya emme basıncı yüksek: gaz kelebeği temizliği, vakum kaçağı ve bujiler kontrol edilmeli.":"Idle is unsteady or intake pressure is high: check throttle body cleanliness, vacuum leaks and spark plugs.","Yakıt karışımı düzeltmesi yüksek: emme kaçağı, enjektör, oksijen sensörü ve katalizör kontrol edilmeli.":"Fuel trim correction is high: check intake leaks, injectors, oxygen sensor and catalytic converter.","Motor sıcaklığı normal aralıkta değil: termostat, fan ve soğutma suyu kontrol edilmeli.":"Engine temperature is out of the normal range: check the thermostat, fan and coolant.","Çekişte ölçülen güç (tahmini)":"Power measured in the pull (estimated)","Debriyaj kayması":"Clutch slip","Frenleme yavaşlaması":"Braking deceleration","Marşta en düşük voltaj":"Lowest voltage while cranking","Şarj voltajı":"Charging voltage","Rölanti dalgalanması":"Idle fluctuation","Toplam yakıt düzeltmesi (rölanti)":"Total fuel trim (idle)","Gaz tepkisi (devir yükselme)":"Throttle response (rev rise)","Düşük daha iyi":"Lower is better","Yüksek daha iyi; kuru asfaltta iyi bir fren 7 m/s² civarı":"Higher is better; good brakes reach about 7 m/s² on dry asphalt","Beklenenden hızlıysa sürtünme var":"Faster than expected means drag","Araç":"Vehicle","± dev/dk":"± rpm","km/s/sn":"km/h/s",
 'Gösterge':'Dashboard','Canlı veri':'Live data','Yakıt & yol':'Fuel & trip','Analiz':'Analysis','Arızalar':'Faults','Kayıt':'Logging','Araç':'Vehicle','Konsol':'Console','Ayarlar':'Settings','Sayfalar':'Pages',
 'Bağlan':'Connect','Kes':'Disconnect','Bağlı değil':'Not connected','Bağlanıyor…':'Connecting…','Akü':'Battery','Hız':'Rate','sorgu/sn':'queries/s',
 'Tahmini vites':'Estimated gear','vites tahmini':'estimated gear','Motor sıcaklığı':'Engine temp','Anlık tüketim':'Instant consumption','Menzil':'Range','Yakıt':'Fuel','Ortalama':'Average','Bu yolculuk':'This trip','Gaz':'Throttle','Motor yükü':'Engine load','Sürükleyip çevirin':'Drag to rotate',
@@ -2702,7 +2905,7 @@ const FR=[
 [' · model yılı ',' · model year '],['Elle kayıt','Manual save'],['Debriyaj kaçırma','Clutch slip'],['sapma ','deviation '],['Son: ','Last: '],[' km/s. Yük altında devir hızdan fazla arttı.',' km/h. Under load, rpm rose faster than speed.'],
 ['O2 sensör voltajı ','O2 sensor voltage '],['Geniş bant O2 λ (akım) ','Wideband O2 λ (current) '],['Geniş bant O2 λ ','Wideband O2 λ '],['ATMA (dinleme) herhangi bir tuşla durur; 3 sn sonra otomatik durduruluyor.','ATMA (monitor) stops on any key; stopping automatically after 3 s.'],['Bu önizlemede','In this preview'],
 ];
-const RX0=[[/^Bluefy’ın Bluetooth izni kapalı\. iPhone Ayarlar › Bluefy › Bluetooth’u açın, sonra tekrar Bağlan’a basın\. \(Hata: (.*)\)$/,"Bluefy’s Bluetooth permission is off. Turn on iPhone Settings › Bluefy › Bluetooth, then press Connect again. (Error: $1)"],[/^iPhone’un Bluetooth’u kapalı görünüyor\. Denetim Merkezi’nden açıp tekrar deneyin\. \(Hata: (.*)\)$/,"The iPhone’s Bluetooth seems to be off. Turn it on in Control Centre and try again. (Error: $1)"],[/^Adaptör bulunamadı\. Kontak açık mı, adaptörün ışığı yanıyor mu\? Başka bir OBD uygulaması bağlıysa kapatın\. \(Hata: (.*)\)$/,"Adapter not found. Is the ignition on and the adapter light on? Close any other OBD app that is connected. (Error: $1)"],[/^Adaptöre bağlanılamadı\. Adaptörü çıkarıp takın, kontağı kapatıp açın ve tekrar deneyin\. \(Hata: (.*)\)$/,"Could not connect to the adapter. Unplug and replug it, switch the ignition off and on, and try again. (Error: $1)"],[/^Bluetooth bağlantısı başlatılamadı\. iPhone Ayarlar › Bluefy › Bluetooth izni açık mı kontrol edin\. \(Hata: (.*)\)$/,"Could not start the Bluetooth connection. Check that iPhone Settings › Bluefy › Bluetooth is allowed. (Error: $1)"],[/^Yol testlerini yalnızca boş ve güvenli yolda, hız sınırlarına uyarak yapın\. Mod (\d+) dakika açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"Do the road tests only on an empty, safe road within the speed limits. The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^kalan (\d\d:\d\d)$/,"$1 left"],[/^● Kaydediliyor · ([\d.,]+) okuma · durdurmak için dokunun$/,"● Recording · $1 readings · tap to stop"],[/^(.+\.csv) kaydedildi\.$/,"$1 saved."],[/^(.+\.csv) silinsin mi\?$/,"Delete $1?"],[/ · ([\d.,]+) dk · ([\d.,]+) satır$/g," · $1 min · $2 rows"],[/^(\d+) test tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 test(s) completed. Create a report from the data so far?"],[/^(\d+) \/ 3 basış$/,"$1 / 3 blips"],[/^(\d+) \/ 3 darbe$/,"$1 / 3 bumps"],[/^([\d.,]+) \/ ([\d.,]+) sn · ([\d.,]+) km\/s$/,"$1 / $2 s · $3 km/h"],[/^([\d.,]+) \/ ([\d.,]+) sn$/,"$1 / $2 s"],[/^Son duruş yumuşaktı \(([\d.,]+) m\/s²\)$/,"Last stop was gentle ($1 m/s²)"],[/^✓ (.+)$/,"✓ $1"],[/km\/s\/sn/g,"km/h/s"],[/^Testi başlat · (\d+) dk$/,"Start test · $1 min"],[/^Teste devam · kalan (.+)$/,"Continue test · $1 left"],[/^(\d+) kayıtlı arıza kodu/,"$1 stored fault code(s)"],[/ · (\d+) bekleyen/g," · $1 pending"],[/ · kodlar silineli ([\d.,]+) km/g," · codes cleared $1 km ago"],[/^Dinlenme ([\d,.]+) V · marşta en düşük ([\d,.]+) V · şarj ([\d,.]+) V$/,"Rest $1 V · lowest while cranking $2 V · charging $3 V"],[/^Motor zaten çalışıyordu; marş düşüşü ölçülemedi\. Şarj (.+)$/,"Engine was already running; cranking dip not measured. Charging $1"],[/^Motor çalışmadı veya şarj yok: son voltaj (.+)\. Tekrar deneyebilirsiniz\.$/,"Engine did not start or no charging: last voltage $1. You can try again."],[/^Ortalama ([\d.,]+) dev\/dk · dalgalanma ±([\d.,]+) · trim (.+) %$/,"Average $1 rpm · fluctuation ±$2 · trim $3 %"],[/^(\d+) basış · yükselme ([\d,.]+) sn · düşüş ([\d,.]+) sn$/,"$1 blips · rise $2 s · fall $3 s"],[/^0–60 km\/s: ([\d,.]+) sn$/,"0–60 km/h: $1 s"],[/^45→75 km\/s: ([\d,.]+) sn · /,"45→75 km/h: $1 s · "],[/vites değişti, kayma hesaplanamadı/g,"gear changed, slip not calculated"],[/en fazla kayma %([\d,.]+)/g,"max slip $1%"],[/tahmini güç ([\d.,]+) HP/g,"estimated power $1 hp"],[/^([\d.,]+) km\/s · ([\d.,]+) dev\/dk · sıcaklık en çok ([\d.,]+) °C · şarj (.+)$/,"$1 km/h · $2 rpm · max temp $3 °C · charging $4"],[/^Yavaşlama ([\d,.]+) km\/s\/sn \(beklenen ≈([\d,.]+)\)/,"Deceleration $1 km/h/s (expected ≈$2)"],[/ · vites boşta değildi, sonuç güvenilmez/g," · not in neutral, result unreliable"],[/^Ortalama yavaşlama ([\d,.]+) m\/s² · 50 km\/s’den durma ≈ ([\d,.]+) m$/,"Average deceleration $1 m/s² · stop from 50 km/h ≈ $2 m"],[/^(\d+) darbe · darbe sonrası ortalama ([\d,.]+) salınım$/,"$1 bumps · average $2 oscillations after a bump"],[/^Test sırasında yeni kod: (.+)$/,"New code(s) during the test: $1"],[/^(\d+) \/ (\d+)$/,"$1 / $2"],[/ · (\d+)\/(\d+) adım$/g," · $1/$2 steps"],[/^(\d+) km\/s’ye çıkın ve sabit tutun\.$/,"Get to $1 km/h and hold it."],[/^Beklenen ≈ /,"Expected ≈ "],[/Katalog (\d+) HP · ölçüm ([\d.,]+) dev\/dk civarında/g,"Catalog $1 hp · measured around $2 rpm"],[/^Mod (\d+) dakika boyunca açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^(\d+) adım tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 step(s) completed. Create a report from the data so far?"],[/^Arıza kaydı dikkat istiyor: /,"Fault history needs attention: "],[/kayıtlı kodlar: /g,"stored codes: "],[/bekleyen: /g,"pending: "],[/kodlar yalnızca ([\d.,]+) km önce silinmiş; satış öncesi silme olabilir/g,"codes were cleared only $1 km ago; possibly cleared before sale"],[/^Kayıtlı arıza kodları: /,"Stored fault codes: "],[/ Serbest yavaşlama beklenenden hızlı; fren veya rulman sürtünmesi olabilir\./g," Coast-down is faster than expected; possible brake or bearing drag."],[/^Hata: /,"Error: "],];
+const RX0=[[/^Aracın yol bilgisayarını ve buradaki yolculuğu aynı anda sıfırlayın, en az 10 km sürün, sonra iki ortalamayı karşılaştırın\. Şu anki düzeltme: VE %(\d+)\.$/,"Reset the car’s trip computer and this trip at the same time, drive at least 10 km, then compare the two averages. Current correction: VE $1%."],[/^Doğru ayar için bu yolculukta en az 10 km gerekli \(şu an ([\d.,]+) km\)\.$/,"At least 10 km on this trip is needed (now $1 km)."],[/^Fark çok büyük \((.+)\)\. Yolculukların aynı anda sıfırlandığından emin olun\.$/,"The difference is too large ($1). Make sure both trips were reset at the same time."],[/^Tüketim hesabı ayarlandı: VE %(\d+)\. Yeni değerler bundan sonraki okumalara uygulanır\.$/,"Consumption calibrated: VE $1%. New values apply to readings from now on."],[/^Panoya kopyalandı \(([\d.,]+) KB\)\.$/,"Copied to the clipboard ($1 KB)."],[/^Bluefy’ın Bluetooth izni kapalı\. iPhone Ayarlar › Bluefy › Bluetooth’u açın, sonra tekrar Bağlan’a basın\. \(Hata: (.*)\)$/,"Bluefy’s Bluetooth permission is off. Turn on iPhone Settings › Bluefy › Bluetooth, then press Connect again. (Error: $1)"],[/^iPhone’un Bluetooth’u kapalı görünüyor\. Denetim Merkezi’nden açıp tekrar deneyin\. \(Hata: (.*)\)$/,"The iPhone’s Bluetooth seems to be off. Turn it on in Control Centre and try again. (Error: $1)"],[/^Adaptör bulunamadı\. Kontak açık mı, adaptörün ışığı yanıyor mu\? Başka bir OBD uygulaması bağlıysa kapatın\. \(Hata: (.*)\)$/,"Adapter not found. Is the ignition on and the adapter light on? Close any other OBD app that is connected. (Error: $1)"],[/^Adaptöre bağlanılamadı\. Adaptörü çıkarıp takın, kontağı kapatıp açın ve tekrar deneyin\. \(Hata: (.*)\)$/,"Could not connect to the adapter. Unplug and replug it, switch the ignition off and on, and try again. (Error: $1)"],[/^Bluetooth bağlantısı başlatılamadı\. iPhone Ayarlar › Bluefy › Bluetooth izni açık mı kontrol edin\. \(Hata: (.*)\)$/,"Could not start the Bluetooth connection. Check that iPhone Settings › Bluefy › Bluetooth is allowed. (Error: $1)"],[/^Yol testlerini yalnızca boş ve güvenli yolda, hız sınırlarına uyarak yapın\. Mod (\d+) dakika açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"Do the road tests only on an empty, safe road within the speed limits. The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^kalan (\d\d:\d\d)$/,"$1 left"],[/^● Kaydediliyor · ([\d.,]+) okuma · durdurmak için dokunun$/,"● Recording · $1 readings · tap to stop"],[/^(.+\.csv) kaydedildi\.$/,"$1 saved."],[/^(.+\.csv) silinsin mi\?$/,"Delete $1?"],[/ · ([\d.,]+) dk · ([\d.,]+) satır$/g," · $1 min · $2 rows"],[/^(\d+) test tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 test(s) completed. Create a report from the data so far?"],[/^(\d+) \/ 3 basış$/,"$1 / 3 blips"],[/^(\d+) \/ 3 darbe$/,"$1 / 3 bumps"],[/^([\d.,]+) \/ ([\d.,]+) sn · ([\d.,]+) km\/s$/,"$1 / $2 s · $3 km/h"],[/^([\d.,]+) \/ ([\d.,]+) sn$/,"$1 / $2 s"],[/^Son duruş yumuşaktı \(([\d.,]+) m\/s²\)$/,"Last stop was gentle ($1 m/s²)"],[/^✓ (.+)$/,"✓ $1"],[/km\/s\/sn/g,"km/h/s"],[/^Testi başlat · (\d+) dk$/,"Start test · $1 min"],[/^Teste devam · kalan (.+)$/,"Continue test · $1 left"],[/^(\d+) kayıtlı arıza kodu/,"$1 stored fault code(s)"],[/ · (\d+) bekleyen/g," · $1 pending"],[/ · kodlar silineli ([\d.,]+) km/g," · codes cleared $1 km ago"],[/^Dinlenme ([\d,.]+) V · marşta en düşük ([\d,.]+) V · şarj ([\d,.]+) V$/,"Rest $1 V · lowest while cranking $2 V · charging $3 V"],[/^Motor zaten çalışıyordu; marş düşüşü ölçülemedi\. Şarj (.+)$/,"Engine was already running; cranking dip not measured. Charging $1"],[/^Motor çalışmadı veya şarj yok: son voltaj (.+)\. Tekrar deneyebilirsiniz\.$/,"Engine did not start or no charging: last voltage $1. You can try again."],[/^Ortalama ([\d.,]+) dev\/dk · dalgalanma ±([\d.,]+) · trim (.+) %$/,"Average $1 rpm · fluctuation ±$2 · trim $3 %"],[/^(\d+) basış · yükselme ([\d,.]+) sn · düşüş ([\d,.]+) sn$/,"$1 blips · rise $2 s · fall $3 s"],[/^0–60 km\/s: ([\d,.]+) sn$/,"0–60 km/h: $1 s"],[/^45→75 km\/s: ([\d,.]+) sn · /,"45→75 km/h: $1 s · "],[/vites değişti, kayma hesaplanamadı/g,"gear changed, slip not calculated"],[/en fazla kayma %([\d,.]+)/g,"max slip $1%"],[/tahmini güç ([\d.,]+) HP/g,"estimated power $1 hp"],[/^([\d.,]+) km\/s · ([\d.,]+) dev\/dk · sıcaklık en çok ([\d.,]+) °C · şarj (.+)$/,"$1 km/h · $2 rpm · max temp $3 °C · charging $4"],[/^Yavaşlama ([\d,.]+) km\/s\/sn \(beklenen ≈([\d,.]+)\)/,"Deceleration $1 km/h/s (expected ≈$2)"],[/ · vites boşta değildi, sonuç güvenilmez/g," · not in neutral, result unreliable"],[/^Ortalama yavaşlama ([\d,.]+) m\/s² · 50 km\/s’den durma ≈ ([\d,.]+) m$/,"Average deceleration $1 m/s² · stop from 50 km/h ≈ $2 m"],[/^(\d+) darbe · darbe sonrası ortalama ([\d,.]+) salınım$/,"$1 bumps · average $2 oscillations after a bump"],[/^Test sırasında yeni kod: (.+)$/,"New code(s) during the test: $1"],[/^(\d+) \/ (\d+)$/,"$1 / $2"],[/ · (\d+)\/(\d+) adım$/g," · $1/$2 steps"],[/^(\d+) km\/s’ye çıkın ve sabit tutun\.$/,"Get to $1 km/h and hold it."],[/^Beklenen ≈ /,"Expected ≈ "],[/Katalog (\d+) HP · ölçüm ([\d.,]+) dev\/dk civarında/g,"Catalog $1 hp · measured around $2 rpm"],[/^Mod (\d+) dakika boyunca açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^(\d+) adım tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 step(s) completed. Create a report from the data so far?"],[/^Arıza kaydı dikkat istiyor: /,"Fault history needs attention: "],[/kayıtlı kodlar: /g,"stored codes: "],[/bekleyen: /g,"pending: "],[/kodlar yalnızca ([\d.,]+) km önce silinmiş; satış öncesi silme olabilir/g,"codes were cleared only $1 km ago; possibly cleared before sale"],[/^Kayıtlı arıza kodları: /,"Stored fault codes: "],[/ Serbest yavaşlama beklenenden hızlı; fren veya rulman sürtünmesi olabilir\./g," Coast-down is faster than expected; possible brake or bearing drag."],[/^Hata: /,"Error: "],];
 const RX=[
 [/^Mod 06 · (\d+) test$/,'Mode 06 · $1 tests'],[/^(\d+:\d+) sürüş$/,'$1 driving'],[/^(\d+)\. vites$/,'gear $1'],
 [/(\d+)\. vitese geçin/g,'shift up to $1'],[/(\d+)\. vitese düşün/g,'shift down to $1'],[/(\d+)\. vites/g,'gear $1'],[/(\d+) sa (\d+) dk/g,'$1 h $2 min'],[/(\d+) dk’da ısındı/g,'warmed up in $1 min'],
