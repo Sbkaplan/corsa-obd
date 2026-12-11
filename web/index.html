@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
  --bg:light-dark(#f4f4f4,#000000);--panel:light-dark(#ffffff,#121212);--panel2:light-dark(#f2f3f5,#1e1e1e);--line:light-dark(#e3e5e8,#262626);
  --ink:light-dark(#171a20,#eeeeee);--mute:light-dark(#5c5e62,#8e8e8e);--acc:light-dark(#3e6ae1,#5b83f0);
- --ok:light-dark(#08875d,#34d07c);--warn:light-dark(#b06800,#ffb340);--bad:light-dark(#cf1f2c,#ff4d5a);
+ --ok:light-dark(#08875d,#34d07c);--warn:light-dark(#b4440c,#f2711c);--bad:light-dark(#cf1f2c,#ff4d5a);
  --c1:light-dark(#e0482b,#ff6a3d);--c2:light-dark(#1f6fd1,#56a8ff);--c3:light-dark(#08875d,#34d07c);--c4:light-dark(#8a46cc,#c08bff);
  --r:18px;--top:52px;--dock:66px;--pad:12px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -1144,43 +1144,43 @@ function lathe(prof,seg){const g=G();for(let i=0;i<seg;i++){const f1=i/seg*Math.
 function ring2(r1,r2,z,seg,nz){const g=G();for(let i=0;i<seg;i++){const f1=i/seg*Math.PI*2,f2=(i+1)/seg*Math.PI*2,P=(r,f)=>[r*Math.cos(f),r*Math.sin(f),z],n=[0,0,nz];
  tri(g,P(r1,f1),P(r2,f1),P(r2,f2),n);tri(g,P(r1,f1),P(r2,f2),P(r1,f2),n)}return g}
 
-/* --- araç ölçüleri (m): ön +x, yukarı +y; özgün, genel 3 kapılı hatchback --- */
-/* --- araç ölçüleri (m): ön +x, yukarı +y; özgün, genel elektrikli fastback sedan (2025+) --- */
-const HL=2.36,XF=1.44,XR=-1.44,TR=.345,ARCH=.392;
-const BX0=-2.36,BX1=2.36,PW=.93,TRACK=.795;
+/* --- araç ölçüleri (m): ön +x, yukarı +y; özgün, güncel kompakt crossover ortalaması --- */
+const HL=2.33,XF=1.40,XR=-1.45,TR=.36,ARCH=.415;
+const BX0=-2.33,BX1=2.33,PW=.94,TRACK=.80;
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const smaxk=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k,0,1);return a*(1-h)+b*h+k*h*(1-h)};
 const sminK=(a,b,k)=>-smaxk(-a,-b,k);
-/* yan görünüş üst çizgisi (arka -> ön): kısa bagaj, uzun eğimli arka cam, alçak burun */
-const topPts=[[-2.36,.50],[-2.372,.70],[-2.37,.86],[-2.35,.94],[-2.30,.99],[-2.15,1.008],[-1.95,1.030],[-1.80,1.075],[-1.55,1.170],[-1.20,1.300],[-.80,1.392],[-.40,1.436],[0,1.442],[.30,1.422],[.55,1.355],[.80,1.235],[1.05,1.085],[1.20,1.000],[1.45,.958],[1.80,.910],[2.05,.845],[2.20,.785],[2.29,.705],[2.34,.60],[2.36,.45]];
+/* yan görünüş üst çizgisi (arka -> ön): eğimli bagaj kapağı, uzun tavan, kısa kaput */
+const topPts=[[-2.33,.58],[-2.35,.80],[-2.34,.98],[-2.31,1.10],[-2.23,1.165],[-2.10,1.225],[-1.95,1.355],[-1.75,1.49],[-1.50,1.555],[-1.0,1.578],[-.3,1.585],[.15,1.572],[.40,1.53],[.70,1.40],[1.0,1.225],[1.18,1.105],[1.35,1.045],[1.70,.998],[2.0,.945],[2.17,.890],[2.27,.815],[2.32,.71],[2.335,.56],[2.33,.42]];
 const NT=600,topT=new Float32Array(NT+1);
 {const lin=x=>{for(let i=0;i<topPts.length-1;i++){const a=topPts[i],b=topPts[i+1];if(x<=b[0]){const t=clamp((x-a[0])/(b[0]-a[0]),0,1);return a[1]+(b[1]-a[1])*t}}return topPts[topPts.length-1][1]};
  for(let i=0;i<=NT;i++)topT[i]=lin(BX0+(BX1-BX0)*i/NT);
- for(let k=0;k<18;k++){const c=topT.slice();for(let i=1;i<NT;i++)topT[i]=(c[i-1]+2*c[i]+c[i+1])/4}}
+ for(let k=0;k<16;k++){const c=topT.slice();for(let i=1;i<NT;i++)topT[i]=(c[i-1]+2*c[i]+c[i+1])/4}}
 const top=x=>{const f=clamp((x-BX0)/(BX1-BX0),0,1)*NT,i=Math.min(NT-1,Math.floor(f)),t=f-i;return topT[i]*(1-t)+topT[i+1]*t};
-const belt=x=>.952-.026*x;
-function bot(x){let b=.165;
- if(x>1.80)b+=.19*Math.pow((x-1.80)/(BX1-1.80),1.8);
- if(x<-1.88)b+=.21*Math.pow((-1.88-x)/(-1.88-BX0),2.0);
+const belt=x=>1.02-.035*x;
+function bot(x){let b=.195;
+ if(x>1.85)b+=.17*Math.pow((x-1.85)/(BX1-1.85),1.8);
+ if(x<-1.95)b+=.20*Math.pow((-1.95-x)/(-1.95-BX0),1.9);
  for(const w of[XF,XR]){const d=Math.abs(x-w);const a=d<ARCH?TR+Math.sqrt(ARCH*ARCH-d*d)*.985:0;b=smaxk(b,a,.03)}
  return b}
 function planK(x){let k=1;
- if(x>BX1-.80)k=sminK(1,Math.pow(Math.max(0,(BX1-x)/.80),1/1.9),.20);
- if(x<BX0+.42)k=Math.min(k,sminK(1,Math.pow(Math.max(0,(x-BX0)/.42),1/2.2),.14));
+ if(x>BX1-.62)k=sminK(1,Math.pow(Math.max(0,(BX1-x)/.62),1/2.0),.16);
+ if(x<BX0+.55)k=Math.min(k,sminK(1,Math.pow(Math.max(0,(x-BX0)/.55),1/2.0),.16));
  return Math.max(0,k)}
 const sR=(d,R)=>d<=0?0:d>=R?1:Math.sqrt(1-(1-d/R)*(1-d/R));
 function Wnom(x,y){const b=belt(x),tp=top(x);
  let w=PW*planK(x);
- /* çamurluk omuzları (yumuşak, EV tarzı) */
- for(const wx of[XF,XR]){const d=Math.hypot(x-wx,(y-TR)*1.1);w+=(wx<0?.030:.022)*Math.exp(-Math.pow((d-.47)/.11,2))*smooth(.30,.52,y)*(1-smooth(b-.07,b+.01,y))}
- /* ince omuz çizgisi */
- w+=.004*Math.exp(-Math.pow((y-(b-.06))/.014,2));
- /* kabin daralması (cam tavan) ve alt içe kıvrım */
- const g=smooth(b-.01,b+.32,y);w*=1-.24*g-.06*smooth(b+.26,tp,y)-.06*g*smooth(0,1.0,x);
- w*=1-.06*smooth(.44,.17,y);
+ /* çamurluk omuzları */
+ for(const wx of[XF,XR]){const d=Math.hypot(x-wx,(y-TR)*1.05);w+=.024*Math.exp(-Math.pow((d-.49)/.10,2))*smooth(.34,.60,y)*(1-smooth(b-.10,b-.02,y))}
+ /* yan karakter çizgisi */
+ w+=.006*Math.exp(-Math.pow((y-(.80+.05*Math.max(0,-x)/2.3))/.016,2))*smooth(2.1,1.6,x);
+ /* omuz basamağı + kabin daralması */
+ const g1=smooth(b-.005,b+.05,y),g2=smooth(b+.05,tp,y);
+ w*=1-.075*g1-.15*g2-.06*g2*smooth(.2,1.1,x)-.04*smooth(b+.30,tp,y);
+ w*=1-.07*smooth(.46,.20,y);
  return w}
-const Rtop=x=>.13+.05*smooth(1.0,.5,x)*smooth(-1.95,-1.5,x)-.02*smooth(1.2,1.6,x)*smooth(2.2,1.9,x)+.06*smooth(2.05,2.3,x);
-function Wat(x,y){const b=bot(x),tp=top(x);return Wnom(x,y)*sR(tp-y,Rtop(x))*sR(y-b,.075+.11*smooth(1.85,2.3,x)+.06*smooth(-1.9,-2.3,x))}
+const Rtop=x=>.10+.05*smooth(1.2,.5,x)*smooth(-2.1,-1.6,x)+.08*smooth(2.0,2.3,x)+.05*smooth(-2.0,-2.3,x);
+function Wat(x,y){const b=bot(x),tp=top(x);return Wnom(x,y)*sR(tp-y,Rtop(x))*sR(y-b,.075+.10*smooth(1.9,2.3,x)+.06*smooth(-2.0,-2.3,x))}
 /* gövde ağı: (u,t) ızgarası, iki yan */
 function bodyMesh(){const NU=260,NV=78,P=[],N=[],F=[],I=[];
  const xu=u=>{const c=(BX0+BX1)/2,h=(BX1-BX0)/2;return c+h*(.45*(2*u-1)+.55*Math.sin(Math.PI*(u-.5)))};
@@ -1214,13 +1214,13 @@ function uploadIdx(m){const B=(d,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();
 function latheIdx(prof,seg){const P=[],N=[],F=[],I=[];
  for(let j=0;j<prof.length;j++)for(let i=0;i<=seg;i++){const f=i/seg*Math.PI*2,q=prof[j],c=Math.cos(f),s=Math.sin(f);P.push(q.r*c,q.r*s,q.z);N.push(...norm([q.nr*c,q.nr*s,q.nz]));F.push(q.r,q.z)}
  for(let j=0;j<prof.length-1;j++)for(let i=0;i<seg;i++){const a=j*(seg+1)+i,b=a+1,c=a+seg+1,d=c+1;I.push(a,b,d,a,d,c)}return{P,N,F,I}}
-const tireProf=[];for(let i=0;i<=32;i++){const a=-Math.PI/2+i/32*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),e=3.6,hr=.054,hz=.112;
+const tireProf=[];for(let i=0;i<=32;i++){const a=-Math.PI/2+i/32*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),e=3.6,hr=.060,hz=.118;
  const cr=Math.sign(ca)*Math.pow(Math.abs(ca),2/e),sz=Math.sign(sa)*Math.pow(Math.abs(sa),2/e);
- tireProf.push({r:.293+hr*cr,z:hz*sz,nr:Math.sign(ca)*Math.pow(Math.abs(ca),2-2/e)/hr,nz:Math.sign(sa)*Math.pow(Math.abs(sa),2-2/e)/hz})}
+ tireProf.push({r:.300+hr*cr,z:hz*sz,nr:Math.sign(ca)*Math.pow(Math.abs(ca),2-2/e)/hr,nz:Math.sign(sa)*Math.pow(Math.abs(sa),2-2/e)/hz})}
 const rimProf=[{r:.0,z:.062,nr:0,nz:1},{r:.03,z:.062,nr:0,nz:1},{r:.05,z:.058,nr:.15,nz:1},{r:.15,z:.046,nr:.12,nz:1},{r:.184,z:.050,nr:-.3,nz:1},{r:.196,z:.062,nr:-.5,nz:1},{r:.204,z:.066,nr:.2,nz:1},{r:.212,z:.058,nr:1,nz:.3},{r:.206,z:.03,nr:-1,nz:0},{r:.206,z:-.08,nr:-1,nz:0}].map(q=>({...q,r:q.r*1.17,z:q.z*1.45}));
 const BODYM=uploadIdx(bodyMesh());
 const ARCHM=uploadIdx(archMesh());
-const MIRM=uploadIdx(catMesh(superEll([1.00,1.035,.985],[.085,.046,.095],2.8),superEll([1.00,1.035,-.985],[.085,.046,.095],2.8),superEll([1.04,1.0,.885],[.045,.016,.06],2.2),superEll([1.04,1.0,-.885],[.045,.016,.06],2.2)));
+const MIRM=uploadIdx(catMesh(superEll([1.04,1.10,.975],[.095,.062,.11],2.6),superEll([1.04,1.10,-.975],[.095,.062,.11],2.6),superEll([1.08,1.065,.865],[.05,.02,.07],2.2),superEll([1.08,1.065,-.865],[.05,.02,.07],2.2)));
 const TIREM=uploadIdx(latheIdx(tireProf,56)),RIMM=uploadIdx(latheIdx(rimProf,64));
 const wheels=[[XF,1],[XF,-1],[XR,1],[XR,-1]].map(([x,s])=>({x,s,z:s*TRACK}));
 const HW=x=>PW*planK(x);
@@ -1228,7 +1228,7 @@ const HW=x=>PW*planK(x);
 /* --- malzemeler --- */
 const hex=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255)};
 const MAT={
- paint:{col:hex('#e8eaed'),spec:.55,shin:70,env:.42,emis:[0,0,0],a:1},
+ paint:{col:hex('#6b7178'),spec:.55,shin:70,env:.42,emis:[0,0,0],a:1},
  glass:{col:[.045,.055,.07],spec:1,shin:140,env:.95,emis:[0,0,0],a:1},
  trim:{col:[.04,.045,.05],spec:.15,shin:20,env:.08,emis:[0,0,0],a:1},
  tire:{col:[.045,.045,.05],spec:.08,shin:10,env:.03,emis:[0,0,0],a:1},
@@ -1281,73 +1281,87 @@ void main(){
  vec3 col;
  if(uKind<.5){
   vec3 p=vO;float x=p.x,y=p.y,ax=abs(p.z),rr=vF.x,dTop=vF.y;vec3 n0=normalize(vN);
-  float bl=.952-.026*x,gh=y-bl;
-  float side=smoothstep(.78,.86,rr);
-  /* cam kabin: ön camdan arka cama tek parça siyah cam, C direği gövde renginde */
-  float sail=x+1.30-(gh)*1.25;
-  float gAll=min(min(gh-.012,1.13-x),x+1.80);
-  float glass=aa(gAll);
-  float frame=aa(gAll+.013)*(1.-glass)*step(.55,rr)*step(-1.5,x);
-  float pil=aa(min(x+.165,-.075-x))*side*glass;
-  float pilE=(1.-smoothstep(.002,.005,abs(sail)))*side*glass*step(-1.75,x)+(1.-smoothstep(.0015,.004,abs(x+.165)))*side*glass+(1.-smoothstep(.0015,.004,abs(x+.075)))*side*glass;
-  /* ön: ızgarasız burun, ince boydan boya ışık şeridi */
-  float fF=smoothstep(-.05,.25,n0.x)*step(1.95,x);
-  float bar=(1.-smoothstep(.003,.006,abs(y-.662)))*fF*step(ax,.60);
-  float lamp=aa(min(min(.027-abs(y-.655-.02*(ax-.55)),ax-.53),.88-ax))*step(1.80,x)*smoothstep(-.3,.1,n0.x);
-  float drl=(1.-smoothstep(.0028,.006,abs(y-.668-.02*(ax-.55))))*lamp;
-  float intake=aa(rbox(vec2(ax,y-.300),vec2(.46,.040),.035))*fF;
-  float curt=aa(rbox(vec2(ax-.76,y-.36),vec2(.035,.075),.02))*step(2.0,x)*smoothstep(-.1,.3,n0.x);
-  float lipF=aa(.205-y)*step(1.9,x);
-  float sens=aa(.014-length(vec2(ax,y-.52)))*fF;
-  /* arka: boydan boya stop şeridi */
-  float rF=smoothstep(.10,.35,-n0.x)*step(x,-2.0);
-  float tbarm=aa(min(.0115-abs(y-.958),.91-ax))*rF;
-  float tends=aa(min(min(.026-abs(y-.952),ax-.52),.93-ax))*step(x,-1.95)*smoothstep(-.1,.3,-n0.x);
-  float tl=max(tbarm,tends);
-  float plate=aa(rbox(vec2(ax,y-.66),vec2(.235,.058),.008))*rF;
-  float diff=aa(.385-y)*step(x,-1.95);
-  float duck=(1.-smoothstep(.002,.006,abs(x+2.30)))*step(.6,n0.y)*step(ax,.85);
-  /* yan: siyah aero etek, gömme kollar, kapı çizgileri */
-  float clad=aa(.235-y)*step(-2.0,x)*step(x,2.0);
-  float sd=step(.84,rr)*step(.25,y)*step(y,bl-.004);
-  float seam=(1.-smoothstep(.0012,.0035,abs(x-1.05+(y-.6)*.10)))*sd+(1.-smoothstep(.0012,.0035,abs(x+.12)))*sd
-   +(1.-smoothstep(.0012,.0035,abs(x+1.08+max(0.,.62-y)*.35)))*sd*step(.45,y);
-  float handle=aa(rbox(vec2(x-.30,y-(bl-.085)),vec2(.085,.008),.008))*step(.88,rr)+aa(rbox(vec2(x+.73,y-(bl-.08)),vec2(.075,.008),.008))*step(.88,rr);
-  float hood=(1.-smoothstep(.0012,.0035,abs(y-(.95-(x-1.35)*.105))))*smoothstep(1.2,1.3,x)*step(x,2.18)*step(rr,.93)*step(.55,n0.y+.3);
-  float port=aa(rbox(vec2(x+1.92,y-.86),vec2(.06,.045),.02))*step(.9,rr)*step(0.,p.z);
+  float bl=1.02-.035*x,gh=y-bl;
+  float sideS=smoothstep(.80,.88,rr),topS=1.-smoothstep(.74,.82,rr);
+  /* camlar: ön cam, yan camlar, arka cam (gövde renkli tavan ve direkler) */
+  float xA=1.20-(y-1.07)*1.74;
+  float sideW=min(min(gh-.035,dTop-.085),min(xA-.10-x,x+1.80-gh*.80));
+  float win=aa(sideW)*sideS;
+  float wsh=aa(min(min(x-.42,1.215-x),(.80-rr)*.5))*step(.4,n0.y+.6);
+  float rwin=aa(min(min(-1.62-x,x+2.19),(.86-rr)*.5));
+  float glass=max(win,max(wsh,rwin));
+  float wframe=aa(sideW+.014)*(1.-aa(sideW))*sideS;
+  float bpil=aa(min(x+.17,-.04-x))*win;
+  float cpil=aa(min(x+1.30,-1.24-x))*win;
+  /* ön: ince farlar, kapalı panel, alt ızgara */
+  float fF=smoothstep(-.10,.25,n0.x)*step(1.85,x);
+  float ly=.775-.03*smoothstep(.45,.88,ax);
+  float lamp=aa(min(min(.030-abs(y-ly),ax-.40),.885-ax))*step(1.75,x)*smoothstep(-.35,.05,n0.x);
+  float drl=(1.-smoothstep(.003,.0065,abs(y-(ly+.018))))*lamp;
+  float panel=aa(min(.024-abs(y-.775),.42-ax))*fF;
+  float bar=(1.-smoothstep(.0025,.005,abs(y-.797)))*fF*step(ax,.42);
+  float gw=.50-.10*(y-.32)/.20;
+  float grille=aa(min(min(.10-abs(y-.43),gw-ax),.0+1.))*fF;
+  float curt=aa(rbox(vec2(ax-.74,y-.46),vec2(.05,.085),.025))*step(1.95,x)*smoothstep(-.2,.2,n0.x);
+  float skid=aa(rbox(vec2(ax,y-.265),vec2(.40,.028),.02))*fF;
+  float lipF=aa(.235-y)*step(1.9,x);
+  /* arka: köşe stopları + ince şerit */
+  float rF=smoothstep(-.10,.25,-n0.x)*step(x,-1.95);
+  float ty=1.035+.02*smoothstep(.45,.9,ax);
+  float tlamp=aa(min(min(.036-abs(y-ty),ax-.42),-2.0-x+(ax-.42)*.0))*step(x,-1.80);
+  float tbar=aa(min(.009-abs(y-1.045),.44-ax))*rF;
+  float tl=max(tlamp,tbar);
+  float plate=aa(rbox(vec2(ax,y-.80),vec2(.235,.058),.008))*rF;
+  float diff=aa(.43-y)*step(x,-1.90);
+  float hatch=(1.-smoothstep(.0015,.004,abs(y-.66)))*rF*step(ax,.75);
+  float spoiler=aa(min(-2.12-x,x+2.27))*step(.3,n0.y)*step(.95,y);
+  /* yan: kaplamalar, kapı çizgileri, kollar */
+  float clad=aa(.30-y)*step(-2.05,x)*step(x,2.0);
+  float dA=length(vec2(x-(x>0.?1.40:-1.45),y-.36));
+  float flare=aa(min(.468-dA,dA-.405))*step(.20,y)*step(.6,rr);
+  float sd=step(.86,rr)*step(.30,y)*step(y,bl-.006);
+  float seam=(1.-smoothstep(.0012,.0035,abs(x-1.05+(y-.6)*.12)))*sd+(1.-smoothstep(.0012,.0035,abs(x+.11)))*sd
+   +(1.-smoothstep(.0012,.0035,abs(x+1.18+max(0.,.72-y)*.45)))*sd;
+  float handle=aa(rbox(vec2(x-.28,y-(bl-.10)),vec2(.085,.012),.010))*step(.9,rr)+aa(rbox(vec2(x+.88,y-(bl-.095)),vec2(.08,.012),.010))*step(.9,rr);
+  float hood=(1.-smoothstep(.0012,.0035,abs(y-(.97-(x-1.40)*.12))))*smoothstep(1.32,1.42,x)*step(x,2.2)*step(rr,.92)*step(.55,n0.y+.3);
+  float rail=aa(min(min(.025-abs(rr-.62),x+1.55),.35-x))*step(.5,n0.y)*step(.06,dTop+.06)*(1.-glass);
   /* birleşim */
   vec3 pc=paint*(amb*.50+ndl*.72)*ao*mix(.86,1.,smoothstep(-.2,.6,n.y));
   vec3 ps=vec3(pow(max(dot(n,h),0.),shin)*spec*ndl);
   vec3 pr=E*(refl*.85+.05)+E*paint*met;
   vec3 C=pc+ps+pr;
-  vec3 trimC=vec3(.03)*(amb*.7+ndl*.5)*ao+E*(.03+.22*F0)+vec3(pow(max(dot(n,h),0.),30.)*.05*ndl);
+  vec3 trimC=vec3(.03)*(amb*.7+ndl*.5)*ao+E*(.03+.20*F0)+vec3(pow(max(dot(n,h),0.),30.)*.05*ndl);
   vec3 gloss=vec3(.010)*(amb+ndl)+E*(.05+.95*F0)*.9+vec3(pow(max(dot(n,h),0.),200.)*ndl);
-  vec3 glassC=vec3(.008,.011,.015)+E*(.06+.94*F0)*.95+vec3(pow(max(dot(n,h),0.),300.)*1.2*ndl);
-  vec3 lensC=vec3(.012)+E*(.10+.8*F0)*.7;
-  C=mix(C,trimC,max(max(clad,diff),lipF));
-  C=mix(C,trimC*.7,max(intake,curt));
-  C=mix(C,gloss,max(frame,max(handle*.85,sens)));
-  C=mix(C,vec3(.6,.62,.65)*(amb*.5+ndl*.5),port*.5);
+  vec3 glassC=vec3(.006,.008,.011)+E*(.05+.92*F0)*.85+vec3(pow(max(dot(n,h),0.),300.)*1.2*ndl);
+  vec3 lensC=vec3(.03)+E*(.15+.8*F0)*.8;
+  vec3 silver=vec3(.55,.56,.58)*(amb*.6+ndl*.5)+E*(.2+.6*F0)*.6;
+  C=mix(C,trimC,max(max(clad,diff),max(lipF,flare)));
+  C=mix(C,silver,skid);
+  C=mix(C,trimC*.8,curt);
+  if(grille>0.){float hx=fract(ax/.028+fract(y/.024)*.5),hy=fract(y/.024);float cell=step(.18,hx)*step(.2,hy);C=mix(C,mix(gloss,vec3(.005),cell*.85),grille);}
+  C=mix(C,gloss,max(max(panel,handle*.85),max(wframe,rail*.8)));
+  C=mix(C,gloss*.9,spoiler*.0);
   C=mix(C,lensC,lamp);
-  C+=vec3(.92,.96,1.)*max(drl,bar)*(1.3+1.4*uLights);
+  C+=vec3(.92,.96,1.)*max(drl,bar*.9)*(1.2+1.4*uLights);
   vec3 tlc=vec3(.22,.008,.01)+E*(.05+.7*F0)*.5+vec3(1.,.04,.03)*(.25+.35*uLights+1.6*uBrake);
   C=mix(C,tlc,tl);
   C=mix(C,vec3(.82,.83,.84)*(amb*.6+ndl*.6)+E*.05,plate*.95);
-  C*=1.-.72*max(seam,duck*.6);
-  vec3 G=mix(glassC,gloss*1.1,pil*.6);G*=1.-.6*pilE;
+  C*=1.-.72*max(max(seam,hood),hatch);
+  vec3 G=mix(glassC,gloss,max(bpil,cpil));
   C=mix(C,G,glass);
   col=C;
- }else if(uKind<1.5){/* jant: 19" aero */
+ }else if(uKind<1.5){/* jant: 19" çift kollu */
   vec2 q=vO.xy/1.17;float rr=length(q),a=atan(q.y,q.x);
-  float k=fract(a*10./6.28318+rr*3.2);
-  float slot=smoothstep(.02,.07,k)*(1.-smoothstep(.36,.41,k))*smoothstep(.088,.098,rr)*(1.-smoothstep(.163,.173,rr));
-  float m=1.-slot;m=mix(m,.75,uBlur);
-  float ring=smoothstep(.172,.178,rr)*(1.-smoothstep(.198,.204,rr));
-  vec3 face=mix(vec3(.07,.072,.078),vec3(.55,.56,.58),.12+.88*ring);
-  vec3 metal=face*(amb*.55+ndl*.6)+E*(.06+.6*F0)*.6+vec3(pow(max(dot(n,h),0.),80.)*.6*ndl);
+  float sp=0.;for(int i=0;i<10;i++){float a0=float(i)*.62832+(mod(float(i),2.)<.5?.07:-.07);vec2 d=vec2(cos(a0),sin(a0));float t=dot(q,d);vec2 pr=q-d*t;
+   float w=mix(.013,.009,clamp((t-.05)/.14,0.,1.));sp=max(sp,step(.0,t)*(1.-smoothstep(w-.003,w+.003,length(pr)))*step(t,.19));}
+  float hub=1.-smoothstep(.055,.061,rr),lipm=smoothstep(.180,.186,rr);
+  float m=max(max(sp,hub),lipm);m=mix(m,.55,uBlur);
+  vec3 face=mix(vec3(.62,.63,.65),vec3(.20,.21,.22),step(.186,rr)*.0);
+  vec3 metal=face*(amb*.5+ndl*.6)+E*(.25+.6*F0)*.7+vec3(pow(max(dot(n,h),0.),90.)*.7*ndl);
   vec3 hole=vec3(.02)*(amb+ndl*.3);
+  float disc=smoothstep(.07,.075,rr)*(1.-smoothstep(.15,.16,rr));hole+=vec3(.05)*disc*(amb+ndl*.4);
   col=mix(hole,metal,m);
-  if(rr<.03)col=vec3(.05)+E*.25*F0;
+  if(rr<.025)col=vec3(.04)+E*.25*F0;
   if(vO.z<.03)col=vec3(.02);
  }else if(uKind<2.5){/* lastik */
   float sw=smoothstep(.33,.305,vF.x);
@@ -1532,7 +1546,7 @@ api.frame=(inp)=>{
  // teşhis işareti
  if(st.mode==='diag'&&inp.mil!=null){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
   const pulse=.5+.5*Math.sin(now*.004),c=inp.mil?[1,.18,.15]:[.15,.9,.5];
-  for(const[r,al]of[[.42,.22],[.30,.30]]){gl.uniformMatrix4fv(u.uM,false,chain(BODY,M.tr(1.75,.86,0),M.sc(r*1.3,r*.7,r*1.6)));
+  for(const[r,al]of[[.42,.22],[.30,.30]]){gl.uniformMatrix4fv(u.uM,false,chain(BODY,M.tr(1.70,.98,0),M.sc(r*1.3,r*.7,r*1.6)));
    setMat(u,{col:[0,0,0],spec:0,shin:1,env:0,emis:c,a:al*(.6+.4*pulse)});bind(MARK);gl.drawArrays(gl.TRIANGLES,0,MARK.count)}
   gl.depthMask(true);gl.disable(gl.BLEND)}
  // hız çizgileri
@@ -1645,7 +1659,7 @@ function exportText(name,text,mime){
 
 /* ===== PDF: sayfalar tuvalde çizilir (Türkçe karakterler sorunsuz), JPEG olarak PDF'e gömülür ===== */
 const PDF=(()=>{
-const PW=1240,PH=1754,M=80;const C={ink:'#171a20',mute:'#5c5e62',line:'#e3e5e8',acc:'#3e6ae1',acc2:'#e0602b',ok:'#1f9d55',warn:'#d98a00',bad:'#d64545',soft:'#f2f3f5'};
+const PW=1240,PH=1754,M=80;const C={ink:'#171a20',mute:'#5c5e62',line:'#e3e5e8',acc:'#3e6ae1',acc2:'#e0602b',ok:'#1f9d55',warn:'#c2410c',bad:'#d64545',soft:'#f2f3f5'};
 const FONT='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
 function page(){const c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);x.textBaseline='alphabetic';return{c,x,y:M}}
 const font=(x,sz,w)=>{x.font=(w||400)+' '+sz+'px '+FONT};
@@ -2515,10 +2529,10 @@ function frame(t){if(S.on)bbTick(performance.now());Car3D.frame({spd:S.on?S.vals
 requestAnimationFrame(frame);
 /* Araç rengi */
 const PAINTS=[['#e8eaed','Beyaz'],['#15171b','Siyah'],['#a9b0b8','Gümüş'],['#5d646d','Koyu gri'],['#b3121b','Kırmızı'],['#1d4e9e','Mavi'],['#7d8f3a','Yeşil'],['#c8a96a','Bej']];
-if(!set.paint)set.paint=PAINTS[0][0];Car3D.setPaint(set.paint);
+if(!set.paint||(set.paint==='#e8eaed'&&!set.paintU))set.paint='#5d646d';Car3D.setPaint(set.paint);
 $('paints').innerHTML=PAINTS.map(([c,n])=>'<button style="background:'+c+'" title="'+n+'" aria-label="'+n+'" aria-pressed="'+(c===set.paint)+'" data-c="'+c+'"></button>').join('')+
  '<label class="btn" style="display:inline-flex;align-items:center;gap:8px">Özel<input type="color" id="paintC" value="'+set.paint+'" style="width:32px;height:28px;border:0;background:none;padding:0"></label>';
-function setPaint(c){set.paint=c;saveSet();Car3D.setPaint(c);$('paints').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)))}
+function setPaint(c){set.paint=c;set.paintU=1;saveSet();Car3D.setPaint(c);$('paints').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===c)))}
 $('paints').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)setPaint(b.dataset.c)};
 $('paintC').oninput=e=>setPaint(e.target.value);
 
@@ -3160,7 +3174,7 @@ function drawRadar(rep){const[x,w,h]=cv('rRadar');const ids=CATS.filter(([id])=>
  ids.forEach(([id],i)=>{const[a,b]=pt(i,rep.score[id]);x.fillStyle=acc;x.beginPath();x.arc(a,b,3.5,0,7);x.fill()});
  x.font='12.5px Barlow,sans-serif';x.fillStyle=css('--ink');ids.forEach(([id,,,,nm],i)=>{const[a,b]=pt(i,118);const c=Math.cos(ang(i));x.textAlign=Math.abs(c)<.2?'center':c>0?'left':'right';
   x.fillText(window.__tr?window.__tr(nm):nm,a,b+4)})}
-function repText(rep){const s=rep.score,em=v=>v==null?'⚪':v>=80?'🟢':v>=60?'🟡':'🔴';const L=[];
+function repText(rep){const s=rep.score,em=v=>v==null?'⚪':v>=80?'🟢':v>=60?'🟠':'🔴';const L=[];
  L.push('🚗 DİNAMİK ÖN KONTROL RAPORU','━━━━━━━━━━━━━━━━━━━━');
  L.push('▪️ Araç: '+carName(rep.car));if(carMeta(rep.car))L.push('▪️ Bilgi: '+carMeta(rep.car));
  L.push('▪️ Tarih: '+new Date(rep.date).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'}));
