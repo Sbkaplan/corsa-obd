@@ -218,13 +218,25 @@ public class MainActivity extends Activity {
         /** CSV / JSON / günlük dosyalarını İndirilenler klasörüne yazar. */
         @JavascriptInterface
         public String saveFile(String name, String text) {
+            return saveBytes(name, text.getBytes(StandardCharsets.UTF_8));
+        }
+
+        @JavascriptInterface
+        public String saveBase64(String name, String b64) {
             try {
-                byte[] data = text.getBytes(StandardCharsets.UTF_8);
+                return saveBytes(name, android.util.Base64.decode(b64, android.util.Base64.DEFAULT));
+            } catch (Exception e) {
+                return "HATA: " + e.getMessage();
+            }
+        }
+
+        private String saveBytes(String name, byte[] data) {
+            try {
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();
                     v.put(MediaStore.Downloads.DISPLAY_NAME, name);
                     v.put(MediaStore.Downloads.MIME_TYPE,
-                            name.endsWith(".csv") ? "text/csv" : name.endsWith(".json") ? "application/json" : "text/plain");
+                            name.endsWith(".csv") ? "text/csv" : name.endsWith(".json") ? "application/json" : name.endsWith(".pdf") ? "application/pdf" : name.endsWith(".html") ? "text/html" : "text/plain");
                     Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                     try (OutputStream o = getContentResolver().openOutputStream(u)) { o.write(data); }
                     return "İndirilenler/" + name;
