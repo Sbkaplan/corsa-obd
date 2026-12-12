@@ -30,7 +30,7 @@
  --ok:light-dark(#08875d,#34d07c);--warn:light-dark(#b4440c,#f2711c);--bad:light-dark(#cf1f2c,#ff4d5a);
  --c1:light-dark(#e0482b,#ff6a3d);--c2:light-dark(#1f6fd1,#56a8ff);--c3:light-dark(#08875d,#34d07c);--c4:light-dark(#8a46cc,#c08bff);
  --r:18px;--top:52px;--dock:66px;--pad:12px;
- --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--fab:30px}/* güvenli alanlar (çentik / jest çubuğu) + ortadaki yükseltilmiş düğmenin rıhtımdan taşması */
+ --sat:max(env(safe-area-inset-top,0px),var(--sat,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--sab,0px));--fab:30px}/* güvenli alanlar (çentik / jest çubuğu) + ortadaki yükseltilmiş düğmenin rıhtımdan taşması */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
