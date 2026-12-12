@@ -50,3 +50,120 @@ Android 15+ (targetSdk 36) uygulamayı kenardan kenara çizer; WebView `env(safe
 - Tam ekran temada (araç multimedya ekranı, gizli çubuklar) hepsi `0px` gelir.
 - Tarayıcıda / iPhone'da bu değişkenler tanımsızdır.
 - **index.html bunları env() yedeği olarak kullanmalı:** `padding-top: max(env(safe-area-inset-top), var(--sat,0px))` (alt için `env(safe-area-inset-bottom)` + `--sab`, sol/sağ için `--sal`/`--sar`).
+
+## Faturalandırma (P1)
+
+Google Play Faturalandırma (uygulama içi satın alma). Java: `android/app/src/main/java/app/corsaobd/BillingBridge.java`, kütüphane `com.android.billingclient:billing:9.1.0` (`com.android.vending.BILLING` izni kütüphaneyle gelir). **Ürün kimlikleri Java'da sabit değildir; JS verir.**
+
+### Ürün türleri (`type` parametresi)
+
+| type | Play Console'daki karşılığı | Java ne yapar |
+|---|---|---|
+| `inapp` | Tek seferlik ürün, **kalıcı kilit** (ör. `premium_omur_boyu`) | Satın alınınca **otomatik onaylar** (acknowledge) |
+| `consumable` | Tek seferlik ürün, **tüketilebilir** (ör. `on_kontrol_raporu`) | Onaylamaz; JS içeriği verip `billingConsume(token)` çağırır (consume = onay) |
+| `subs` | Abonelik (şimdilik yok) | Otomatik onaylar; ilk teklifin `offerToken`ı ile satın alır |
+
+- Play'de tüketilebilir/kalıcı ayrımı yoktur; ikisi de "tek seferlik ürün"dür. Ayrımı uygulama yapar. Java bunu bilmek için tüketilebilir kimlikleri kalıcı olarak saklar (SharedPreferences): `type:"consumable"` ile çağrılan her kimlik ya da `billingSetConsumables(...)` listesi.
+- **Önemli:** uygulama açılır açılmaz (ilk satın alımdan önce) `billingSetConsumables('["on_kontrol_raporu"]')` çağırın. Aksi halde bilinmeyen kimlik **kalıcı** sayılır ve otomatik onaylanır (onaylı ürün yine tüketilebilir, ama `ack:true` gelir).
+
+### Metotlar
+
+| Metot | Dönüş | Açıklama |
+|---|---|---|
+| `billingReady()` | `"true"` / `"false"` | Play Faturalandırma bağlı mı. Play Store olmayan cihazda (ör. araç multimedya ekranı) hep `false` |
+| `billingSetConsumables(jsonIds)` | — | Tüketilebilir kimlikler, ör. `'["on_kontrol_raporu"]'` (kalıcı kaydedilir, listeyi tümden değiştirir) |
+| `billingProducts(jsonIds, type)` | — (async) | Ürün bilgileri → `billing-products`. `jsonIds`: `'["a","b"]'` (tek kimlik / virgüllü liste de olur). `type`: `inapp` \| `consumable` \| `subs` |
+| `billingBuy(id, type)` | — (async) | Google Play satın alma penceresini açar → `billing-purchased` / `billing-cancelled` / `billing-pending` / `billing-error` |
+| `billingConsume(token)` | — (async) | Tüketilebilir ürünü tüketir → `billing-consumed` / `billing-error` |
+| `billingOwned()` | — (async) | Sahip olunan (iade edilmemiş) satın alımlar → `billing-owned` |
+
+Bağlı değilken çağrılan metotlar kuyruğa alınır, bağlanınca çalışır; bağlanamazsa `billing-error` (`op:"connect"`) gelir.
+
+### Olaylar (`AndroidOBD_onEvent(type, msg)`; msg JSON string)
+
+| type | msg |
+|---|---|
+| `billing-ready` | `"true"` / `"false"` — bağlantı durumu değişti (sayfa yüklenince de bir kez gelir) |
+| `billing-products` | `[{"id","type","title","name","description","price","priceMicros","currency"}]` — `price` biçimli (ör. `"₺49,99"`), `priceMicros` 1/1.000.000 birim (49,99 TL = `49990000`). Abonelikte ek `period` (ör. `P1M`). Bulunamayan kimlikler listede yer almaz |
+| `billing-purchased` | `{"id","ids","token","orderId","state":"purchased","ack","type","time","quantity"}` — `ack:true` onaylandı (kalıcı/abonelik); tüketilebilirde `ack:false` (JS consume edecek) |
+| `billing-pending` | `{"id","token"}` — ödeme bekliyor (nakit/yerel ödeme). **İçeriği verme**; tamamlanınca `billing-purchased` gelir (uygulama kapalıysa sonraki açılışta) |
+| `billing-cancelled` | ürün kimliği — kullanıcı vazgeçti |
+| `billing-consumed` | `{"id","token"}` |
+| `billing-owned` | `[{…billing-purchased alanları…}]` (`state` `purchased` ya da `pending`) |
+| `billing-unconsumed` | `{"id","token","ageMinutes"}` — tüketilebilir ürün **1 saattir** tüketilmedi (uygulama açıkken; oturum başına token başına bir kez). JS içeriği verip `billingConsume` çağırmalı |
+| `billing-error` | `{"op","code","message","id?","token?","debug?"}` — `op`: `connect` \| `products` \| `buy` \| `consume` \| `owned` \| `acknowledge`; `message` Türkçe, kullanıcıya gösterilebilir; `code` Play `BillingResponseCode` |
+
+Notlar:
+- **Açılışta ve her geri dönüşte (`onResume`)** Java bekleyen/onaylanmamış satın alımları sorgular: onaylanmamış kalıcı ürünleri onaylayıp `billing-purchased` (`ack:true`), tüketilmemiş tüketilebilirleri `billing-purchased` (`ack:false`), bekleyenleri `billing-pending` olarak **yeniden** gönderir. İlk sorgu sayfa yüklendikten sonra yapılır (olay kaybolmasın). Uygulama açıkken 15 dk'da bir tekrarlanır.
+- Aynı token birden çok kez gelebilir: **JS `token`a göre tekilleştirmeli** (ör. açılmış raporların token listesi `localStorage`'da).
+- "Zaten sahipsiniz" (kod 7) durumunda Java mevcut satın alımı bulup `billing-purchased` olarak yeniden gönderir (tüketilmemiş rapor ya da önceden alınmış premium geri gelir).
+- 3 gün içinde onaylanmayan/tüketilmeyen satın alımı Google **otomatik iade eder**. Kalıcı ürünü Java onaylar; tüketilebiliri JS consume etmezse iade olur.
+- Bağlantı koparsa Java üstel geri çekilmeyle yeniden bağlanır (1, 2, 4 … en çok 60 sn, 8 deneme; sonra bir sonraki `onResume`'da yeniden). `BILLING_UNAVAILABLE` (Play yok/oturum yok) gelirse tekrar denemez.
+- Satın alma yalnızca Android uygulamasında vardır: tarayıcı/iPhone'da `window.AndroidOBD?.billingReady` yoktur → JS satın alma düğmesini gizlemeli ya da "yalnızca Android uygulamasında" demeli.
+
+### Örnek JS akışı (ön kontrol raporu)
+
+```js
+const B = window.AndroidOBD;
+const RAPOR = 'on_kontrol_raporu', PREMIUM = 'premium_omur_boyu';
+const acilan = new Set(JSON.parse(localStorage.getItem('iap_tokens') || '[]'));
+
+if (B && B.billingReady) {
+  B.billingSetConsumables(JSON.stringify([RAPOR]));          // 1) önce sınıflandır
+}
+
+const eski = window.AndroidOBD_onEvent;
+window.AndroidOBD_onEvent = function (type, msg) {
+  if (!type.startsWith('billing-')) return eski && eski(type, msg);
+  const d = /^[\[{]/.test(msg || '') ? JSON.parse(msg) : msg;
+  switch (type) {
+    case 'billing-ready':
+      if (d === 'true') {                                     // 2) fiyatları getir
+        B.billingProducts(JSON.stringify([RAPOR]), 'consumable');
+        B.billingProducts(JSON.stringify([PREMIUM]), 'inapp');
+      }
+      break;
+    case 'billing-products':
+      d.forEach(p => fiyatGoster(p.id, p.price));             // 3) "Raporu al – ₺49,99"
+      break;
+    case 'billing-purchased':
+      if (acilan.has(d.token)) { if (d.type === 'consumable') B.billingConsume(d.token); break; }
+      if (d.id === PREMIUM) premiumAc();                      // ack:true gelir
+      if (d.id === RAPOR) {
+        raporuAc();                                           // 5) içeriği ver
+        acilan.add(d.token); localStorage.setItem('iap_tokens', JSON.stringify([...acilan]));
+        B.billingConsume(d.token);                            // 6) tüket (= onay); yeniden alınabilir olur
+      }
+      break;
+    case 'billing-unconsumed': raporuAc(); B.billingConsume(d.token); break;
+    case 'billing-pending':   bilgi('Ödemeniz onay bekliyor. Tamamlanınca rapor açılacak.'); break;
+    case 'billing-cancelled': break;
+    case 'billing-consumed':  break;
+    case 'billing-error':     bilgi(d.message); break;
+  }
+};
+
+// 4) kullanıcı "Raporu al" düğmesine bastı:
+function raporSatinAl() { B.billingBuy(RAPOR, 'consumable'); }
+```
+
+Raporu açıp consume etmeden uygulama kapanırsa: sonraki açılışta aynı token `billing-purchased` ile yeniden gelir; `acilan` listesinde olduğu için JS yalnızca consume eder (rapor iki kez verilmez, kullanıcı da parasını kaybetmez). Premium durumu `billingOwned()` ile her açılışta doğrulanabilir (iade edilmişse listede olmaz → kilidi kapat).
+
+### Test notları
+
+- Satın alma, **Play Console'da ürünler oluşturulup etkinleştirilmeden** ve uygulama Play'e yüklenmeden çalışmaz (`billing-products` boş liste ya da `ITEM_UNAVAILABLE`/`DEVELOPER_ERROR`).
+- Uygulamanın **en az bir sürümü bir test kanalına (iç test yeterli) yüklenmiş** olmalı; ürün sayfası ancak AAB'de BILLING izni görülünce açılır. Gerçek kullanıcı denemesi için uygulama Play'den (iç test bağlantısıyla) yüklenmelidir; `applicationId` (`app.corsaobd`) ve sürüm kodu Play'dekiyle uyumlu olmalı.
+- **Lisans test kullanıcıları** (Play Console → Ayarlar → Lisans testi) gerçek para ödemeden test kartlarıyla alır: "Her zaman onaylanan test kartı", "Her zaman reddedilen test kartı", "Yavaş test kartı (birkaç dk sonra onaylanır/reddedilir)" → PENDING akışı bununla denenir. Google'a göre lisans test kullanıcıları imzası farklı (debug, yandan yüklenmiş) derlemelerde de satın alabilir; yine de ilk denemeyi iç test kanalından yapın.
+- Geliştirici hesabının sahibi kendi ürününü satın alamaz: testi **başka bir Google hesabıyla** (lisans test kullanıcısı) yapın.
+- Test satın alımları ~3 gün sonra (onaylanmazsa birkaç dakikada) iade edilir; kalıcı ürünü sıfırlamak için Play Console → Sipariş yönetimi → iade.
+- Araç multimedya ekranında (Play Store yoksa) `billingReady()` hep `false`'tur; satın alma düğmesi gizlenmeli.
+- Hata kodlarını cihazsız denemek için: Play Billing Lab (lisans test kullanıcısı gerekir).
+
+### Güvenlik: sunucu doğrulaması yok (risk)
+
+- Sunucumuz olmadığı için satın alma **yalnızca cihazda** doğrulanıyor. Köklü (root) cihazlarda sahte satın alma araçları (Lucky Patcher vb.) `billing-purchased` olayını taklit edebilir veya WebView'e doğrudan `AndroidOBD_onEvent('billing-purchased', …)` çağrısı enjekte edebilir → premium/rapor ücretsiz açılabilir.
+- Risk şu an kabul edilebilir: içerik cihazda üretiliyor, kayıp yalnızca gelir kaybı; kullanıcı verisine zarar yok.
+- İleride önerilen:
+  1. **Sunucu doğrulaması:** küçük bir uç nokta (ör. Cloud Run/Firebase Functions) `purchases.products.get` (Google Play Developer API) ile `token`ı doğrular, onaylar/tüketir; JS içeriği sunucunun "geçerli" yanıtından sonra açar. Gerçek zamanlı geliştirici bildirimleri (RTDN) ile iadeler yakalanır.
+  2. **Play Integrity API:** uygulama/cihaz bütünlüğü kararını sunucuda doğrulamak (sahte/değiştirilmiş APK'yı ayırt eder).
+  3. Ara çözüm (sunucusuz, zayıf): Play Console'daki lisans anahtarıyla `Purchase.getOriginalJson()` imzasını cihazda doğrulamak — köklü cihazlarda atlatılabilir.

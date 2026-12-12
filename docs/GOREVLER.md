@@ -40,4 +40,5 @@ Durum: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti · ⛔ engelli (sebep yaz) ·
 | B3 | Sayfa alt boşluğu: ortadaki yükseltilmiş düğme + güvenli alan (`viewport-fit=cover`, `env(safe-area-inset-*)`) | uygulama-gelistirici | ✅ 390×844 ve 412×915'te 7 sayfa + ekspertiz raporu; `docs/ekran/duzeltme-b3-*.png` (Android kenardan kenara: gerçek cihazda kontrol edilmeli) |
 | B4 | Ayarlar'ın altında sürüm: "Uygulama 2.1 · APK 2.1 (22)" (`appVersion()`) | uygulama-gelistirici | ✅ `docs/ekran/duzeltme-b4-surum-*.png` |
 | A2 | Android kenar boşlukları (insets) | android-gelistirici | ✅ |
+| P1 | Google Play Faturalandırma köprüsü | android-gelistirici | ✅ `BillingBridge.java` (PBL 9.1.0), `billing*` metotları + `billing-*` olayları; `docs/magaza/odeme-kurulumu.md` (Play Console adımları 👤); gerçek satın alma Play'de ürün + iç test olmadan denenemez |
 | K1–K8 | Kararlar ve hesaplar | 👤 kullanıcı | 👤 |
