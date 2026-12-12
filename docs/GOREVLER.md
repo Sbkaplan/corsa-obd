@@ -35,4 +35,8 @@ Durum: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti · ⛔ engelli (sebep yaz) ·
 | D1 | Google inceleme ekibi için adaptörsüz deneme yolu (açıkça "DEMO" etiketli) | 👤 karar: kullanıcı demo modunu yanıltıcı bulup kaldırtmıştı | 👤 |
 | A1 | `android:allowBackup` kararı (true: veriler kullanıcının Google yedeğine gider) | android-gelistirici | ⬜ |
 | C0 | Kapalı test materyalleri (rehber, form, mesajlar, takip) | magaza-hukuk | ✅ |
+| B1 | Yakıt kesme algısı tek yerde (`fuelCutEval`): rozet + anlık tüketim aynı karar; sabit hızda rozet yanmaz | uygulama-gelistirici | ✅ λ>1,5 / yakıt sistemi "açık döngü" + kapalı gaz ya da (kapalı gaz, yük<%15, ivme<-0,8, O2 fakir, 0,6 sn); `docs/ekran/duzeltme-b1-*.png` (gerçek araçta denenmedi) |
+| B2 | Kesintili kayıtta süre = veri alınan süre; raporda "Bağlantı kopması: X sn", grafikte boşluk | uygulama-gelistirici | ✅ dosya adı/PDF/HTML/CSV (`duration_s`, `elapsed_s`, `connection_lost`); `docs/ekran/duzeltme-b2-*.png` |
+| B3 | Sayfa alt boşluğu: ortadaki yükseltilmiş düğme + güvenli alan (`viewport-fit=cover`, `env(safe-area-inset-*)`) | uygulama-gelistirici | ✅ 390×844 ve 412×915'te 7 sayfa + ekspertiz raporu; `docs/ekran/duzeltme-b3-*.png` (Android kenardan kenara: gerçek cihazda kontrol edilmeli) |
+| B4 | Ayarlar'ın altında sürüm: "Uygulama 2.1 · APK 2.1 (22)" (`appVersion()`) | uygulama-gelistirici | ✅ `docs/ekran/duzeltme-b4-surum-*.png` |
 | K1–K8 | Kararlar ve hesaplar | 👤 kullanıcı | 👤 |
