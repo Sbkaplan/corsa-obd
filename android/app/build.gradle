@@ -7,6 +7,9 @@ plugins {
 def ksFile = System.getenv('ANDROID_KEYSTORE_FILE')
 def hasSigning = ksFile != null && !ksFile.isEmpty() && new File(ksFile).exists()
 
+// Play lisans anahtarı (Base64, yalnızca A-Z a-z 0-9 + / =); ortam değişkeni ya da -PplayLicenseKey=...
+def licenseKey = (System.getenv('PLAY_LICENSE_KEY') ?: (project.findProperty('playLicenseKey') ?: '')).toString().replaceAll('[^A-Za-z0-9+/=]', '')
+
 android {
     namespace 'app.corsaobd'
     compileSdk 36
@@ -15,10 +18,15 @@ android {
         applicationId "app.corsaobd"
         minSdk 23
         targetSdk 36
-        versionCode 22
-        versionName "2.1"
+        versionCode 23
+        versionName "2.2"
         // A3: Mod 04 için Java tarafında katı belirteç kontrolü. index.html armClear() bağlanınca true yapılacak.
         buildConfigField "boolean", "RO_STRICT_CLEAR", "false"
+        // Mod 04: JS armClear() sonrası Java kendi yerel onay penceresini de (AlertDialog) göstersin mi. Varsayılan kapalı.
+        buildConfigField "boolean", "RO_NATIVE_CONFIRM", "false"
+        // P0-7: Play Console > Para kazanma kurulumu > Lisanslama: Base64 RSA ortak anahtar (gizli değil).
+        // Boşsa satın alma imzası doğrulanmaz ("skipped", olayda verified:false). CI: PLAY_LICENSE_KEY ortam değişkeni.
+        buildConfigField "String", "PLAY_LICENSE_KEY", "\"" + licenseKey + "\""
     }
 
     buildFeatures {
@@ -53,6 +61,8 @@ dependencies {
     implementation 'com.github.mik3y:usb-serial-for-android:3.8.1'
     // Google Play Faturalandırma (uygulama içi satın alma); BILLING izni kütüphanenin manifestiyle gelir.
     implementation 'com.android.billingclient:billing:9.1.0'
+    // FileProvider (PDF paylaşımı: ACTION_SEND için content:// adresi)
+    implementation 'androidx.core:core:1.13.1'
     // kotlin-stdlib ile eski kotlin-stdlib-jdk7/jdk8 sınıf çakışmasını önler (aynı sürüme hizalar).
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
 }

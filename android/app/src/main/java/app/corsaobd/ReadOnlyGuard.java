@@ -100,12 +100,27 @@ final class ReadOnlyGuard {
 
     /** Belirteç geçerliyse bir sonraki "04" satırına izin verir (belirteç tüketilir). */
     synchronized boolean arm(String token) {
+        boolean ok = takeToken(token);
+        armedExp = ok ? System.currentTimeMillis() + TOKEN_MS : 0;
+        return ok;
+    }
+
+    /**
+     * Belirteci doğrular ve tüketir ama izni henüz kurmaz (RO_NATIVE_CONFIRM: önce yerel onay penceresi).
+     * Onaylanırsa {@link #armNow()} çağrılır.
+     */
+    synchronized boolean takeToken(String token) {
         long now = System.currentTimeMillis();
         boolean ok = issued != null && token != null && issued.equals(token) && now <= issuedExp;
         issued = null;
         issuedExp = 0;
-        armedExp = ok ? now + TOKEN_MS : 0;
+        armedExp = 0;
         return ok;
+    }
+
+    /** Yerel onay penceresinde "Sil" seçildi: bir sonraki "04" satırına 15 sn izin. */
+    synchronized void armNow() {
+        armedExp = System.currentTimeMillis() + TOKEN_MS;
     }
 
     /**

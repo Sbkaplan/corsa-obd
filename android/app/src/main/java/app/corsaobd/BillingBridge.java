@@ -52,6 +52,9 @@ final class BillingBridge implements PurchasesUpdatedListener {
 
     private static final String PREFS = "billing";
     private static final String KEY_CONSUMABLES = "consumables";
+    /** P0-7: yetkiler (token → kayıt JSON). Play sorgusu başarılı olunca baştan kurulur; çevrimdışıyken son bilinen. */
+    private static final String KEY_ENTITLEMENTS = "entitlements";
+    private static final String KEY_ENT_CHECKED = "entitlementsChecked";
     private static final long UNCONSUMED_WARN_MS = 60L * 60L * 1000L;   // 1 saat
     private static final long CHECK_EVERY_MS = 15L * 60L * 1000L;       // uygulama açıkken 15 dk'da bir
     private static final long BACKOFF_FIRST_MS = 1000L;
@@ -63,6 +66,8 @@ final class BillingBridge implements PurchasesUpdatedListener {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final SharedPreferences prefs;
     private final BillingClient client;
+    private final PurchaseVerifier verifier = new PurchaseVerifier(BuildConfig.PLAY_LICENSE_KEY);
+    private final Object entLock = new Object();
 
     private final Map<String, ProductDetails> details = new ConcurrentHashMap<>();
     /** token → ürün kimliği (consume sonucunda id göndermek için). */
@@ -288,6 +293,7 @@ final class BillingBridge implements PurchasesUpdatedListener {
                     String id = tokenIds.get(token);
                     if (r.getResponseCode() == BillingResponseCode.OK) {
                         warned.remove(token);
+                        removeEntitlement(token);
                         try {
                             JSONObject o = new JSONObject();
                             o.put("id", id == null ? "" : id);
@@ -307,6 +313,7 @@ final class BillingBridge implements PurchasesUpdatedListener {
                 error("owned", r.getResponseCode(), null, null, r);
                 return;
             }
+            rebuildEntitlements(all);
             JSONArray arr = new JSONArray();
             for (Object[] e : all) {
                 try { arr.put(purchaseJson((Purchase) e[0], (String) e[1])); } catch (Exception ignored) { }
@@ -374,6 +381,18 @@ final class BillingBridge implements PurchasesUpdatedListener {
         }
         if (st != Purchase.PurchaseState.PURCHASED) return;
 
+        // P0-7: imza doğrulaması. Başarısızsa: onaylanmaz/tüketilmez (Google 3 günde iade eder), yetki verilmez.
+        if (PurchaseVerifier.FAILED.equals(verifyOf(p))) {
+            // Oturum başına token başına bir kez bildir (15 dk'lık yenilemede tekrar tekrar uyarmasın).
+            if (fresh || warned.add("verify:" + p.getPurchaseToken())) {
+                android.util.Log.w("satin-alma", "İmza doğrulanamadı: " + id + " " + p.getOrderId());
+                emitPurchased(p, pt, p.isAcknowledged());
+                error("verify", BillingResponseCode.ERROR, id, p.getPurchaseToken(), null);
+            }
+            return;
+        }
+        recordEntitlement(p, pt);
+
         boolean consumable = ProductType.INAPP.equals(pt) && isConsumable(id);
         if (consumable) {
             // Onaylama yok: JS içeriği verip billingConsume çağırır (consume = onay).
@@ -424,8 +443,108 @@ final class BillingBridge implements PurchasesUpdatedListener {
     private void refresh() {
         queryAll((r, all) -> {
             if (r.getResponseCode() != BillingResponseCode.OK) return;
+            rebuildEntitlements(all);
             for (Object[] e : all) handle((Purchase) e[0], (String) e[1], false);
         });
+    }
+
+    // ------------------------------------------------------------ yetkiler (P0-7)
+
+    private String verifyOf(Purchase p) {
+        return verifier.verify(p.getOriginalJson(), p.getSignature());
+    }
+
+    private JSONObject loadEnt() {
+        try {
+            return new JSONObject(prefs.getString(KEY_ENTITLEMENTS, "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
+        }
+    }
+
+    private JSONObject entRecord(Purchase p, String pt) throws Exception {
+        String id = firstId(p);
+        JSONObject o = new JSONObject();
+        o.put("id", id);
+        o.put("ids", new JSONArray(p.getProducts()));
+        o.put("token", p.getPurchaseToken());
+        o.put("orderId", p.getOrderId() == null ? "" : p.getOrderId());
+        o.put("type", ProductType.SUBS.equals(pt) ? "subs" : isConsumable(id) ? "consumable" : "inapp");
+        o.put("time", p.getPurchaseTime());
+        String v = verifyOf(p);
+        o.put("verified", PurchaseVerifier.OK.equals(v));
+        o.put("verify", v);
+        return o;
+    }
+
+    /** Satın alınmış (PURCHASED) ve imzası "failed" olmayan satın alımı kaydeder. */
+    private void recordEntitlement(Purchase p, String pt) {
+        synchronized (entLock) {
+            try {
+                JSONObject all = loadEnt();
+                all.put(p.getPurchaseToken(), entRecord(p, pt));
+                prefs.edit().putString(KEY_ENTITLEMENTS, all.toString()).apply();
+            } catch (Exception ignored) { }
+        }
+    }
+
+    private void removeEntitlement(String token) {
+        synchronized (entLock) {
+            JSONObject all = loadEnt();
+            if (all.remove(token) != null) prefs.edit().putString(KEY_ENTITLEMENTS, all.toString()).apply();
+        }
+    }
+
+    /** Play'in güncel listesi esastır: iade edilen / tüketilen satın alımlar buradan düşer. */
+    private void rebuildEntitlements(List<Object[]> purchases) {
+        synchronized (entLock) {
+            JSONObject all = new JSONObject();
+            for (Object[] e : purchases) {
+                Purchase p = (Purchase) e[0];
+                if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
+                if (PurchaseVerifier.FAILED.equals(verifyOf(p))) continue;
+                try { all.put(p.getPurchaseToken(), entRecord(p, (String) e[1])); } catch (Exception ignored) { }
+            }
+            prefs.edit().putString(KEY_ENTITLEMENTS, all.toString())
+                    .putLong(KEY_ENT_CHECKED, System.currentTimeMillis()).apply();
+        }
+    }
+
+    /**
+     * JS için yetki özeti (eşzamanlı):
+     * {"owned":["premium_omur_boyu"],"unconsumed":[{…}],"purchases":[{…}],"verifyKey":true,"checked":ms,"ready":true}
+     * owned: kalıcı (inapp) ve abonelik kimlikleri; unconsumed: tüketilmemiş tüketilebilir satın alımlar.
+     */
+    String entitlements() {
+        try {
+            JSONObject all;
+            synchronized (entLock) { all = loadEnt(); }
+            JSONArray owned = new JSONArray(), unconsumed = new JSONArray(), purchases = new JSONArray();
+            Set<String> seen = new HashSet<>();
+            JSONArray keys = all.names();
+            if (keys != null) {
+                for (int i = 0; i < keys.length(); i++) {
+                    JSONObject r = all.optJSONObject(keys.optString(i));
+                    if (r == null) continue;
+                    // Tür kaydedildikten sonra değişmiş olabilir (billingSetConsumables): güncel sınıflandırma.
+                    String id = r.optString("id");
+                    if (!"subs".equals(r.optString("type"))) r.put("type", isConsumable(id) ? "consumable" : "inapp");
+                    purchases.put(r);
+                    if ("consumable".equals(r.optString("type"))) unconsumed.put(r);
+                    else if (seen.add(id)) owned.put(id);
+                }
+            }
+            JSONObject o = new JSONObject();
+            o.put("owned", owned);
+            o.put("unconsumed", unconsumed);
+            o.put("purchases", purchases);
+            o.put("verifyKey", verifier.configured());
+            o.put("checked", prefs.getLong(KEY_ENT_CHECKED, 0));
+            o.put("ready", client.isReady());
+            return o.toString();
+        } catch (Exception e) {
+            return "{\"owned\":[],\"unconsumed\":[],\"purchases\":[],\"verifyKey\":false,\"checked\":0,\"ready\":false}";
+        }
     }
 
     // ------------------------------------------------------------ yardımcılar
@@ -542,6 +661,9 @@ final class BillingBridge implements PurchasesUpdatedListener {
         o.put("type", ProductType.SUBS.equals(pt) ? "subs" : isConsumable(id) ? "consumable" : "inapp");
         o.put("time", p.getPurchaseTime());
         o.put("quantity", p.getQuantity());
+        String v = verifyOf(p);
+        o.put("verified", PurchaseVerifier.OK.equals(v));
+        o.put("verify", v);
         return o;
     }
 
@@ -593,7 +715,9 @@ final class BillingBridge implements PurchasesUpdatedListener {
             o.put("code", code);
             if (id != null) o.put("id", id);
             if (token != null) o.put("token", token);
-            o.put("message", message(code));
+            o.put("message", "verify".equals(op)
+                    ? "Satın alma doğrulanamadı; içerik açılmadı. Uygulamayı Google Play'den yüklediğinizden emin olun. Ödeme alındıysa 3 gün içinde otomatik iade edilir."
+                    : message(code));
             if (r != null && r.getDebugMessage() != null && !r.getDebugMessage().isEmpty()) {
                 o.put("debug", r.getDebugMessage());
             }

@@ -57,7 +57,12 @@ jobs:
 
       - name: Debug APK ve release AAB derle
         working-directory: android
-        run: gradle --no-daemon assembleDebug bundleRelease
+        env:
+          # P0-7: Play Console lisans anahtarı (Base64 ortak anahtar). Secret yoksa boş → satın alma imzası "skipped".
+          PLAY_LICENSE_KEY: ${{ secrets.PLAY_LICENSE_KEY }}
+        run: |
+          if [ -z "$PLAY_LICENSE_KEY" ]; then echo "::notice::PLAY_LICENSE_KEY yok: satın alma imza doğrulaması atlanacak (verified:false)."; fi
+          gradle --no-daemon assembleDebug bundleRelease
 
       - name: Çıktıları adlandır
         run: |

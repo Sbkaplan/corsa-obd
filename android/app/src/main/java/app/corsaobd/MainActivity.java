@@ -2,6 +2,8 @@ package app.corsaobd;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
 import android.app.PendingIntent;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
@@ -23,7 +25,14 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.view.DisplayCutout;
 import android.view.WindowInsets;
 import android.view.WindowManager;
@@ -56,7 +65,11 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+
+import androidx.core.content.FileProvider;
 
 /**
  * Corsa OBD: arayüz assets/index.html içindeki web uygulaması.
@@ -89,7 +102,26 @@ public class MainActivity extends Activity {
     /** Google Play Faturalandırma (P1). */
     private BillingBridge billing;
     /** Salt okunur izin listesi (A3): araca giden her satır yazılmadan önce denetlenir. */
-    private final ReadOnlyGuard guard = new ReadOnlyGuard(BuildConfig.RO_STRICT_CLEAR);
+    // RO_NATIVE_CONFIRM açıkken Mod 04 her zaman katı: yerel onay atlanarak "04" yazılamasın.
+    private final ReadOnlyGuard guard = new ReadOnlyGuard(BuildConfig.RO_STRICT_CLEAR || BuildConfig.RO_NATIVE_CONFIRM);
+
+    private static final int REQ_BT = 1;
+    private static final int REQ_NOTIF = 2;
+    private static final int REQ_FILE = 3;
+
+    /** input type=file seçicisinin bekleyen geri çağrısı (onShowFileChooser). */
+    private ValueCallback<Uri[]> fileCb;
+    /** Bu oturumda bildirim izni bir kez istendi mi (fgStart). */
+    private boolean notifAsked;
+    /** WebView çökme/yeniden kurulma sayacı (kısa sürede çok çökerse döngüye girmesin). */
+    private int renderCrashes;
+    private long renderCrashWindow;
+    /** Yeniden kurulan sayfa yüklenince JS'e gönderilecek 'renderer-restarted' iletisi (null: yok). */
+    private String restartMsg;
+    /** Bağlı bağlantı türü ("bt"/"wifi"/"usb"), 'renderer-restarted' iletisi için. */
+    private volatile String linkKind = "";
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private Object backCallback;
 
     /** Son güvenli alan boşlukları (CSS px = dp): üst, alt, sol, sağ. */
     private volatile int insetT, insetB, insetL, insetR;
@@ -125,15 +157,6 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        web = new WebView(this);
-        web.setBackgroundColor(0xFF0A0D12);
-        setContentView(web);
-
-        WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
-        s.setMediaPlaybackRequiresUserGesture(false);
 
         usb = (UsbManager) getSystemService(Context.USB_SERVICE);
         IntentFilter f = new IntentFilter(ACTION_USB_PERMISSION);
@@ -146,8 +169,37 @@ public class MainActivity extends Activity {
         billing = new BillingBridge(this, (type, msg) -> js("AndroidOBD_onEvent", type, msg));
         billing.start();
 
+        createWebView();
+        registerBack();
+
+        // Uygulama USB adaptör takılınca açıldıysa, sayfa yüklendikten sonra bildir.
+        final Intent start = getIntent();
+        if (start != null && UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(start.getAction())) {
+            web.postDelayed(() -> usbAttached(start), 2500);
+        }
+    }
+
+    /** WebView'i kurar ve index.html'yi yükler. Renderer çöktüğünde de yeniden çağrılır. */
+    private void createWebView() {
+        web = new WebView(this);
+        web.setBackgroundColor(0xFF0A0D12);
+        setContentView(web);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(false);
+        s.setMediaPlaybackRequiresUserGesture(false);
+
         web.addJavascriptInterface(new Bridge(), "AndroidOBD");
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            // input type=file (ör. "Model yükle (.glb)") APK'da da çalışsın.
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                return openFileChooser(cb, params);
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -165,6 +217,20 @@ public class MainActivity extends Activity {
                 super.onPageFinished(v, url);
                 pushInsets();
                 if (billing != null) billing.onPageReady();
+                if (restartMsg != null) {
+                    final String m = restartMsg;
+                    restartMsg = null;
+                    js("AndroidOBD_onEvent", "renderer-restarted", m);
+                }
+            }
+
+            /** WebView işlemcisi çöktü / bellek için öldürüldü: uygulama kapanmasın, sayfa yeniden kurulsun. */
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+                boolean crashed = Build.VERSION.SDK_INT < 26 || detail == null || detail.didCrash();
+                android.util.Log.e("webview", "Renderer gitti (çöktü=" + crashed + ")");
+                recoverRenderer(v, crashed);
+                return true;
             }
         });
         // Android 15+ (targetSdk 35+) kenardan kenara: sistem çubukları + çentik boşluklarını
@@ -176,12 +242,41 @@ public class MainActivity extends Activity {
         });
         web.loadUrl("file:///android_asset/index.html");
         hideBars();
+        web.requestApplyInsets();
+    }
 
-        // Uygulama USB adaptör takılınca açıldıysa, sayfa yüklendikten sonra bildir.
-        final Intent start = getIntent();
-        if (start != null && UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(start.getAction())) {
-            web.postDelayed(() -> usbAttached(start), 2500);
+    /**
+     * Renderer çökmesi (P0-9): eski WebView atılır, yenisi kurulur; sayfa yüklenince
+     * AndroidOBD_onEvent('renderer-restarted', '{"crashed":true,"link":"bt","count":1}').
+     * Sayfanın durumu (JS belleği) kaybolduğu için açık OBD bağlantısı kapatılır ve ön plan hizmeti durdurulur;
+     * JS yeniden bağlanır. 60 sn içinde 3'ten fazla çökmede döngüye girmemek için 5 sn beklenir.
+     */
+    private void recoverRenderer(WebView dead, boolean crashed) {
+        final String kind = linkKind;
+        closeLink();
+        stopFg();
+        if (fileCb != null) { try { fileCb.onReceiveValue(null); } catch (Exception ignored) { } fileCb = null; }
+        try {
+            ViewGroup parent = (ViewGroup) dead.getParent();
+            if (parent != null) parent.removeView(dead);
+            dead.destroy();
+        } catch (Exception ignored) { }
+        if (web == dead) web = null;
+
+        long now = System.currentTimeMillis();
+        if (now - renderCrashWindow > 60_000L) { renderCrashWindow = now; renderCrashes = 0; }
+        renderCrashes++;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("crashed", crashed);
+            o.put("link", kind == null ? "" : kind);
+            o.put("count", renderCrashes);
+            restartMsg = o.toString();
+        } catch (Exception e) {
+            restartMsg = "{}";
         }
+        long delay = renderCrashes > 3 ? 5000 : 0;
+        ui.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) createWebView(); }, delay);
     }
 
     @Override
@@ -260,10 +355,32 @@ public class MainActivity extends Activity {
         if (hasFocus) hideBars();
     }
 
+    /** Android 13+ (targetSdk 36 / Android 16'da onBackPressed çağrılmaz): OnBackInvokedCallback. */
+    private void registerBack() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        OnBackInvokedCallback cb = this::handleBack;
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+        backCallback = cb;
+    }
+
     @Override
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        // Geri tuşu uygulamayı kapatmasın; arka plana alsın.
-        moveTaskToBack(true);
+        handleBack();
+    }
+
+    /**
+     * Geri tuşu: WebView geçmişi varsa geri (ör. site/kosullar.html → index.html).
+     * Yoksa JS'e 'back' olayı: AndroidOBD_onEvent('back','') true döndürürse JS işledi (pencere kapattı vb.).
+     * İşlemezse uygulama arka plana alınır (kapatılmaz: bağlantı / test sürer).
+     */
+    private void handleBack() {
+        if (web == null) { moveTaskToBack(true); return; }
+        if (web.canGoBack()) { web.goBack(); return; }
+        String code = "(function(){try{var f=window.AndroidOBD_onEvent;return !!(f&&f('back','')===true);}catch(e){return false;}})()";
+        web.evaluateJavascript(code, r -> {
+            if (!"true".equals(r)) moveTaskToBack(true);
+        });
     }
 
     /** JavaScript'te window[fn](arg1, arg2...) çağırır. */
@@ -275,7 +392,7 @@ public class MainActivity extends Activity {
         }
         sb.append(')');
         final String code = sb.toString();
-        runOnUiThread(() -> web.evaluateJavascript(code, null));
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); });
     }
 
     private boolean hasPerm() {
@@ -287,7 +404,182 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        if (requestCode == REQ_NOTIF) {
+            boolean ok = results != null && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            js("AndroidOBD_onEvent", "notif", ok ? "ok" : "denied");
+            return;
+        }
         js("AndroidOBD_onEvent", "perm", hasPerm() ? "ok" : "denied");
+    }
+
+    // ---------------------------------------------------------------- ön plan hizmeti (P0-10)
+
+    private void startFg(String text) {
+        if (Build.VERSION.SDK_INT >= 33 && !notifAsked
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notifAsked = true;
+            runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF));
+        }
+        Intent i = new Intent(this, ObdService.class);
+        if (text != null && !text.trim().isEmpty()) i.putExtra(ObdService.EXTRA_TEXT, text.trim());
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+            else startService(i);
+        } catch (Exception e) {
+            // Android 12+: uygulama arka plandayken başlatılamaz (ForegroundServiceStartNotAllowedException).
+            js("AndroidOBD_onEvent", "fg", "error: " + e.getClass().getSimpleName());
+        }
+    }
+
+    private void stopFg() {
+        try { stopService(new Intent(this, ObdService.class)); } catch (Exception ignored) { }
+    }
+
+    // ---------------------------------------------------------------- dosya seçici (input type=file)
+
+    private boolean openFileChooser(ValueCallback<Uri[]> cb, WebChromeClient.FileChooserParams params) {
+        if (fileCb != null) { try { fileCb.onReceiveValue(null); } catch (Exception ignored) { } }
+        fileCb = cb;
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        // accept=".glb" gibi uzantılar MIME değildir: Android'de yalnızca "x/y" biçimindekiler süzgece girer.
+        List<String> mimes = new ArrayList<>();
+        String[] acc = params == null ? null : params.getAcceptTypes();
+        if (acc != null) {
+            for (String a : acc) {
+                if (a == null) continue;
+                for (String t : a.split(",")) {
+                    t = t.trim();
+                    if (t.contains("/") && !mimes.contains(t)) mimes.add(t);
+                }
+            }
+        }
+        boolean onlyMime = acc != null && mimes.size() > 0;
+        for (String a : acc == null ? new String[0] : acc) {
+            if (a != null && a.contains(".")) onlyMime = false;   // uzantı da var → her dosyayı göster
+        }
+        if (onlyMime && mimes.size() == 1) {
+            i.setType(mimes.get(0));
+        } else {
+            i.setType("*/*");
+            if (onlyMime) i.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toArray(new String[0]));
+        }
+        if (params != null && params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        }
+        try {
+            startActivityForResult(Intent.createChooser(i, "Dosya seçin"), REQ_FILE);
+            return true;
+        } catch (Exception e) {
+            fileCb = null;
+            js("AndroidOBD_onEvent", "error", "Dosya seçici açılamadı: " + e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode != REQ_FILE) { super.onActivityResult(requestCode, resultCode, data); return; }
+        ValueCallback<Uri[]> cb = fileCb;
+        fileCb = null;
+        if (cb == null) return;
+        Uri[] res = null;
+        if (resultCode == RESULT_OK && data != null) {
+            ClipData cd = data.getClipData();
+            if (cd != null && cd.getItemCount() > 0) {
+                res = new Uri[cd.getItemCount()];
+                for (int k = 0; k < res.length; k++) res[k] = cd.getItemAt(k).getUri();
+            } else if (data.getData() != null) {
+                res = new Uri[]{data.getData()};
+            }
+        }
+        cb.onReceiveValue(res);   // iptalde null: WebView bir sonraki seçimi engellemesin
+    }
+
+    // ---------------------------------------------------------------- paylaşım (PDF vb.)
+
+    /** Dosya adını güvenli hale getirir (klasör geçişi yok). */
+    static String safeName(String name, String fallback) {
+        String n = name == null ? "" : name.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1F]", "_").trim();
+        while (n.startsWith(".")) n = n.substring(1);
+        if (n.isEmpty()) n = fallback;
+        if (n.length() > 120) n = n.substring(n.length() - 120);
+        return n;
+    }
+
+    private static String mimeOf(String name) {
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        if (n.endsWith(".pdf")) return "application/pdf";
+        if (n.endsWith(".csv")) return "text/csv";
+        if (n.endsWith(".json")) return "application/json";
+        if (n.endsWith(".html") || n.endsWith(".htm")) return "text/html";
+        if (n.endsWith(".png")) return "image/png";
+        if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+        if (n.endsWith(".txt") || n.endsWith(".log")) return "text/plain";
+        return "application/octet-stream";
+    }
+
+    private String shareBytes(String name, byte[] data, String mime) {
+        try {
+            File dir = new File(getCacheDir(), "share");
+            if (!dir.isDirectory() && !dir.mkdirs()) return "HATA: önbellek klasörü oluşturulamadı";
+            // 1 günden eski paylaşım dosyalarını tek tek sil (klasör silinmez).
+            File[] old = dir.listFiles();
+            long cut = System.currentTimeMillis() - 24L * 3600_000L;
+            if (old != null) for (File f : old) if (f.isFile() && f.lastModified() < cut) //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            String n = safeName(name, "dosya");
+            File f = new File(dir, n);
+            try (FileOutputStream o = new FileOutputStream(f)) { o.write(data); }
+            final Uri u = FileProvider.getUriForFile(this, getPackageName() + ".files", f);
+            final String type = mime == null || mime.trim().isEmpty() ? mimeOf(n) : mime.trim();
+            runOnUiThread(() -> {
+                try {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType(type);
+                    send.putExtra(Intent.EXTRA_STREAM, u);
+                    send.putExtra(Intent.EXTRA_SUBJECT, n);
+                    send.setClipData(ClipData.newRawUri(n, u));
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    Intent ch = Intent.createChooser(send, "Paylaş");
+                    ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(ch);
+                } catch (Exception e) {
+                    js("AndroidOBD_onEvent", "error", "Paylaşım açılamadı: " + e.getMessage());
+                }
+            });
+            return "ok";
+        } catch (Exception e) {
+            return "HATA: " + e.getMessage();
+        }
+    }
+
+    // ---------------------------------------------------------------- Mod 04 yerel onay (RO_NATIVE_CONFIRM)
+
+    private void confirmClearNative() {
+        runOnUiThread(() -> {
+            if (isFinishing()) { js("AndroidOBD_onEvent", "clear-confirm", "cancel"); return; }
+            final boolean[] done = {false};
+            AlertDialog d = new AlertDialog.Builder(this)
+                    .setTitle("Arıza kodları silinsin mi?")
+                    .setMessage("Kayıtlı arıza kodları ve donmuş veri silinir, arıza lambası söner. "
+                            + "Arıza giderilmediyse kod geri gelir. Motor çalışmıyorken, kontak açıkken yapın.")
+                    .setNegativeButton("Vazgeç", (x, w) -> {
+                        done[0] = true;
+                        js("AndroidOBD_onEvent", "clear-confirm", "cancel");
+                    })
+                    .setPositiveButton("Sil", (x, w) -> {
+                        done[0] = true;
+                        guard.armNow();
+                        js("AndroidOBD_onEvent", "clear-confirm", "ok");
+                    })
+                    .setOnDismissListener(x -> {
+                        if (!done[0]) js("AndroidOBD_onEvent", "clear-confirm", "cancel");
+                    })
+                    .create();
+            d.show();
+        });
     }
 
     // ---------------------------------------------------------------- oturum yönetimi
@@ -299,6 +591,7 @@ public class MainActivity extends Activity {
         int g;
         synchronized (lock) {
             g = ++gen;
+            linkKind = "";
             l = link;
             p = pending;
             link = null;
@@ -377,6 +670,10 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (billing != null) billing.destroy();
         closeLink();
+        stopFg();
+        if (Build.VERSION.SDK_INT >= 33 && backCallback != null) {
+            try { getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((OnBackInvokedCallback) backCallback); } catch (Exception ignored) { }
+        }
         try { unregisterReceiver(usbReceiver); } catch (Exception ignored) { }
         super.onDestroy();
     }
@@ -425,6 +722,7 @@ public class MainActivity extends Activity {
                     public void close() { try { sock.close(); } catch (Exception ignored) { } }
                 };
                 if (!install(g, l)) { l.close(); return; }
+                linkKind = "wifi";
                 js("AndroidOBD_onEvent", "open", "wifi");
                 readLoop(g, in::read);
             } catch (Exception e) {
@@ -526,6 +824,7 @@ public class MainActivity extends Activity {
                     public void close() { try { pc.close(); } catch (Exception ignored) { } }
                 };
                 if (!install(g, l)) { l.close(); return; }
+                linkKind = "usb";
                 js("AndroidOBD_onEvent", "open", "usb");
                 readLoop(g, buf -> port.read(buf, 200));
             } catch (Exception e) {
@@ -564,7 +863,7 @@ public class MainActivity extends Activity {
             try {
                 if (!hasPerm()) {
                     runOnUiThread(() -> requestPermissions(new String[]{
-                            Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}, 1));
+                            Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}, REQ_BT));
                     return "{\"perm\":true}";
                 }
                 BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
@@ -615,6 +914,7 @@ public class MainActivity extends Activity {
                         public void close() { try { sock.close(); } catch (Exception ignored) { } }
                     };
                     if (!install(g, l)) { l.close(); return; }
+                    linkKind = "bt";
                     js("AndroidOBD_onEvent", "open", "bt");
                     readLoop(g, in::read);
                 } catch (Exception e) {
@@ -733,13 +1033,69 @@ public class MainActivity extends Activity {
         /** Mod 04 (A3): write('04\r') çağrısından hemen önce; belirteç geçerliyse "true". */
         @JavascriptInterface
         public String armClear(String token) {
+            if (BuildConfig.RO_NATIVE_CONFIRM) {
+                // Belirteç geçerliyse yerel onay penceresi; sonuç 'clear-confirm' olayıyla (ok / cancel).
+                if (!guard.takeToken(token)) return "false";
+                confirmClearNative();
+                return "confirm";
+            }
             return guard.arm(token) ? "true" : "false";
+        }
+
+        /** Mod 04 yerel onay penceresi derlemede açık mı: "true" / "false". */
+        @JavascriptInterface
+        public String nativeClearConfirm() {
+            return BuildConfig.RO_NATIVE_CONFIRM ? "true" : "false";
+        }
+
+        // ------------------------------------------------ ön plan hizmeti / ekran (P0-10)
+
+        /** Kalıcı bildirimli ön plan hizmeti; text boşsa "Araç verisi okunuyor — {uygulama adı}". Tekrar çağrı metni günceller. */
+        @JavascriptInterface
+        public void fgStart(String text) {
+            startFg(text);
+        }
+
+        @JavascriptInterface
+        public void fgStop() {
+            stopFg();
+        }
+
+        /** Ön plan hizmeti çalışıyor mu: "true" / "false". */
+        @JavascriptInterface
+        public String fgRunning() {
+            return ObdService.running ? "true" : "false";
+        }
+
+        /** Ekranı açık tut (FLAG_KEEP_SCREEN_ON). Açılışta açıktır. */
+        @JavascriptInterface
+        public void keepScreenOn(boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        // ------------------------------------------------ paylaşım
+
+        /** Dosyayı paylaşım penceresiyle paylaşır (PDF vb.). b64: Base64 içerik ("data:…;base64," öneki atılır). "ok" ya da "HATA…" */
+        @JavascriptInterface
+        public String shareFile(String name, String b64, String mime) {
+            try {
+                String d = b64 == null ? "" : b64;
+                int comma = d.startsWith("data:") ? d.indexOf(',') : -1;
+                if (comma >= 0) d = d.substring(comma + 1);
+                return shareBytes(name, android.util.Base64.decode(d, android.util.Base64.DEFAULT), mime);
+            } catch (Exception e) {
+                return "HATA: " + e.getMessage();
+            }
         }
 
         /** Uygulamayı kapatır (bağlantıyı keser, görevi kaldırır). */
         @JavascriptInterface
         public void exit() {
             closeLink();
+            stopFg();
             runOnUiThread(() -> {
                 finishAndRemoveTask();
             });
@@ -783,6 +1139,13 @@ public class MainActivity extends Activity {
             if (billing != null) billing.setConsumables(jsonIds);
         }
 
+        /** P0-7: Java'da tutulan yetkiler (eşzamanlı JSON). JS localStorage yerine bunu esas almalı. */
+        @JavascriptInterface
+        public String billingEntitlements() {
+            return billing != null ? billing.entitlements()
+                    : "{\"owned\":[],\"unconsumed\":[],\"purchases\":[],\"verifyKey\":false,\"checked\":0,\"ready\":false}";
+        }
+
         /** CSV / JSON / günlük dosyalarını İndirilenler klasörüne yazar. */
         @JavascriptInterface
         public String saveFile(String name, String text) {
@@ -798,7 +1161,8 @@ public class MainActivity extends Activity {
             }
         }
 
-        private String saveBytes(String name, byte[] data) {
+        private String saveBytes(String rawName, byte[] data) {
+            final String name = safeName(rawName, "dosya.txt");
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();

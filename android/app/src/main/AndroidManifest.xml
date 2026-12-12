@@ -13,6 +13,15 @@
     <!-- Soketi adaptörün (internetsiz) Wi-Fi ağına bağlamak için ağları listeleme -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- P0-10: bağlantı / ön kontrol sürerken ön plan hizmeti (kalıcı bildirim "Araç verisi okunuyor").
+         connectedDevice türü Android 14+ çalışma anında şu izinlerden birini ister: BLUETOOTH_CONNECT (verildiyse)
+         ya da CHANGE_NETWORK_STATE (normal izin, kurulumda verilir → Wi-Fi / USB bağlantısında da hizmet başlar). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- Android 13+: kalıcı bildirimin görünmesi için (fgStart ilk çağrıldığında istenir). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Konum izni yok: uygulama konum kullanmaz. -->
 
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
@@ -27,12 +36,13 @@
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:hardwareAccelerated="true"
+        android:enableOnBackInvokedCallback="true"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout">
+            android:configChanges="uiMode|orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|density|fontScale">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -44,5 +54,23 @@
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/device_filter" />
         </activity>
+
+        <!-- P0-10: araçla bağlantı sürerken süreç öldürülmesin (kullanıcı görevi kaydırıp kapatırsa hizmet de durur). -->
+        <service
+            android:name=".ObdService"
+            android:exported="false"
+            android:stopWithTask="true"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!-- PDF / dosya paylaşımı: önbellekteki share/ klasörü content:// ile paylaşılır. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>
