@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kullanım Koşulları — Corsa OBD</title>
+<meta name="description" content="Corsa OBD kullanım koşulları: sürüş güvenliği, tahmini değerler, arıza kodu silme ve sorumluluk.">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Yedek stil: site/style.css yoksa da okunur kalsın. Ortak stil gelince bu blok kaldırılabilir. */
+.legal{max-width:760px;margin:0 auto;padding:20px 18px 48px;font:16px/1.6 var(--f,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);color:var(--ink,#1c2330);background:var(--bg,#fff);overflow-wrap:break-word}
+.legal .ph,.legal a,.legal code{overflow-wrap:anywhere}
+.legal h1{font-size:1.6rem;line-height:1.25;margin:.2em 0 .4em}
+.legal h2{font-size:1.2rem;margin:1.6em 0 .4em;padding-top:.4em;border-top:1px solid var(--line,#e3e7ee)}
+.legal ul{padding-left:1.2em;margin:.4em 0}.legal li{margin:.25em 0}
+.legal .draft{background:var(--warn-bg,#fff4d6);border:1px solid var(--warn,#e9c46a);border-radius:8px;padding:10px 12px;font-size:.93rem}
+.legal .warn{background:var(--bad-bg,#fde8e8);border:1px solid var(--bad,#e3a0a0);border-radius:8px;padding:10px 12px}
+.legal .meta{color:var(--mute,#5b6577);font-size:.9rem}
+.legal .ph{background:var(--acc-bg,#eef2ff);border-radius:4px;padding:0 3px;font-family:ui-monospace,monospace;font-size:.88em}
+.legal nav a{margin-right:12px}
+.legal a{color:var(--acc,#1d5bd8)}
+</style>
+</head>
+<body>
+<main class="legal">
+<nav class="meta"><a href="./">Ana sayfa</a><a href="gizlilik.html">Gizlilik</a><a href="#en">English</a></nav>
+
+<p class="draft"><b>Bu metin bir taslaktır; yayından önce bir hukukçu tarafından gözden geçirilmelidir.</b></p>
+
+<h1>Kullanım Koşulları</h1>
+<p class="meta">Uygulama: Corsa OBD (<span class="ph">[URUN_ADI]</span>) · Sağlayıcı: <span class="ph">[SIRKET/KISI ADI]</span>, <span class="ph">[ADRES]</span>, <span class="ph">[E-POSTA]</span> · Son güncelleme: <span class="ph">[GG.AA.YYYY]</span></p>
+
+<div class="warn">
+ <b>Sürüş güvenliği önce gelir</b>
+ <ul>
+  <li>Araç hareket hâlindeyken telefona bakmayın, dokunmayın.</li>
+  <li>Telefonu sabit bir tutucuya takın; ayarları araç dururken yapın.</li>
+  <li>Testleri yalnızca boş, güvenli yolda, hız sınırlarına ve trafik kurallarına uyarak yapın.</li>
+ </ul>
+</div>
+
+<h2>1. Kabul</h2>
+<ul>
+ <li>Uygulamayı veya web sürümünü kullanarak bu koşulları kabul etmiş olursunuz.</li>
+ <li>Kabul etmiyorsanız uygulamayı kullanmayın.</li>
+ <li>Kişisel verilerle ilgili konular <a href="gizlilik.html">Gizlilik Politikası ve KVKK Aydınlatma Metni</a>'nde anlatılır.</li>
+</ul>
+
+<h2>2. Uygulama ne yapar</h2>
+<ul>
+ <li>ELM327 uyumlu bir OBD-II adaptör aracılığıyla aracınızın standart verilerini okur.</li>
+ <li>Arıza kodlarını okur ve sizin onayınızla siler.</li>
+ <li>Kısa bir sürüş sırasında ölçülen değerlerden “dinamik ön kontrol” raporu üretir.</li>
+ <li>Yakıt tüketimi ve benzeri değerleri hesaplar.</li>
+</ul>
+
+<h2>3. Resmi ekspertiz değildir</h2>
+<ul>
+ <li>Ön kontrol raporu <b>resmi ekspertiz raporu, servis raporu veya muayene belgesi değildir</b>.</li>
+ <li>Yalnızca aracın beyninin OBD-II üzerinden sunduğu verilere dayanır. Kaporta, boya, şasi, hasar/tramer kaydı, fren balataları, lastikler, süspansiyonun mekanik durumu gibi konuları <b>doğrudan ölçemez</b>.</li>
+ <li>Araç alım-satım kararınızı yalnızca bu rapora dayandırmayın; yetkili servis veya bağımsız ekspertiz kontrolü yaptırın.</li>
+ <li>Raporu başkasıyla paylaşırken bu sınırlamayı da belirtin.</li>
+</ul>
+
+<h2>4. Değerler tahminidir</h2>
+<ul>
+ <li>Yakıt tüketimi, güç, puanlar ve benzeri değerler <b>hesaplanmış tahminlerdir</b>; araçtan doğrudan ölçülmezler.</li>
+ <li>Sonuçlar araç modeline, sensörlere, adaptöre, yol ve hava koşullarına göre değişir.</li>
+ <li>Araç veritabanındaki teknik bilgiler (motor gücü, depo hacmi vb.) yaklaşık değerlerdir ve hatalı olabilir.</li>
+</ul>
+
+<h2>5. Arıza kodu silmenin riskleri</h2>
+<ul>
+ <li>Kod silmek <b>arızayı gidermez</b>; yalnızca kaydı ve uyarı lambasını geçici olarak söndürür.</li>
+ <li>Silme ile emisyon “hazırlık testleri” (readiness) sıfırlanır. Tamamlanana kadar araç muayeneden (egzoz emisyon ölçümü) geçemeyebilir.</li>
+ <li>Bazı araçlarda öğrenilmiş değerler sıfırlanabilir; birkaç sürüş boyunca rölanti/çekiş farklı hissedilebilir.</li>
+ <li>Silme işlemini yalnızca motor çalışmıyorken (kontak açık) ve araç dururken yapın.</li>
+ <li><b>Satış öncesi kod silerek arızayı gizlemek</b> alıcıyı yanıltmak anlamına gelir ve hukuki sorumluluk doğurabilir. Ön kontrol raporu, araç beyninden okunan “kodlar silindikten sonra geçen mesafe/süre” bilgisini gösterir.</li>
+</ul>
+
+<h2>6. Test sürüşleri</h2>
+<ul>
+ <li>Hızlanma, fren veya sabit hız testlerini yalnızca <b>güvenli ve yasal</b> koşullarda yapın: boş yol, iyi görüş, kuru zemin, hız sınırları içinde.</li>
+ <li>Size ait olmayan bir aracı test ederken araç sahibinin iznini alın.</li>
+ <li>Uygulama sizi hiçbir zaman hız sınırını aşmaya veya tehlikeli manevraya yönlendirmez; ekrandaki öneriler güvenli değilse uygulamayın.</li>
+ <li>Trafikteki tüm sorumluluk sürücüye aittir.</li>
+</ul>
+
+<h2>7. Adaptör ve araç uyumluluğu</h2>
+<ul>
+ <li>Uygulama, ayrıca satın aldığınız üçüncü taraf OBD-II adaptörlerle çalışır. Adaptörü biz üretmiyor ve satmıyoruz.</li>
+ <li>Özellikle ucuz klon adaptörler hatalı veri verebilir, bağlantıyı koparabilir veya bazı komutları desteklemeyebilir.</li>
+ <li>Adaptörün kendisinden, sürekli takılı bırakılmasından kaynaklanan akü boşalması, araç elektroniği veya OBD soketi ile ilgili sorunlardan sorumlu değiliz. Kullanmadığınızda adaptörü çıkarın.</li>
+ <li>Her araç tüm verileri desteklemez; desteklenmeyen değerler gösterilmez.</li>
+</ul>
+
+<h2>8. Sorumluluğun sınırlandırılması</h2>
+<ul>
+ <li>Uygulama “olduğu gibi” sunulur; kesintisiz veya hatasız çalışacağı garanti edilmez.</li>
+ <li>Yürürlükteki hukukun izin verdiği ölçüde, uygulamanın kullanımından, raporlara dayanılarak alınan kararlardan veya veri kaybından doğan dolaylı zararlardan sorumlu değiliz.</li>
+ <li>Kasıt ve ağır ihmal hâlleri ile 6502 sayılı Tüketicinin Korunması Hakkında Kanun'dan doğan, sözleşmeyle sınırlandırılamayan haklarınız saklıdır.</li>
+ <li><span class="ph">[Hukukçu: sorumluluk üst sınırı (ör. son 12 ayda ödenen bedel) eklenip eklenmeyeceği]</span></li>
+</ul>
+
+<h2>9. Ücretli özellikler</h2>
+<ul>
+ <li>Bazı özellikler (ör. ön kontrol raporu) ileride ücretli olabilir. Fiyat satın almadan önce gösterilir: <span class="ph">[FIYAT]</span>.</li>
+ <li>Uygulama içi ödemeler Google Play Faturalandırma ile alınır; ödeme bilgileriniz bize ulaşmaz.</li>
+ <li>İadeler Google Play iade kurallarına göre yapılır: <span class="ph">[Google Play iade politikası bağlantısı: https://support.google.com/googleplay/answer/2479637]</span>. Google'ın süresi dışında kalan talepler için <span class="ph">[E-POSTA]</span> adresine yazabilirsiniz.</li>
+ <li>Web sürümünde ücretli satış yapılırsa ödeme koşulları, cayma hakkı ve mesafeli satış bilgileri ayrıca yayımlanacaktır: <span class="ph">[MESAFELI SATIS SOZLESMESI / ON BILGILENDIRME FORMU]</span>.</li>
+</ul>
+
+<h2>10. Fikri mülkiyet</h2>
+<ul>
+ <li>Uygulama, tasarımı ve metinleri <span class="ph">[SIRKET/KISI ADI]</span>'na aittir.</li>
+ <li>Üretici ve marka adları yalnızca araç uyumluluğunu belirtmek için kullanılır; ilgili markalarla bir bağlantımız yoktur.</li>
+ <li>Uygulamadaki üçüncü taraf içerikler (ör. 3D model) kendi lisanslarına tabidir ve uygulamada belirtilir.</li>
+</ul>
+
+<h2>11. Değişiklikler ve sona erme</h2>
+<ul>
+ <li>Bu koşulları güncelleyebiliriz; önemli değişiklikler uygulamada duyurulur.</li>
+ <li>Uygulamayı dilediğiniz zaman silerek kullanımı sonlandırabilirsiniz.</li>
+</ul>
+
+<h2>12. Uygulanacak hukuk ve yetki</h2>
+<ul>
+ <li>Bu koşullara Türkiye Cumhuriyeti hukuku uygulanır.</li>
+ <li>Uyuşmazlıklarda <span class="ph">[İL]</span> mahkemeleri ve icra daireleri yetkilidir. Tüketiciler, yasal parasal sınırlar dahilinde yerleşim yerlerindeki Tüketici Hakem Heyetlerine veya Tüketici Mahkemelerine başvurabilir.</li>
+</ul>
+
+<h2>13. İletişim</h2>
+<ul>
+ <li><span class="ph">[E-POSTA]</span> · <span class="ph">[ADRES]</span></li>
+</ul>
+
+<hr id="en">
+<h1 lang="en">Terms of Use (English summary)</h1>
+<div lang="en">
+<p class="meta">The Turkish text above prevails.</p>
+<ul>
+ <li><b>Drive safely.</b> Do not look at or touch the phone while driving. Run tests only on empty, safe roads within speed limits and traffic rules.</li>
+ <li><b>Not an official inspection.</b> The pre-inspection report is based only on OBD-II data. It is not an official appraisal, service report or roadworthiness test. Get a professional inspection before buying a car.</li>
+ <li><b>Estimates.</b> Fuel use, power, scores and vehicle specs are estimates and may be wrong.</li>
+ <li><b>Clearing fault codes</b> does not fix the fault, resets emission readiness monitors (the car may fail an emissions test until they complete) and must not be used to hide faults from a buyer.</li>
+ <li><b>Adapters</b> are third-party products; we are not responsible for adapter faults, wrong data or battery drain. Unplug the adapter when not in use.</li>
+ <li><b>Liability</b> is limited to the extent permitted by law; statutory consumer rights are not affected.</li>
+ <li><b>Paid features</b> are sold through Google Play Billing; refunds follow Google Play's refund policy.</li>
+ <li><b>Law:</b> Republic of Türkiye; courts of <span class="ph">[CITY]</span>; consumer arbitration committees/courts remain available to consumers.</li>
+ <li><b>Contact:</b> <span class="ph">[E-MAIL]</span></li>
+</ul>
+</div>
+</main>
+</body>
+</html>
