@@ -1,0 +1,5 @@
+# ALAN_ADI: https://ornek.com yer tutucudur; gerçek alan adıyla değiştirin.
+User-agent: *
+Allow: /
+
+Sitemap: https://ornek.com/sitemap.xml

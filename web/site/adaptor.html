@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- URUN_ADI: ürün adı "Corsa OBD" bu sayfada title, meta/og etiketleri ve URUN_ADI yorumlarıyla işaretli metinlerde geçer. -->
+<!-- ALAN_ADI: https://ornek.com yer tutucudur; gerçek alan adıyla değiştirin. -->
+<title>Adaptör rehberi — hangi OBD-II adaptör hangi telefonda çalışır? | Corsa OBD</title>
+<meta name="description" content="Klasik Bluetooth, Wi-Fi, Bluetooth LE ve USB ELM327 adaptörlerin Android, iPhone ve bilgisayarda hangi yolla çalıştığını gösteren uyumluluk tablosu ve satın alma ipuçları.">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://ornek.com/adaptor.html">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="Corsa OBD">
+<meta property="og:title" content="Hangi OBD-II adaptörü almalıyım? — Adaptör rehberi">
+<meta property="og:description" content="Klasik Bluetooth, Wi-Fi, BLE ve USB adaptörler: Android, iPhone ve bilgisayarda uyumluluk tablosu.">
+<meta property="og:url" content="https://ornek.com/adaptor.html">
+<meta property="og:image" content="https://ornek.com/og-gorsel.png">
+<meta property="og:image:alt" content="Corsa OBD adaptör rehberi">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#ana">İçeriğe geç</a>
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="index.html" aria-label="Ana sayfa"><img src="favicon.svg" alt="" width="28" height="28"><span><!-- URUN_ADI -->Corsa OBD<!-- /URUN_ADI --></span></a>
+  <nav class="nav" aria-label="Site">
+   <a href="index.html">Tanıtım</a>
+   <a href="adaptor.html" aria-current="page">Adaptör</a>
+   <a href="sss.html">SSS</a>
+   <a class="open" href="../index.html">Uygulamayı aç</a>
+  </nav>
+ </div>
+</header>
+
+<main id="ana">
+<section class="hero" style="padding-bottom:24px">
+ <div class="wrap" style="display:block">
+  <p class="eyebrow">Adaptör rehberi</p>
+  <h1>Hangi adaptör, hangi telefonda?</h1>
+  <p class="lead">Tüm adaptörler aynı ELM327 komutlarını konuşur; fark, telefona <b>nasıl</b> bağlandıklarıdır. Telefonunuza uymayan bağlantı tipini alırsanız adaptör hiç görünmez.</p>
+ </div>
+</section>
+
+<section style="padding-top:8px">
+ <div class="wrap">
+  <h2>Uyumluluk tablosu</h2>
+  <table class="matrix">
+   <caption>✓ Çalışır · ✕ Çalışmaz · … Planlanıyor. Android uygulaması yakında Google Play’de; iPhone uygulaması planlanıyor.</caption>
+   <thead>
+    <tr>
+     <th scope="col">Adaptör tipi</th>
+     <th scope="col">Android uygulaması</th>
+     <th scope="col">iPhone uygulaması</th>
+     <th scope="col">Android Chrome tarayıcı</th>
+     <th scope="col">Bilgisayar Chrome / Edge</th>
+     <th scope="col">iPhone tarayıcı (Bluefy)</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <th scope="row">Klasik Bluetooth<small>ör. “Super Mini V2.1”, ELM327 v1.5 Bluetooth</small></th>
+     <td data-p="Android uygulaması"><span class="b ok">Çalışır</span><small>Telefonun Bluetooth ayarlarında önce eşleştirin.</small></td>
+     <td data-p="iPhone uygulaması"><span class="b no">Çalışmaz</span><small>iPhone klasik Bluetooth adaptörleri desteklemez.</small></td>
+     <td data-p="Android Chrome tarayıcı"><span class="b no">Çalışmaz</span><small>Telefonda tarayıcı yalnızca BLE’ye bağlanır.</small></td>
+     <td data-p="Bilgisayar Chrome / Edge"><span class="b ok">Çalışır</span><small>Bilgisayarla eşleştirin; COM port olarak “USB / Bluetooth seri” ile seçilir.</small></td>
+     <td data-p="iPhone tarayıcı (Bluefy)"><span class="b no">Çalışmaz</span></td>
+    </tr>
+    <tr>
+     <th scope="row">Wi-Fi<small>ELM327 Wi-Fi v1.5</small></th>
+     <td data-p="Android uygulaması"><span class="b ok">Çalışır</span><small>Telefonu adaptörün Wi-Fi ağına bağlayın.</small></td>
+     <td data-p="iPhone uygulaması"><span class="b so">Planlanıyor</span></td>
+     <td data-p="Android Chrome tarayıcı"><span class="b no">Çalışmaz</span><small>Tarayıcılar adaptöre doğrudan ağ bağlantısı açamaz.</small></td>
+     <td data-p="Bilgisayar Chrome / Edge"><span class="b no">Çalışmaz</span></td>
+     <td data-p="iPhone tarayıcı (Bluefy)"><span class="b no">Çalışmaz</span></td>
+    </tr>
+    <tr>
+     <th scope="row">Bluetooth LE (BLE)<small>ör. Vgate iCar Pro BLE, Junsun BLE (“4.0”, “BLE” veya “iOS uyumlu” yazanlar)</small></th>
+     <td data-p="Android uygulaması"><span class="b ok">Çalışır</span><small>Uygulamanın tarayıcı (BLE) bağlantı modu ile.</small></td>
+     <td data-p="iPhone uygulaması"><span class="b so">Planlanıyor</span></td>
+     <td data-p="Android Chrome tarayıcı"><span class="b ok">Çalışır</span></td>
+     <td data-p="Bilgisayar Chrome / Edge"><span class="b ok">Çalışır</span><small>Windows ve macOS’ta Chrome.</small></td>
+     <td data-p="iPhone tarayıcı (Bluefy)"><span class="b ok">Çalışır</span><small>Safari Bluetooth’u desteklemez; sayfayı Bluefy’da açın.</small></td>
+    </tr>
+    <tr>
+     <th scope="row">USB kablo<small>ELM327 USB (CH340, FTDI, PL2303, CP210x çipli)</small></th>
+     <td data-p="Android uygulaması"><span class="b ok">Çalışır</span><small>USB-OTG dönüştürücü gerekir.</small></td>
+     <td data-p="iPhone uygulaması"><span class="b no">Çalışmaz</span></td>
+     <td data-p="Android Chrome tarayıcı"><span class="b no">Çalışmaz</span></td>
+     <td data-p="Bilgisayar Chrome / Edge"><span class="b ok">Çalışır</span><small>Web Serial ile; çip sürücüsü gerekebilir.</small></td>
+     <td data-p="iPhone tarayıcı (Bluefy)"><span class="b no">Çalışmaz</span></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>Hangisini almalıyım?</h2>
+  <div class="two">
+   <div class="card">
+    <h3>Yalnız Android kullanıyorum</h3>
+    <p class="mute">Klasik Bluetooth v1.5 en kolayı. Uygulamayı beklemeden tarayıcıdan da kullanmak istiyorsanız BLE alın.</p>
+   </div>
+   <div class="card">
+    <h3>iPhone kullanıyorum</h3>
+    <p class="mute">BLE alın: bugün Bluefy ile, ileride uygulamayla çalışır. Wi-Fi adaptör iPhone uygulamasıyla çalışacak, tarayıcıyla çalışmaz.</p>
+   </div>
+   <div class="card">
+    <h3>Ailede hem Android hem iPhone var</h3>
+    <p class="mute">BLE adaptör her iki telefonda da tarayıcıdan çalışır.</p>
+   </div>
+   <div class="card">
+    <h3>Bilgisayarla kullanacağım</h3>
+    <p class="mute">USB kablo en kararlısı. BLE ve eşleştirilmiş klasik Bluetooth da Chrome / Edge ile çalışır.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>Satın alma ipuçları</h2>
+  <ul class="list">
+   <li><b>“PIC18F25K80 çift çipli v1.5”</b> yazan adaptörleri tercih edin; ilan fotoğrafında devre kartında iki çip görünür.</li>
+   <li><b>“Tek kartlı v2.1”</b> klonlardan kaçının: sürüm numarası yüksek görünse de bazı komutları desteklemezler, bağlantı kopabilir veya bazı veriler gelmez.</li>
+   <li><b>iPhone için</b> Wi-Fi veya BLE seçin; klasik Bluetooth iPhone’da hiç çalışmaz.</li>
+   <li>Kutudaki “v1.5”, “v2.1” yazısı her zaman doğru değildir. Uygulamadaki <b>Adaptör testi</b> cihazın gerçek sürümünü, desteklediği komutları ve aracınızın protokolünü gösterir.</li>
+   <li>Adaptörü uzun süre takılı bırakacaksanız güç düğmeli bir model akünün boşalmasını önler.</li>
+  </ul>
+  <div class="callout">
+   <p>Bağlanamıyor musunuz? <a href="sss.html#baglanti">Bağlantı sorunları için adımlar</a></p>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="foot">
+ <div class="wrap">
+  <div>
+   <p><b><!-- URUN_ADI -->Corsa OBD<!-- /URUN_ADI --></b> · OBD-II araç sağlığı uygulaması</p>
+   <p>Opel ve Corsa, sahiplerinin ticari markalarıdır; bu uygulama Opel ile bağlantılı değildir ve OBD-II destekleyen tüm araçlarda çalışır. Adı geçen diğer markalar örnek amaçlıdır; satıcı önerisi değildir.</p>
+   <p>Çerez ve izleme kodu kullanılmaz.</p>
+  </div>
+  <nav aria-label="Alt bilgi">
+   <a href="gizlilik.html">Gizlilik</a>
+   <a href="kosullar.html">Koşullar</a>
+   <a href="index.html">Tanıtım</a>
+   <a href="sss.html">SSS</a>
+   <!-- YER_TUTUCU: destek@ornek.com gerçek bir adres değildir; destek e-postası belli olunca değiştirin. -->
+   <a href="mailto:destek@ornek.com">İletişim: destek@ornek.com</a>
+  </nav>
+ </div>
+</footer>
+</body>
+</html>

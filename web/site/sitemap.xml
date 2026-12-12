@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ALAN_ADI: https://ornek.com yer tutucudur; gerçek alan adıyla değiştirin. Yol yapısı (W1: site kökte, uygulama /app/) kesinleşince adresleri güncelleyin. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ornek.com/</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://ornek.com/adaptor.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://ornek.com/sss.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://ornek.com/gizlilik.html</loc><lastmod>2026-12-12</lastmod></url>
+  <url><loc>https://ornek.com/kosullar.html</loc><lastmod>2026-12-12</lastmod></url>
+</urlset>
