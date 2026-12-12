@@ -86,6 +86,8 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private UsbManager usb;
+    /** Google Play Faturalandırma (P1). */
+    private BillingBridge billing;
 
     /** Son güvenli alan boşlukları (CSS px = dp): üst, alt, sol, sağ. */
     private volatile int insetT, insetB, insetL, insetR;
@@ -139,6 +141,9 @@ public class MainActivity extends Activity {
             registerReceiver(usbReceiver, f);
         }
 
+        billing = new BillingBridge(this, (type, msg) -> js("AndroidOBD_onEvent", type, msg));
+        billing.start();
+
         web.addJavascriptInterface(new Bridge(), "AndroidOBD");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -157,6 +162,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView v, String url) {
                 super.onPageFinished(v, url);
                 pushInsets();
+                if (billing != null) billing.onPageReady();
             }
         });
         // Android 15+ (targetSdk 35+) kenardan kenara: sistem çubukları + çentik boşluklarını
@@ -352,7 +358,21 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // Bekleyen / onaylanmamış satın alımları sorgula (PENDING → PURCHASED geçişi uygulama kapalıyken olmuş olabilir).
+        if (billing != null) billing.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        if (billing != null) billing.onPause();
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
+        if (billing != null) billing.destroy();
         closeLink();
         try { unregisterReceiver(usbReceiver); } catch (Exception ignored) { }
         super.onDestroy();
@@ -692,6 +712,44 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void disconnect() {
             closeLink();
+        }
+
+        // ------------------------------------------------ Google Play Faturalandırma (P1)
+
+        /** Play Faturalandırma bağlı mı: "true" / "false". */
+        @JavascriptInterface
+        public String billingReady() {
+            return billing != null && billing.ready() ? "true" : "false";
+        }
+
+        /** Ürün bilgileri → billing-products. jsonIds: '["id1","id2"]'; type: inapp | consumable | subs */
+        @JavascriptInterface
+        public void billingProducts(String jsonIds, String type) {
+            if (billing != null) billing.products(jsonIds, type);
+        }
+
+        /** Satın alma akışı → billing-purchased / billing-cancelled / billing-pending / billing-error */
+        @JavascriptInterface
+        public void billingBuy(String id, String type) {
+            if (billing != null) billing.buy(id, type);
+        }
+
+        /** Tüketilebilir ürünü tüket → billing-consumed / billing-error */
+        @JavascriptInterface
+        public void billingConsume(String token) {
+            if (billing != null) billing.consume(token);
+        }
+
+        /** Sahip olunan satın alımlar → billing-owned */
+        @JavascriptInterface
+        public void billingOwned() {
+            if (billing != null) billing.owned();
+        }
+
+        /** Tüketilebilir ürün kimliklerini kalıcı kaydeder: '["on_kontrol_raporu"]' */
+        @JavascriptInterface
+        public void billingSetConsumables(String jsonIds) {
+            if (billing != null) billing.setConsumables(jsonIds);
         }
 
         /** CSV / JSON / günlük dosyalarını İndirilenler klasörüne yazar. */
