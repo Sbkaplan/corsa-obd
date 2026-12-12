@@ -74,12 +74,38 @@ Not (android-gelistirici): şu anki kod yalnızca eşleşmiş cihazları listeli
 
 **Google'a gerekçe:** Bazı kullanıcılar kablolu (USB-OTG) ELM327 adaptör kullanır; uygulama bu seri cihazla (CH340/FTDI/PL2303/CP210x) OBD komutları alışverişi yapar. Erişim, Android'in cihaz bazlı USB onay diyaloğuyla verilir.
 
+## 3b. Ön plan hizmeti ve bildirim (2.2, P0-10)
+
+| İzin | API | Durum |
+|---|---|---|
+| `FOREGROUND_SERVICE` | ≥ 28 | Normal izin, diyalog yok |
+| `FOREGROUND_SERVICE_CONNECTED_DEVICE` | ≥ 34 | Normal izin; Play Console'da **ön plan hizmeti beyanı** gerekir |
+| `CHANGE_NETWORK_STATE` | — | Normal izin. Android 14+ `connectedDevice` türünün çalışma anı önkoşulu (BT izni verilmeden Wi-Fi/USB adaptörle de hizmet başlayabilsin). Uygulama ağ ayarı değiştirmez |
+| `POST_NOTIFICATIONS` | ≥ 33 | Çalışma zamanı; ilk kez araca bağlanırken/ön kontrol başlarken istenir |
+
+**Kullanıcıya (TR) — bildirim izni diyaloğundan önce:**
+> **Bağlantı sürerken bildirim gösterilecek**
+> Araca bağlıyken ve ön kontrol sürerken bildirim çubuğunda “Araç verisi okunuyor” yazar. Böylece ekran kapansa ya da başka uygulamaya geçseniz de bağlantı kopmaz. Reklam ya da başka bildirim gönderilmez.
+
+**User (EN):**
+> **A notification is shown while connected**
+> While connected to your car and during a pre-check, “Reading vehicle data” appears in the notification bar so the connection is not dropped when the screen turns off or you switch apps. No ads or other notifications are sent.
+
+**Google'a gerekçe (Play Console › Uygulama içeriği › Ön plan hizmetleri — tür: Bağlı cihaz / `connectedDevice`):**
+- **Ne yapıyor:** Kullanıcının araçtaki OBD-II adaptörüyle (Bluetooth SPP, Wi-Fi TCP ya da USB-OTG seri) kurduğu bağlantıyı ve ölçümü sürdürür. Hizmet yalnızca kullanıcı “Bağlan”a bastıktan sonra ya da “Ön Kontrol” testini başlattığında açılır; bağlantı kesilince / test bitince kapanır. Bildirimde sürekli “Araç verisi okunuyor — Corsa OBD” yazar.
+- **Neden `connectedDevice`:** Hizmetin tek amacı harici bir donanımla (OBD adaptörü) etkin haberleşmeyi sürdürmektir; Android'in tanımındaki “Bluetooth, USB, ağ üzerinden harici cihazla etkileşim” kapsamına girer. Konum, medya, veri eşitleme yoktur.
+- **Kullanıcıya etkisi / ertelenemezlik:** Ön kontrol testi (rölanti, hızlanma, frenleme ölçümleri) sürüş sırasında saniyede birkaç kez veri okur; sistem süreci durdurursa ölçüm yarıda kalır ve kullanıcı testi baştan yapmak zorunda kalır. Bu iş WorkManager ile ertelenemez ya da bölünemez; kullanıcı tarafından başlatılır ve kullanıcı görürken sürer.
+- **Kullanıcı kontrolü:** Bildirimden uygulamaya dönülür; uygulamada “Bağlantıyı kes” ya da uygulamayı kapatma hizmeti durdurur. Hizmet kendiliğinden yeniden başlamaz (`START_NOT_STICKY`).
+- **Demo videosu (beyan formu ister):** bağlan → bildirim görünür → ekran kapat/aç, veri akıyor → bağlantıyı kes → bildirim kalkar. (👤 kaydedilecek)
+
 ## 4. Diğer (izin gerektirmeyen ama açıklanması iyi olanlar)
 
 | Özellik | Not |
 |---|---|
-| Ekranı açık tutma (`FLAG_KEEP_SCREEN_ON`) | İzin gerekmez. Araç bağlıyken gösterge açık kalsın |
+| Ekranı açık tutma (`FLAG_KEEP_SCREEN_ON`) | İzin gerekmez. Araç bağlıyken gösterge açık kalsın (uygulamadan aç/kapa: `keepScreenOn`) |
 | Hareket sensörü (ivmeölçer) | Android'de izin gerekmez; yalnızca Ön Kontrol sekmesindeki süspansiyon testinde. Yüksek örnekleme (>200 Hz) istenirse `HIGH_SAMPLING_RATE_SENSORS` gerekir — şu an WebView `devicemotion` kullanıyor, gerekmez |
+| Dosya paylaşma (PDF rapor) | İzin gerekmez: dosya uygulama önbelleğine yazılır, Android paylaşım penceresine geçici okuma izniyle (`FileProvider`) verilir |
+| Dosya seçme (3D model .glb) | İzin gerekmez: sistem dosya seçicisi; yalnızca kullanıcının seçtiği dosya okunur |
 | Dosya kaydetme (İndirilenler) | API 29+ MediaStore, izin yok. API 23–28'de uygulamaya özel klasör (`getExternalFilesDir`), izin yok |
 
 ## 5. Kesinlikle eklenmemesi gerekenler

@@ -24,7 +24,14 @@ Java tarafı `window.AndroidOBD` nesnesini açar. JS'e olaylar `window.AndroidOB
 | `insets()` | JSON string | `{"top":24,"bottom":48,"left":0,"right":0}` güvenli alan boşlukları, CSS px (sistem çubukları + çentik). Tam ekran / çubuklar gizliyken hepsi `0` |
 | `clearDtcToken()` | string | (A3) Mod 04 için tek kullanımlık, 15 sn geçerli belirteç. Aşağıya bakın |
 | `armClear(token)` | `"true"` / `"false"` | (A3) Belirteç geçerliyse bir sonraki `04` satırına izin verir |
-| `exit()` | — | (A3) Bağlantıyı kapatır, uygulamayı kapatır (`finishAndRemoveTask`: son uygulamalar listesinden de kalkar) |
+| `exit()` | — | (A3) Bağlantıyı kapatır, ön plan hizmetini durdurur, uygulamayı kapatır (`finishAndRemoveTask`: son uygulamalar listesinden de kalkar) |
+| `nativeClearConfirm()` | `"true"` / `"false"` | (2.2) Mod 04 yerel onay penceresi derlemede açık mı (`BuildConfig.RO_NATIVE_CONFIRM`) |
+| `fgStart(text)` | — | (P0-10) Ön plan hizmeti + kalıcı bildirim. `text` boşsa "Araç verisi okunuyor — Corsa OBD". Tekrar çağrı metni günceller. Android 13+'ta ilk çağrıda bildirim izni istenir → `notif` olayı |
+| `fgStop()` | — | (P0-10) Hizmeti ve bildirimi kaldırır |
+| `fgRunning()` | `"true"` / `"false"` | Hizmet çalışıyor mu |
+| `keepScreenOn(bool)` | — | (P0-10) `FLAG_KEEP_SCREEN_ON` aç/kapa. Açılışta **açık** (eski davranış) |
+| `shareFile(name, b64, mime)` | `"ok"` / `"HATA…"` | (2.2) Dosyayı önbelleğe (`cache/share/`) yazar, `FileProvider` ile Android paylaşım penceresini (`ACTION_SEND`) açar. `b64` düz Base64 ya da `data:…;base64,…`. `mime` boşsa uzantıdan (`.pdf` → `application/pdf`). 1 günden eski paylaşım dosyaları silinir |
+| `billingEntitlements()` | JSON string | (P0-7) Java'da tutulan yetkiler, eşzamanlı. Aşağıya bakın |
 
 ## Olaylar (`AndroidOBD_onEvent`)
 
@@ -35,6 +42,11 @@ Java tarafı `window.AndroidOBD` nesnesini açar. JS'e olaylar `window.AndroidOB
 | `error` | bağlanamadı; msg = Türkçe açıklama |
 | `closed` | bağlantı koptu; msg = sebep |
 | `usb-attached` | bir USB seri cihaz takıldı; msg = cihaz `id` (ör. `6790:29987:/dev/bus/usb/001/002`) |
+| `back` | (P0-9) Geri tuşu; WebView geçmişi yokken gönderilir. **İşleyici `true` döndürürse** JS işledi sayılır (pencere/sayfa kapattı). Başka her dönüşte uygulama arka plana alınır (kapatılmaz, bağlantı sürer) |
+| `renderer-restarted` | (P0-9) WebView işlemcisi çöktü/öldürüldü, sayfa yeniden yüklendi. msg JSON: `{"crashed":true,"link":"bt","count":1}` — `link`: çökme anında açık olan bağlantı (`""` yok). Bağlantı Java'da **kapatıldı**, ön plan hizmeti durduruldu; JS isterse yeniden bağlanır ("Uygulama yeniden başlatıldı" bildirimi). 60 sn'de 3'ten fazla çökmede yeniden kurulum 5 sn gecikir |
+| `notif` | (P0-10) Bildirim izni sonucu: `ok` / `denied` (reddedilse de hizmet çalışır; bildirim görünmez) |
+| `fg` | (P0-10) `error: <Sebep>` — hizmet başlatılamadı (ör. uygulama arka plandayken çağrıldı) |
+| `clear-confirm` | (RO_NATIVE_CONFIRM) Yerel onay penceresi sonucu: `ok` (15 sn içinde bir `04` serbest) / `cancel` |
 | `blocked` | (A3) `write` ile gelen satır salt okunur izin listesine takıldı ve **araca gönderilmedi**; msg = satır (normalleştirilmiş, ör. `2E1234`, `(boş satır)`, kontrol karakterleri `\x0D` biçiminde) |
 
 Klasik BT ve Wi-Fi koptuğunda Java tarafı **otomatik yeniden bağlanmaz**; JS `closed` olayını alıp kararı verir (yeniden bağlanma JS'te).
@@ -56,6 +68,11 @@ Klasik BT ve Wi-Fi koptuğunda Java tarafı **otomatik yeniden bağlanmaz**; JS 
 2. JS **hemen** `AndroidOBD.clearDtcToken()` çağırır → 32 karakterlik rastgele belirteç (15 sn geçerli; yeni çağrı öncekini geçersiz kılar).
 3. `04\r` yazılmadan **hemen önce** `AndroidOBD.armClear(belirteç)` → `"true"` ise Java bir sonraki `04` satırına (15 sn içinde, bir kez) izin verir. Belirteç `armClear`'da tüketilir; ikinci `armClear` `"false"` döner.
 4. `04` yazıldığında izin düşer. Yeni bağlantı da izni düşürür.
+
+**Yerel onay penceresi (2.2):** `BuildConfig.RO_NATIVE_CONFIRM` (varsayılan **`false`**). `true` iken:
+- `armClear(belirteç)` belirteci doğrular/tüketir, `"confirm"` döner ve Java kendi `AlertDialog`'unu gösterir ("Arıza kodları silinsin mi?" — Vazgeç / Sil). Sonuç `clear-confirm` olayıyla gelir; `ok` ise 15 sn içinde bir `04` yazılabilir. Geçersiz belirteçte `"false"`.
+- Bu bayrak açıkken Mod 04 kendiliğinden **katı**dır (`RO_STRICT_CLEAR` ne olursa olsun): onaysız `04` engellenir.
+- Amaç: Java gerçek bir kullanıcı dokunuşu görür (sayfa içi betik pencereye basamaz). JS penceresi + yerel pencere = iki onay; kullanıcı deneyimi için JS penceresi Android'de sadeleştirilebilir.
 
 **Derleme bayrağı:** `BuildConfig.RO_STRICT_CLEAR` (`android/app/build.gradle`, varsayılan **`false`**).
 - `false` (şimdiki): JS `armClear` çağırmasa da `04` geçer (geriye uyumluluk; JS tarafı S1 koruması geçerli). Belirteç akışı yine çalışır.
@@ -87,6 +104,50 @@ if (A && typeof A.clearDtcToken === 'function' && typeof A.armClear === 'functio
 ```
 
 Bağlantı yapılıp gerçek cihazda kod silme denendikten sonra: `RO_STRICT_CLEAR` → `true` (android-gelistirici).
+
+#### 2.2 (P0-7, P0-9, P0-10, paylaşım/seçici) — PM'in bağlayacakları
+
+```js
+// 0) TEK OLAY DAĞITICISI (önkoşul): AndroidTx._wait() window.AndroidOBD_onEvent'i her bağlanmada değiştiriyor
+//    → back / renderer-restarted / notif / billing-* olayları kaybolur. Bir kez kurulacak:
+//    window.AndroidOBD_onEvent = (t, m) => BRIDGE.emit(t, m);  // dönüş değeri 'back' için önemli (aşağı)
+
+// 1) Geri tuşu (P0-9): açık pencere/çekmece/alt sayfa varsa kapat ve true döndür; yoksa false (uygulama arka plana gider).
+BRIDGE.on('back', () => { if (ustPencereAcik()) { ustPencereyiKapat(); return true; } return false; });
+//    Not: işleyici eşzamanlı true döndürmeli (Promise sayılmaz).
+
+// 2) Renderer çökmesi (P0-9): sayfa sıfırdan açıldı; bilgi ver, bağlantı açıktıysa yeniden bağlanmayı öner/otomatik yap.
+BRIDGE.on('renderer-restarted', m => { const d = JSON.parse(m || '{}');
+  toast('Uygulama ekranı yeniden başlatıldı' + (d.link ? ' — adaptöre yeniden bağlanılıyor' : ''));
+  if (d.link) yenidenBaglan(d.link); });
+//    Ön kontrol sürüyorsa: EX durumunu IDB'ye ara ara yazmak gerekir, yoksa test kaybolur (UG).
+
+// 3) Ön plan hizmeti (P0-10): bağlantı açılınca ve ön kontrol başlayınca
+A.fgStart('Araç verisi okunuyor — Corsa OBD');          // ön kontrolde: 'Ön kontrol sürüyor — Corsa OBD'
+//    bağlantı kapanınca ('closed' / disconnect) VE ön kontrol bitince/iptalde: A.fgStop();
+//    (ikisi de bitmeden fgStop çağırmayın; ön kontrol sırasında kopma + yeniden bağlanmada hizmet açık kalsın)
+//    visibilitychange 'hidden' → ön kontrolü duraklatma kararı JS'te (UG, P0-10 web kısmı).
+
+// 4) Ekranı açık tut (P0-10): APK'da Ayarlar'daki "Ekranı açık tut" düğmesi Wake Lock yerine bunu çağırsın:
+if (A && A.keepScreenOn) A.keepScreenOn(acik);           // açılışta Java zaten açık tutuyor
+
+// 5) PDF paylaşımı (APK): "Paylaş" düğmesinde navigator.share yoksa ve köprü varsa
+if (A && A.shareFile) { const r = A.shareFile('OnKontrol_34ABC123.pdf', pdfBase64, 'application/pdf');
+  if (r !== 'ok') toast(r); }
+//    PDF.build() çıktısı Blob ise FileReader.readAsDataURL ile data URL verilebilir (öneki Java atar).
+
+// 6) GLB seçici: <input type=file accept=".glb"> APK'da artık çalışır (Java tüm dosyaları gösterir; uzantıyı JS denetlesin).
+
+// 7) Satın alma (P0-7):
+//  - billing-purchased'ta `verified !== true` ise içerik VERME (verify:"failed" → billing-error op:"verify" mesajını göster).
+//    verify:"skipped" = lisans anahtarı derlemede yok (test/iç test). Yayın derlemesinde PLAY_LICENSE_KEY secret'ı ŞART;
+//    o zamana kadar JS 'skipped'ı kabul edebilir: kosul = d.verified || (d.verify === 'skipped' && TEST_SURUMU)
+//  - Premium/rapor hakkı için localStorage değil:
+const E = JSON.parse(A.billingEntitlements());           // açılışta + billing-purchased/consumed/owned sonrası
+const premium = E.owned.includes('premium_omur_boyu');
+const bekleyenRapor = E.unconsumed.find(p => p.id === 'on_kontrol_raporu');   // açılmamış rapor hakkı
+//  - Rapor/PDF altına orderId yazılsın (destek/iade kanıtı): E.purchases[i].orderId
+```
 
 ## Uygulama içi site sayfaları (A3)
 
@@ -217,6 +278,22 @@ Raporu açıp consume etmeden uygulama kapanırsa: sonraki açılışta aynı to
 - Araç multimedya ekranında (Play Store yoksa) `billingReady()` hep `false`'tur; satın alma düğmesi gizlenmeli.
 - Hata kodlarını cihazsız denemek için: Play Billing Lab (lisans test kullanıcısı gerekir).
 
+### Satın alma imza doğrulaması ve yetkiler (P0-7, 2.2)
+
+- **İmza:** Java her satın alımda `Purchase.getOriginalJson()` + `getSignature()`'ı Play Console lisans anahtarıyla (`SHA1withRSA`, `PurchaseVerifier.java`) doğrular. Anahtar `BuildConfig.PLAY_LICENSE_KEY`: derlemede `PLAY_LICENSE_KEY` ortam değişkeni (CI: GitHub secret `PLAY_LICENSE_KEY`) ya da `-PplayLicenseKey=…`. Yer: Play Console › uygulama › Para kazanma kurulumu › Lisanslama (Base64 RSA ortak anahtar; gizli değildir).
+- `billing-purchased` / `billing-owned` öğelerine yeni alanlar: `verified` (bool), `verify`: `ok` | `skipped` (anahtar yok) | `failed`.
+- `failed`: satın alma **onaylanmaz/tüketilmez** (Google 3 günde iade eder), yetkilere yazılmaz, `billing-purchased` (`verified:false`) + `billing-error` (`op:"verify"`, Türkçe mesaj) gelir (oturum başına token başına bir kez).
+- `skipped`: eski davranış (onaylanır, yetkiye yazılır) ama `verified:false`. **JS yayında bunu kabul etmemeli** (bkz. bağlantı 7).
+- **Yetkiler Java'da:** SharedPreferences `billing` › `entitlements` (token → kayıt). Play sorgusu her başarılı olduğunda (açılış, `onResume`, 15 dk, `billingOwned`) **baştan kurulur** → iade edilen/tüketilen düşer. Çevrimdışıyken son bilinen liste. Yedeğe girmez (yedek kuralları yalnızca `app_webview/`).
+- `billingEntitlements()` →
+  `{"owned":["premium_omur_boyu"],"unconsumed":[{"id","ids","token","orderId","type","time","verified","verify"}],"purchases":[…hepsi…],"verifyKey":true,"checked":1765500000000,"ready":true}`
+  - `owned`: kalıcı (inapp) + abonelik kimlikleri; `unconsumed`: tüketilmemiş tüketilebilir satın alımlar; `verifyKey`: derlemede anahtar var mı; `checked`: Play'den son başarılı sorgu (ms, 0 = hiç).
+
+**Sınırlar (dürüst değerlendirme):**
+- Bu **sunucusuz, en iyi çaba** korumadır. Engellediği: sayfaya enjekte edilmiş sahte `AndroidOBD_onEvent('billing-purchased', …)` çağrısı (JS `billingEntitlements()`'a bakarsa), basit sahte satın alma araçlarının imzasız/yanlış imzalı JSON'u, localStorage düzenlemesi.
+- Engellemediği: **köklü cihazda** kanca (Xposed/Frida) ile `Signature.verify`'ın ya da `billingEntitlements()`'ın sahte sonuç döndürmesi; APK'nın açılıp lisans anahtarı/doğrulama kodu değiştirilerek yeniden imzalanması (`minifyEnabled false` bunu kolaylaştırır); WebView içinde `billingEntitlements` sonucunun JS'te değiştirilmesi (debug APK'da `chrome://inspect`).
+- **Gerçek koruma sunucu doğrulamasıdır:** Google Play Developer API `purchases.products.get` + gerçek zamanlı geliştirici bildirimleri (RTDN) ile iade takibi; Play Integrity kararı da sunucuda çözülür. Sunucu kurulunca Java token'ı sunucuya gönderir, içerik sunucunun "geçerli" yanıtıyla açılır (P2).
+
 ### Güvenlik: sunucu doğrulaması yok (risk)
 
 - Sunucumuz olmadığı için satın alma **yalnızca cihazda** doğrulanıyor. Köklü (root) cihazlarda sahte satın alma araçları (Lucky Patcher vb.) `billing-purchased` olayını taklit edebilir veya WebView'e doğrudan `AndroidOBD_onEvent('billing-purchased', …)` çağrısı enjekte edebilir → premium/rapor ücretsiz açılabilir.
@@ -224,4 +301,19 @@ Raporu açıp consume etmeden uygulama kapanırsa: sonraki açılışta aynı to
 - İleride önerilen:
   1. **Sunucu doğrulaması:** küçük bir uç nokta (ör. Cloud Run/Firebase Functions) `purchases.products.get` (Google Play Developer API) ile `token`ı doğrular, onaylar/tüketir; JS içeriği sunucunun "geçerli" yanıtından sonra açar. Gerçek zamanlı geliştirici bildirimleri (RTDN) ile iadeler yakalanır.
   2. **Play Integrity API:** uygulama/cihaz bütünlüğü kararını sunucuda doğrulamak (sahte/değiştirilmiş APK'yı ayırt eder).
-  3. Ara çözüm (sunucusuz, zayıf): Play Console'daki lisans anahtarıyla `Purchase.getOriginalJson()` imzasını cihazda doğrulamak — köklü cihazlarda atlatılabilir.
+  3. Ara çözüm (sunucusuz, zayıf): Play Console'daki lisans anahtarıyla `Purchase.getOriginalJson()` imzasını cihazda doğrulamak — köklü cihazlarda atlatılabilir. **2.2'de yapıldı** (yukarıdaki P0-7 bölümü).
+
+## Yaşam döngüsü, geri tuşu, çökme (P0-9, 2.2)
+
+- **`configChanges`:** `uiMode|orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|density|fontScale`. Araç ekranında gece/gündüz (tema) geçişi, döndürme, yazı boyutu/ekran yoğunluğu değişimi Activity'yi **yeniden kurmaz** → WebView, bağlantı ve süren test korunur. Tema değişimini JS `matchMedia('(prefers-color-scheme: dark)')` `change` olayıyla görür.
+- **Geri tuşu:** `android:enableOnBackInvokedCallback="true"`; Android 13+ `OnBackInvokedCallback`, öncesinde `onBackPressed`. Sıra: WebView geçmişi (ör. `site/kosullar.html`) → JS `back` olayı (işleyici `true` döndürürse biter) → `moveTaskToBack(true)` (uygulama kapanmaz).
+- **Renderer çökmesi:** `WebViewClient.onRenderProcessGone` → `true` (uygulama çökmez), WebView yeniden kurulur, `renderer-restarted` olayı. `setAllowContentAccess(false)` (denetim 4c).
+- `saveFile`/`saveBase64` dosya adı temizlenir (`/ \ : * ? " < > |` ve kontrol karakterleri `_`, baştaki noktalar atılır) — API < 29'da klasör dışına yazma kapandı.
+
+## Ön plan hizmeti (P0-10, 2.2)
+
+- `ObdService` (`foregroundServiceType="connectedDevice"`, `stopWithTask="true"`, `START_NOT_STICKY`): iş yapmaz, yalnızca süreci ön planda tutar; bağlantı `MainActivity`'dedir.
+- Bildirim kanalı "Araç bağlantısı" (düşük önem, sessiz). Bildirime dokununca uygulama öne gelir.
+- İzinler: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `CHANGE_NETWORK_STATE` (Android 14+ connectedDevice önkoşulu; normal izin — BT izni verilmeden Wi-Fi/USB ile bağlanılsa da hizmet başlar), `POST_NOTIFICATIONS` (Android 13+, çalışma zamanı; `fgStart` ilk çağrıldığında oturum başına bir kez).
+- `fgStart` uygulama **ön plandayken** çağrılmalı (Android 12+ arka plandan başlatma yasağı; aksi halde `fg` olayı `error: …`).
+- Kullanıcı uygulamayı son uygulamalardan kaydırırsa hizmet de durur; `exit()` ve `onDestroy` hizmeti durdurur.
