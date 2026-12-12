@@ -22,6 +22,9 @@ Java tarafı `window.AndroidOBD` nesnesini açar. JS'e olaylar `window.AndroidOB
 | `connectUsb(id, baud)` | — | USB seri; `baud` 0 ise sırayla 38400, 9600, 115200 denenir. İzin gerekirse önce `perm` olayı gelir |
 | `appVersion()` | string | ör. `"2.1 (22)"` |
 | `insets()` | JSON string | `{"top":24,"bottom":48,"left":0,"right":0}` güvenli alan boşlukları, CSS px (sistem çubukları + çentik). Tam ekran / çubuklar gizliyken hepsi `0` |
+| `clearDtcToken()` | string | (A3) Mod 04 için tek kullanımlık, 15 sn geçerli belirteç. Aşağıya bakın |
+| `armClear(token)` | `"true"` / `"false"` | (A3) Belirteç geçerliyse bir sonraki `04` satırına izin verir |
+| `exit()` | — | (A3) Bağlantıyı kapatır, uygulamayı kapatır (`finishAndRemoveTask`: son uygulamalar listesinden de kalkar) |
 
 ## Olaylar (`AndroidOBD_onEvent`)
 
@@ -32,8 +35,63 @@ Java tarafı `window.AndroidOBD` nesnesini açar. JS'e olaylar `window.AndroidOB
 | `error` | bağlanamadı; msg = Türkçe açıklama |
 | `closed` | bağlantı koptu; msg = sebep |
 | `usb-attached` | bir USB seri cihaz takıldı; msg = cihaz `id` (ör. `6790:29987:/dev/bus/usb/001/002`) |
+| `blocked` | (A3) `write` ile gelen satır salt okunur izin listesine takıldı ve **araca gönderilmedi**; msg = satır (normalleştirilmiş, ör. `2E1234`, `(boş satır)`, kontrol karakterleri `\x0D` biçiminde) |
 
 Klasik BT ve Wi-Fi koptuğunda Java tarafı **otomatik yeniden bağlanmaz**; JS `closed` olayını alıp kararı verir (yeniden bağlanma JS'te).
+
+## Salt okunur koruma — Java tarafı (A3)
+
+`web/index.html`'deki `RO.check()` (S1) korumasının ikinci katmanı. Kod: `android/app/src/main/java/app/corsaobd/ReadOnlyGuard.java`; kurallar `docs/guvenlik/salt-okunur.md` ile aynı.
+
+- `write(s)` (BT / Wi-Fi / USB, hangisi açıksa) yazmadan önce satırı denetler. Engellenen satır **yazılmaz**, `AndroidOBD_onEvent('blocked', satır)` gelir, Logcat'e `salt-okunur` etiketiyle gerekçe yazılır.
+- `write` her çağrıda **tek satır** bekler: sondaki tek `\r` (veya `\r\n`) atılır; içeride başka kontrol karakteri varsa engellenir.
+- İzinli: Mod `01 02 03 06 07 09 0A`, UDS `22`; `AT…` (engelli liste hariç: `ATMA/MR/MT/MP`, `ATCSM0`, `ATWM`, `ATFC`, `ATPP…` (`ATPPS` hariç), `AT@3`, `ATSD`, `ATCV`, `ATBRD/BRT`, `ATLP`, `ATSPA/B/C`, `ATTPA/B/C`, `ATJ…`, `ATDM1`); `STI`, `STDI`, `STSN`.
+- Engelli: boş satır, tanınmayan metin, listede olmayan her servis (`04` dışı yazma/oturum/güvenlik/rutin/indirme vb.), `ATCAF0` açıkken her hex istek (`ATCAF1`/`ATZ`/`ATD`/`ATWS` ile açılır; her yeni bağlantıda sıfırlanır), `04` dışında bayt içeren Mod 04 (`0400`).
+- **Java'nın bilmediği tek kural:** "kullanım koşulları kabul edilmedi" (S2) yalnızca JS'te denetlenir.
+- Engellenen satıra adaptörden yanıt gelmez: JS tarafında o istek zaman aşımına düşer (normalde JS zaten göndermeden engeller; bu olay yalnızca JS korumasının atlandığı durumlarda görülür).
+
+### Mod 04 (arıza kodu silme) belirteci
+
+1. Kullanıcı onay penceresinde "Anladım" + "Sil" → JS kendi belirtecini alır (`RO.grantClear`).
+2. JS **hemen** `AndroidOBD.clearDtcToken()` çağırır → 32 karakterlik rastgele belirteç (15 sn geçerli; yeni çağrı öncekini geçersiz kılar).
+3. `04\r` yazılmadan **hemen önce** `AndroidOBD.armClear(belirteç)` → `"true"` ise Java bir sonraki `04` satırına (15 sn içinde, bir kez) izin verir. Belirteç `armClear`'da tüketilir; ikinci `armClear` `"false"` döner.
+4. `04` yazıldığında izin düşer. Yeni bağlantı da izni düşürür.
+
+**Derleme bayrağı:** `BuildConfig.RO_STRICT_CLEAR` (`android/app/build.gradle`, varsayılan **`false`**).
+- `false` (şimdiki): JS `armClear` çağırmasa da `04` geçer (geriye uyumluluk; JS tarafı S1 koruması geçerli). Belirteç akışı yine çalışır.
+- `true`: `armClear` edilmemiş `04` engellenir (`blocked`). **index.html bağlantısı yapılıp cihazda denendikten sonra `true` yapılacak** (android-gelistirici).
+- Diğer bütün engeller bayraktan bağımsız, her zaman açık.
+
+Sınır: `clearDtcToken()` sayfadaki her betik tarafından çağrılabilir; Java gerçek kullanıcı dokunuşunu göremez. Koruma, uygulama hatası ve konsol/yanlış komuta karşıdır; aynı sayfada çalışan kötü amaçlı koda karşı tam güvence değildir (JS'teki `isTrusted` denetimi asıl kullanıcı onayıdır).
+
+### index.html'de yapılacak bağlantı (PM / uygulama-gelistirici)
+
+`web/index.html`'ye bu ajan dokunmadı. Bağlanacaklar:
+
+```js
+// 1) OBD.clear(tok) içinde, ELM.send('04', …, tok) çağrısından HEMEN ÖNCE (yalnızca Android köprüsü açıkken):
+const A = window.AndroidOBD;
+if (A && typeof A.clearDtcToken === 'function' && typeof A.armClear === 'function') {
+  const jt = A.clearDtcToken();
+  if (A.armClear(jt) !== 'true') throw new Error('Kod silme onayı Android tarafında doğrulanamadı');
+}
+// Not: AndroidTx.write kuyruktan sırayla yazar; armClear ile 04 yazımı arasında 15 sn'den az olmalı.
+// Daha sağlam: armClear'ı AndroidTx.write içinde, satır '04\r' iken çağırmak (RO.through içinden).
+
+// 2) AndroidTx'teki AndroidOBD_onEvent işleyicisine:
+//    else if (t === 'blocked') { log('!', 'Engellendi (Android): ' + m); }   // bekleyen isteği hemen reddetmek isteğe bağlı
+
+// 3) "Çık" düğmesi zaten exit() varsa onu çağırıyor (index.html: $('tmNo').onclick) — ek iş yok.
+
+// 4) Sorumluluk reddi bağlantıları: APK'da artık assets/site/ var → 'site/kosullar.html', 'site/gizlilik.html' çalışır.
+```
+
+Bağlantı yapılıp gerçek cihazda kod silme denendikten sonra: `RO_STRICT_CLEAR` → `true` (android-gelistirici).
+
+## Uygulama içi site sayfaları (A3)
+
+CI, `web/site/` klasörünü `assets/site/` altına kopyalar (`.github/workflows/v2-build.yml`). `index.html`'den `site/kosullar.html`, `site/gizlilik.html` göreli bağlantıları WebView içinde açılır (`file://`, dış tarayıcıya gitmez). `site/style.css` yazı tiplerini `../fonts/` ile yükler → `assets/fonts/` (zaten kopyalanıyor).
+- Not: site sayfalarındaki `./` ("Ana sayfa") bağlantısı WebView'de dizin listesi açamaz; uygulama içinde `index.html` olarak verilmeli ya da gizlenmeli (site-gelistirici).
 
 ## Güvenli alan CSS değişkenleri (A2)
 

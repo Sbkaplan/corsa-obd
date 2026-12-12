@@ -19,7 +19,7 @@ Kurulum notları:
 | 5 | "Adaptör testi" raporu | Paragraf | Ayarlar › Adaptör testi › Testi çalıştır › **Rapor kopyala** ile kopyaladığınız metni buraya yapıştırın |
 | 6 | Telefon modeli ve Android sürümü * | Kısa yanıt | ör. "Samsung A54, Android 14" (Ayarlar › Telefon hakkında) |
 | 7 | Adaptöre bağlanabildiniz mi? * | Çoktan seçmeli | Evet, sorunsuz · Evet ama bağlantı koptu · Hayır, hiç bağlanamadım |
-| 8 | Hangi sayfalar sorunsuz çalıştı? | Onay kutuları | Sürüş · Kadranlar · Arızalar · Ekspertiz (ön kontrol) · Yakıt · Kayıt · Adaptör testi |
+| 8 | Hangi sayfalar sorunsuz çalıştı? | Onay kutuları | Sürüş · Kadranlar · Arızalar · Ön Kontrol · Yakıt · Kayıt · Adaptör testi |
 | 9 | Hata, çökme veya yanlış görünen değer oldu mu? Ne yaptınız, ne oldu? | Paragraf | "Yok" yazabilirsiniz. Ekran görüntüsünü WhatsApp'tan gönderin |
 | 10 | Genel memnuniyetiniz * | Doğrusal ölçek 1–5 | 1 = hiç memnun değilim · 5 = çok memnunum |
 | 11 | En çok istediğiniz özellik veya değişiklik | Paragraf | |

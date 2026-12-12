@@ -192,3 +192,9 @@ section+section{border-top:1px solid var(--line)}
 .foot nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 .foot a{color:var(--ink)}
 .foot p{margin:0 0 6px}
+
+/* L2: "ekspertiz raporu değildir" uyarısı (altbilgi + rapordan bahsedilen yerler) */
+.disc{margin:0 0 10px!important;padding:8px 10px;border:1px solid var(--line);border-left:4px solid #c2410c;border-radius:8px;font-size:14px;line-height:1.45;color:var(--ink)}
+.disc b{font-weight:600}
+.disc a{white-space:nowrap}
+.disc-inline{font-size:13px;line-height:1.4;color:var(--mute);margin:8px 0 0;padding-left:8px;border-left:3px solid #c2410c}

@@ -57,9 +57,9 @@
  <tr><td>Şasi numarası (VIN), kalibrasyon kimliği, motor beyni adı</td><td>Araçtan OBD ile okunur veya sizin girdiğiniz alan (isteğe bağlı)</td><td>Cihaz</td></tr>
  <tr><td>Araç bilgisi: marka, model, yıl, kilometre</td><td>Sizin seçiminiz / girişiniz</td><td>Cihaz</td></tr>
  <tr><td>Sensör değerleri: hız, devir, sıcaklık, voltaj, yakıt değerleri vb.</td><td>Araç (OBD-II)</td><td>Cihaz</td></tr>
- <tr><td>Telefonun hareket sensörü (ivmeölçer) değerleri — yalnızca ön kontrol sırasında, süspansiyon testi için</td><td>Telefonunuz</td><td>Cihaz (rapordaki puan olarak)</td></tr>
+ <tr><td>Telefonun hareket sensörü (ivmeölçer) değerleri — yalnızca Ön Kontrol sırasında, süspansiyon testi için</td><td>Telefonunuz</td><td>Cihaz (rapordaki puan olarak)</td></tr>
  <tr><td>Arıza kodları ve silme geçmişi (tarih, kod, km)</td><td>Araç / sizin işleminiz</td><td>Cihaz</td></tr>
- <tr><td>Sürüş kayıtları, ön kontrol raporları (CSV, HTML, PDF)</td><td>Uygulama üretir</td><td>Cihaz</td></tr>
+ <tr><td>Sürüş kayıtları, Araç Veri Değerlendirmeleri (CSV, HTML, PDF)</td><td>Uygulama üretir</td><td>Cihaz</td></tr>
  <tr><td>Yakıt dolumları (tarih, litre, isteğe bağlı istasyon adı)</td><td>Sizin girişiniz</td><td>Cihaz</td></tr>
  <tr><td>Son kullanılan Bluetooth adaptörün adresi (MAC)</td><td>Telefonunuzdaki eşleşmiş cihazlar</td><td>Cihaz</td></tr>
  <tr><td>Ayarlar (dil, tema, bağlantı türü), yüklediğiniz 3D model dosyası</td><td>Sizin seçiminiz</td><td>Cihaz</td></tr>
@@ -74,7 +74,7 @@
 <ul>
  <li>Aracınızın OBD-II adaptörüne bağlanmak.</li>
  <li>Canlı verileri göstermek, arıza kodlarını okumak ve sizin onayınızla silmek.</li>
- <li>Kısa sürüşle “dinamik ön kontrol” raporu üretmek, geçmiş raporları göstermek.</li>
+ <li>Kısa sürüşle bilgilendirme amaçlı “Araç Veri Değerlendirmesi” üretmek (ekspertiz raporu değildir), geçmiş değerlendirmeleri göstermek.</li>
  <li>Yakıt tüketimini hesaplamak, sürüş kayıtlarını saklamak.</li>
  <li>Ayarlarınızı ve son kullandığınız adaptörü hatırlamak.</li>
  <li>Web sürümünde: sayfayı size ulaştırmak.</li>
@@ -107,7 +107,7 @@
 <h2>7. Saklama ve silme</h2>
 <ul>
  <li>Veriler siz silene kadar cihazınızda kalır.</li>
- <li>Uygulama en fazla son 30 ön kontrol raporunu ve son 20 kod silme kaydını tutar; eskileri otomatik silinir.</li>
+ <li>Uygulama en fazla son 30 Araç Veri Değerlendirmesini ve son 20 kod silme kaydını tutar; eskileri otomatik silinir.</li>
  <li>Kayıtları ve raporları uygulama içinden tek tek silebilirsiniz.</li>
  <li>Tümünü silmek için: Android'de <i>Ayarlar › Uygulamalar › Corsa OBD › Depolama › Verileri temizle</i> veya uygulamayı kaldırın; tarayıcıda site verilerini silin.</li>
  <li>Sunucumuzda size ait veri tutulmadığından bizden silme talebinde bulunmanıza gerek yoktur; yine de sorularınız için bize yazabilirsiniz.</li>
@@ -161,7 +161,7 @@
  <li><b>Controller:</b> <span class="ph">[COMPANY/PERSON NAME]</span>, <span class="ph">[ADDRESS]</span>, <span class="ph">[E-MAIL]</span>.</li>
  <li><b>No account, no tracking.</b> No ads, no analytics, no location, no contacts, camera or microphone.</li>
  <li><b>On-device only.</b> Vehicle data read via your OBD-II adapter (VIN, mileage, sensor values, fault codes), your reports, recordings, fuel log, settings and last adapter's Bluetooth address are stored only on your device. We do not receive them.</li>
- <li><b>Purpose:</b> connecting to the adapter, showing live data, reading/clearing fault codes on your request, generating pre-inspection reports, fuel calculations.</li>
+ <li><b>Purpose:</b> connecting to the adapter, showing live data, reading/clearing fault codes on your request, generating informational vehicle data assessments (not an appraisal report), fuel calculations.</li>
  <li><b>Third parties:</b> The web host <span class="ph">[HOST]</span> may log your IP address. If Android backup is enabled on your phone, app data may be included in your own Google account backup.</li>
  <li><b>Sharing:</b> only when you choose to export or share a report, to the recipient you choose.</li>
  <li><b>Deletion:</b> delete records in the app, clear app data in Android settings, uninstall, or clear site data in your browser.</li>
@@ -170,5 +170,13 @@
 </ul>
 </div>
 </main>
+<footer class="foot">
+ <div class="wrap">
+  <div>
+   <p class="disc"><b>Ekspertiz raporu değildir · OBD verilerinden bilgilendirme amaçlı değerlendirme · Sorumluluk kabul edilmez.</b> <a href="kosullar.html#sorumluluk">Ayrıntı</a></p>
+  </div>
+  <nav aria-label="Alt bilgi"><a href="index.html">Tanıtım</a> <a href="kosullar.html">Koşullar</a> <a href="gizlilik.html">Gizlilik</a> <a href="sss.html">SSS</a></nav>
+ </div>
+</footer>
 </body>
 </html>

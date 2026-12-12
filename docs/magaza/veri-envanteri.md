@@ -34,11 +34,11 @@ Bulunmayanlar: `fetch(`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `gtag`, `a
 
 | Anahtar | Yazıldığı yer | İçerik | Kişisel veri? |
 |---|---|---|---|
-| `corsaobd.set` | `index.html:1646, 1651` | Ayarlar: bağlantı türü, baud, protokol, dil (`1654`), tema, renk, motor hacmi, depo, yakıt fiyatı, araç kütlesi; **seçili aracım** `myVeh` (marka/model/yıl, **km, isteğe bağlı VIN**; `2929-2930, 2984`); **ekspertiz aracı** `exVeh` (`3209`); **son Bluetooth adaptör MAC adresi** `btAddr` (`1636`) | Evet (VIN, km, MAC) |
+| `corsaobd.set` | `index.html:1646, 1651` | Ayarlar: bağlantı türü, baud, protokol, dil (`1654`), tema, renk, motor hacmi, depo, yakıt fiyatı, araç kütlesi; **seçili aracım** `myVeh` (marka/model/yıl, **km, isteğe bağlı VIN**; `2929-2930, 2984`); **Ön Kontrol (Araç Veri Değerlendirmesi) aracı** `exVeh` (`3209`); **son Bluetooth adaptör MAC adresi** `btAddr` (`1636`) | Evet (VIN, km, MAC) |
 | `corsaobd.an` | `index.html:1818-1819` | Sürüş analizi istatistikleri (hız/devir kutuları, en iyi değerler) | Dolaylı (araç kullanımı) |
 | `corsaobd.px` | `index.html:1945-1946, 2058` | Yakıt: depo dolumları (tarih, **istasyon adı** — serbest metin ≤40 karakter, litre, km) | Dolaylı |
 | `corsaobd.clr` | `index.html:2268, 2299` | Arıza kodu silme günlüğü: tarih, silinen kodlar, km (son 20) | Dolaylı |
-| `corsaobd.ex` | `index.html:2989-2990` | Ekspertiz modu bitiş zamanı (`until`) | Hayır |
+| `corsaobd.ex` | `index.html:2989-2990` | Ön Kontrol modu bitiş zamanı (`until`) | Hayır |
 
 ### 3.2 `IndexedDB` — veritabanı `corsaobd`, depo `kv` (`index.html:2620`)
 
@@ -48,7 +48,7 @@ Bulunmayanlar: `fetch(`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `gtag`, `a
 | `trends` | `2010` | Sürüş oturumu eğilimleri (tarih, km, yakıt) |
 | `bb:list`, `bb:<id>` | `2070, 2086` | "Kara kutu": olay anında sensör değerleri (hız, devir, sıcaklık, voltaj…; `BBK` listesi `2061`) |
 | `rec:list`, `rec:<id>`, `rep:<id>`, `pdf:<id>` | `2406, 2440` | Sürüş kayıtları: CSV, HTML rapor, PDF; araç bilgisi |
-| `ex:list`, `ex:<id>` | `3236` | Ekspertiz (dinamik ön kontrol) raporları, son 30; araç bilgisi **VIN dahil** (`3203`), km, arıza kodları |
+| `ex:list`, `ex:<id>` | `3236` | Araç Veri Değerlendirmeleri (Ön Kontrol), son 30; araç bilgisi **VIN dahil** (`3203`), km, arıza kodları |
 
 Silme: kayıtlar uygulama içinden tek tek silinebilir (`2086`, `2440`); tümü uygulama verisini temizleme / kaldırma veya tarayıcıda site verilerini silme ile silinir.
 
@@ -72,7 +72,7 @@ Silme: kayıtlar uygulama içinden tek tek silinebilir (`2086`, `2440`); tümü 
 |---|---|---|
 | Web Bluetooth (BLE) | `index.html:1600-1612` | BLE adaptöre bağlanma (tarayıcı kendi seçicisini gösterir) |
 | Web Serial | `index.html:1588` | USB adaptör (masaüstü Chrome) |
-| Hareket sensörü (`devicemotion`, ivmeölçer) | `index.html:3286-3291` | Ekspertiz “Süspansiyon (telefon sensörü)” testi; yalnızca ön kontrol çalışırken dinlenir, değerler rapora puan olarak girer; Android'de izin gerekmez, iOS'ta sistem izni istenir |
+| Hareket sensörü (`devicemotion`, ivmeölçer) | `index.html:3286-3291` | Ön Kontrol “Süspansiyon (telefon sensörü)” testi; yalnızca Ön Kontrol çalışırken dinlenir, değerler rapora puan olarak girer; Android'de izin gerekmez, iOS'ta sistem izni istenir |
 | Screen Wake Lock | `index.html:2483` | Ekranı açık tutma (kullanıcı düğmesi) |
 | `navigator.userAgent` | `index.html:1595, 1671, 1779` | Yalnızca iPhone tespiti; gönderilmez |
 | `FLAG_KEEP_SCREEN_ON` | `MainActivity.java:49` | Bağlıyken ekran kapanmasın |
@@ -92,7 +92,7 @@ Planlanan (T2/T3, `docs/ANDROID-KOPRU.md`): `INTERNET` (Wi-Fi adaptör TCP), muh
 
 ## 8. Uygulamada olmayanlar
 
-Hesap, e-posta, ad-soyad, telefon numarası, rehber, fotoğraf/kamera, mikrofon, konum, reklam kimliği, analiz, çökme raporu SDK'sı, uygulama içi satın alma (henüz yok; ekspertiz "200 TL yakında" notu `3212`).
+Hesap, e-posta, ad-soyad, telefon numarası, rehber, fotoğraf/kamera, mikrofon, konum, reklam kimliği, analiz, çökme raporu SDK'sı, uygulama içi satın alma (henüz yok; Araç Veri Değerlendirmesi "200 TL yakında" notu `3212`).
 
 > Bu envanter değişirse (ör. çökme raporu T8 sunucuya gönderilirse, ödeme eklenirse, Google Fonts kaldırılırsa) `google-play-veri-guvenligi.md` ve `web/site/gizlilik.html` birlikte güncellenmelidir.
 

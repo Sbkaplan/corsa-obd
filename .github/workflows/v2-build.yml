@@ -29,6 +29,9 @@ jobs:
           cp web/index.html android/app/src/main/assets/index.html
           if [ -f web/arac-veritabani.js ]; then cp web/arac-veritabani.js android/app/src/main/assets/arac-veritabani.js; fi
           if [ -d web/fonts ]; then mkdir -p android/app/src/main/assets/fonts && cp web/fonts/* android/app/src/main/assets/fonts/; fi
+          # Tanıtım + yasal sayfalar: uygulama içindeki "site/kosullar.html", "site/gizlilik.html" bağlantıları için
+          if [ -d web/site ]; then mkdir -p android/app/src/main/assets/site && cp -R web/site/. android/app/src/main/assets/site/; fi
+          ls -R android/app/src/main/assets | head -50
 
       - name: Yükleme anahtarını hazırla (secret varsa)
         env:

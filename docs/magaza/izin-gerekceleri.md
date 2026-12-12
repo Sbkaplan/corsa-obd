@@ -79,7 +79,7 @@ Not (android-gelistirici): şu anki kod yalnızca eşleşmiş cihazları listeli
 | Özellik | Not |
 |---|---|
 | Ekranı açık tutma (`FLAG_KEEP_SCREEN_ON`) | İzin gerekmez. Araç bağlıyken gösterge açık kalsın |
-| Hareket sensörü (ivmeölçer) | Android'de izin gerekmez; yalnızca ön kontrolün süspansiyon testinde. Yüksek örnekleme (>200 Hz) istenirse `HIGH_SAMPLING_RATE_SENSORS` gerekir — şu an WebView `devicemotion` kullanıyor, gerekmez |
+| Hareket sensörü (ivmeölçer) | Android'de izin gerekmez; yalnızca Ön Kontrol sekmesindeki süspansiyon testinde. Yüksek örnekleme (>200 Hz) istenirse `HIGH_SAMPLING_RATE_SENSORS` gerekir — şu an WebView `devicemotion` kullanıyor, gerekmez |
 | Dosya kaydetme (İndirilenler) | API 29+ MediaStore, izin yok. API 23–28'de uygulamaya özel klasör (`getExternalFilesDir`), izin yok |
 
 ## 5. Kesinlikle eklenmemesi gerekenler

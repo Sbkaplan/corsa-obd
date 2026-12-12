@@ -17,29 +17,33 @@ Kurallar (kaynak: [Metadata policy](https://support.google.com/googleplay/androi
 |---|---|---|---|---|
 | 1 | OBD Ön Kontrol: Arıza Kodları | 29 | OBD2 Pre-Check & Fault Codes | 28 |
 | 2 | Motor Işığı: OBD2 Teşhis | 24 | Engine Light: OBD2 Diagnostics | 30 |
-| 3 | Sürüş Testi OBD – Araç Raporu | 29 | Drive Test OBD – Car Report | 27 |
+| 3 | Sürüş Testi OBD – Araç Verisi | 29 | Drive Test OBD – Car Data | 25 |
 | 4 | Oto Teşhis: OBD2 Tarayıcı | 25 | Auto Check: OBD2 Scanner | 24 |
 | 5 | Kaput Altı: OBD2 Canlı Veri | 27 | Under the Hood: OBD2 Live | 25 |
 
-Öneri: **1** (işlevi doğrudan anlatıyor, “ön kontrol” kelimesi resmi ekspertiz iddiası taşımıyor). Seçmeden önce Play'de ve TÜRKPATENT'te aynı/benzer ad araması yapın (👤 K1).
+Öneri: **1** (işlevi doğrudan anlatıyor; uygulama içi sekme adıyla — “Ön Kontrol” — aynı). Seçmeden önce Play'de ve TÜRKPATENT'te aynı/benzer ad araması yapın (👤 K1).
 
-Kaçınılanlar: “Ekspertiz” (resmi ekspertiz algısı), “ELM327” (başka şirketin ürün adı; açıklamada uyumluluk için geçebilir), “Pro/Ultimate”.
+**L2 gözden geçirme (Aralık 2026, ekspertiz yönetmeliği taslağı):** Hiçbir öneri “ekspertiz/eksper” içermez. #3'teki “Araç Raporu” → “Araç Verisi” yapıldı (“rapor” kelimesi ekspertiz raporu algısı yaratabilir). Ayrıntı: `docs/hukuk/ekspertiz-yonetmeligi-analizi.md`.
+
+Kaçınılanlar: “Ekspertiz/Eksper” ve türevleri (ör. “CepEkspertiz”) — taslak yönetmelik md. 5'e göre yetki belgesi olmadan ekspertiz hizmeti verilemez/rapor düzenlenemez; adda bu kelime yönetmelik ve Play “yanıltıcı meta veri” riski taşır. Ayrıca “Hasar”, “Tramer”, “Kilometre kontrolü”, “Sertifika/Onaylı” (ölçemediğimiz veya yetkimiz olmayan iddialar), “ELM327” (başka şirketin ürün adı; açıklamada uyumluluk için geçebilir), “Pro/Ultimate”.
 
 ---
 
 ## 2. Kısa açıklama (≤ 80)
 
-- **TR:** `Arıza kodlarını oku ve sil, canlı veriyi izle, kısa sürüşle ön kontrol yap.` (75)
+- **TR:** `Arıza kodlarını oku ve sil, canlı veriyi izle, kısa sürüşle ön kontrol yap.` (75) — ekspertiz iddiası yok; uyarı uzun açıklamanın ilk paragrafında.
 - **EN:** `Read and clear fault codes, view live data, run a quick pre-check while driving.` (80)
 
-Alternatif TR: `ELM327 adaptörle motor arızalarını gör, sil ve sürüş sonrası rapor al.` (70)
+Alternatif TR: `ELM327 adaptörle motor arızalarını gör, sil ve sürüş verisini değerlendir.` (74)
 
 ---
 
-## 3. Uzun açıklama — TR (2091 karakter)
+## 3. Uzun açıklama — TR (2586 karakter)
 
 ```
-Aracınızın OBD-II soketine takılan ELM327 uyumlu bir adaptörle motor arızalarını görün, canlı verileri izleyin ve kısa bir sürüşle aracın genel durumunu özetleyen bir ön kontrol raporu alın.
+Aracınızın OBD-II soketine takılan ELM327 uyumlu bir adaptörle motor arızalarını görün, canlı verileri izleyin ve kısa bir sürüşte okunan verilerden bilgilendirme amaçlı bir Araç Veri Değerlendirmesi alın.
+
+Ekspertiz raporu değildir: uygulama ekspertiz hizmeti vermez; değerlendirme yalnızca OBD verilerine dayanır ve sorumluluk kabul edilmez.
 
 ARIZA KODLARI
 • Kayıtlı ve bekleyen arıza kodlarını Türkçe açıklamalarıyla okuyun
@@ -51,11 +55,11 @@ CANLI VERİ
 • Grafikler ve göstergeler, gece kullanımına uygun koyu tema
 • Sürüş kaydı: verileri CSV, PDF veya HTML olarak dışa aktarın
 
-DİNAMİK ÖN KONTROL
+ÖN KONTROL
 • Normal sürüş sırasında ölçümler kendiliğinden yapılır: marş ve akü, rölanti, gaz tepkisi, hızlanma, sabit hız, serbest yavaşlama, frenleme
 • Süspansiyon için telefonun hareket sensörü kullanılır
-• Sonunda bölüm bölüm puanlanmış, paylaşılabilir bir rapor
-• İkinci el araç bakarken ilk izlenim için yardımcı olur
+• Sonunda veri değerlendirme skorlu, paylaşılabilir bir Araç Veri Değerlendirmesi
+• İkinci el araç bakarken ilk fikir için yardımcı olur; karar vermeden önce sonucu yetkili bir ekspertiz firmasına gösterin
 
 YAKIT VE SÜRÜŞ
 • Anlık ve ortalama tüketim tahmini
@@ -77,8 +81,10 @@ GEREKENLER
 • Android 6.0 veya üzeri
 
 ÖNEMLİ
-• Bu uygulama resmi ekspertiz, servis veya muayene raporu değildir. Kaporta, boya, hasar kaydı gibi konuları ölçemez; araç alırken profesyonel kontrol yaptırın.
-• Gösterilen tüketim, güç ve puanlar tahminidir.
+• Araç Veri Değerlendirmesi ekspertiz raporu değildir; ekspertiz, servis veya muayenenin yerine geçmez. Kaporta, boya, şasi, kaza geçmişi ve mekanik aşınma değerlendirilmez; kilometre düşürme tespiti garanti edilmez.
+• Geliştirici, sonuçlara dayanılarak verilen kararlardan kanunun izin verdiği ölçüde sorumluluk kabul etmez.
+• Uygulama araca yalnızca okuma komutları gönderir; tek istisna onayınızla arıza kodu silmedir.
+• Gösterilen tüketim, güç ve skorlar tahminidir.
 • Arıza kodu silmek arızayı gidermez.
 • Sürüş sırasında telefona bakmayın. Testleri yalnızca güvenli yolda ve hız sınırlarına uyarak yapın.
 • Her araç her veriyi desteklemez; sonuçlar adaptörün kalitesine bağlıdır.
@@ -87,10 +93,12 @@ Gizlilik politikası: [ALAN_ADI]/gizlilik
 Destek: [E-POSTA]
 ```
 
-## 4. Uzun açıklama — EN (2004 karakter)
+## 4. Uzun açıklama — EN (2544 karakter)
 
 ```
-Plug an ELM327-compatible adapter into your car's OBD-II port to see engine fault codes, watch live data and get a pre-check report from a short drive.
+Plug an ELM327-compatible adapter into your car's OBD-II port to see engine fault codes, watch live data and get an informational Vehicle Data Assessment from a short drive.
+
+Not an appraisal report: the app does not provide vehicle appraisal services; the assessment is based only on OBD data and no liability is accepted.
 
 FAULT CODES
 • Read stored and pending trouble codes with plain-language descriptions
@@ -102,11 +110,11 @@ LIVE DATA
 • Gauges and charts with a dark theme for night use
 • Trip recording: export as CSV, PDF or HTML
 
-DYNAMIC PRE-CHECK
+PRE-CHECK
 • Measurements run automatically during normal driving: starting and battery, idle, throttle response, acceleration, steady speed, coasting, braking
 • Uses the phone's motion sensor for the suspension check
-• A shareable report scored section by section
-• Useful as a first impression when looking at a used car
+• A shareable Vehicle Data Assessment with a data assessment score
+• Useful as a first idea when looking at a used car; show the result to an authorised appraisal company before deciding
 
 FUEL AND DRIVING
 • Instant and average consumption estimates
@@ -128,7 +136,9 @@ YOU NEED
 • Android 6.0 or later
 
 IMPORTANT
-• This app is not an official inspection, service or roadworthiness report. It cannot check bodywork, paint or accident history; get a professional inspection before buying a car.
+• The Vehicle Data Assessment is not an appraisal report and does not replace an appraisal, service check or roadworthiness test. Bodywork, paint, chassis, accident history and mechanical wear are not assessed; odometer fraud detection is not guaranteed.
+• To the extent permitted by law, the developer accepts no liability for decisions based on the results.
+• The app sends only read commands to the car; the only exception is clearing fault codes after your confirmation.
 • Consumption, power and scores are estimates.
 • Clearing a fault code does not fix the fault.
 • Do not look at your phone while driving. Run tests only on safe roads within speed limits.
@@ -162,11 +172,11 @@ Play'de ayrı anahtar kelime alanı yoktur; aşağıdakiler açıklamada **doğa
 | 1 | Gösterge paneli (canlı) | Aracınızın verileri canlı | Your car's data, live |
 | 2 | Arıza kodları listesi | Arıza kodlarını okuyun, anlayın | Read and understand fault codes |
 | 3 | Kod silme onayı + hazırlık testleri | Onayınızla silin, riskini görün | Clear codes with clear warnings |
-| 4 | Ön kontrol testleri (sürüş) | Sürüşte kendiliğinden ölçer | Measures automatically as you drive |
-| 5 | Ön kontrol raporu | Bölüm bölüm puanlı rapor | A report scored section by section |
+| 4 | Ön Kontrol sekmesi (sürüş) | Sürüşte verileri kendiliğinden okur | Reads data automatically as you drive |
+| 5 | Araç Veri Değerlendirmesi | Veri değerlendirme skoru · Ekspertiz raporu değildir | Data assessment score · Not an appraisal report |
 | 6 | Bağlantı / adaptör testi | Bluetooth, Wi-Fi veya USB | Bluetooth, Wi-Fi or USB |
 
-Ekran görüntülerinde gerçek bir VIN veya plaka görünmesin (demo VIN kullanın). “Resmi ekspertiz” izlenimi veren mühür/rozet kullanmayın.
+Ekran görüntülerinde gerçek bir VIN veya plaka görünmesin (demo VIN kullanın). Ekspertiz izlenimi veren mühür/rozet, “onaylı/sertifikalı” ifadesi kullanmayın; görsellerdeki uygulama ekranında “Ekspertiz” kelimesi görünmemeli (L2: görseller yeniden üretilecek, bkz. `docs/magaza/gorseller/BENIOKU.md`).
 
 ## 8. “Yenilikler” (Release notes) şablonu — ≤ 500 karakter
 
@@ -188,4 +198,4 @@ Version [X.Y]
 Feedback: [E-MAIL]
 ```
 
-İlk sürüm için: `İlk sürüm: arıza kodu okuma/silme, canlı veri, sürüşle ön kontrol raporu, yakıt tüketimi.` / `First release: read/clear fault codes, live data, drive-based pre-check report, fuel consumption.`
+İlk sürüm için: `İlk sürüm: arıza kodu okuma/silme, canlı veri, Ön Kontrol ile Araç Veri Değerlendirmesi (ekspertiz raporu değildir), yakıt tüketimi.` / `First release: read/clear fault codes, live data, Pre-Check with Vehicle Data Assessment (not an appraisal report), fuel consumption.`

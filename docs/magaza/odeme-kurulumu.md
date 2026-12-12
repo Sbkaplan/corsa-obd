@@ -52,8 +52,8 @@ Play Console → uygulama → **Google Play ile para kazanma → Ürünler → T
 | Alan | `on_kontrol_raporu` (tüketilebilir) | `premium_omur_boyu` (kalıcı) |
 |---|---|---|
 | Ürün kimliği | `on_kontrol_raporu` | `premium_omur_boyu` |
-| Ad | Ön kontrol raporu | Premium (ömür boyu) |
-| Açıklama | Aracın tek seferlik ön kontrol raporu (PDF) | Tüm premium özellikler, tek ödeme |
+| Ad | Araç Veri Değerlendirmesi | Premium (ömür boyu) |
+| Açıklama | Tek seferlik Araç Veri Değerlendirmesi (PDF) — OBD verilerinden bilgilendirme amaçlı; ekspertiz raporu değildir | Tüm premium özellikler, tek ödeme |
 | Satın alma seçeneği | Satın al (Buy) | Satın al (Buy) |
 | Fiyat | Türkiye: ör. **₺49,99** (TRY, KDV dahil) | Türkiye: ör. **₺249,99** |
 | Diğer ülkeler | "Fiyatları dönüştür" ile otomatik ya da satışı yalnızca Türkiye'ye aç | aynı |
@@ -62,6 +62,8 @@ Notlar:
 - **Ürün kimliği sonradan değiştirilemez ve silinse bile yeniden kullanılamaz.** Küçük harf, rakam, `_` ve `.`; `android.test` ile başlayamaz. Kodda sabit değil: JS'e verdiğiniz kimlikle **birebir** aynı olmalı.
 - Play'de "tüketilebilir/kalıcı" seçimi yoktur: ikisi de tek seferlik üründür; farkı uygulama yapar (rapor tüketilir, premium onaylanıp kalır).
 - Fiyat KDV dahil girilir (Türkiye vergi dahil fiyatlandırmayı destekler). Kesin fiyatlar **K-kararı** (ürün sahibi) — tablo yalnızca örnek.
+- Ürün kimliği `on_kontrol_raporu` kalabilir (kullanıcıya görünmez, değiştirilemez); kullanıcıya görünen **Ad/Açıklama**'da “ekspertiz” geçmemeli (L2).
+- **Cayma hakkı onayı (L2):** satın alma düğmesinden önce paywall'da işaretlenmesi zorunlu kutucuk: “Raporun hemen oluşturulmasını onaylıyorum; cayma hakkımın sona ereceğini kabul ediyorum.” (Mesafeli Sözleşmeler Yönetmeliği md. 15/1-ğ; ayrıntı `web/site/kosullar.html#odeme`, `docs/hukuk/ekspertiz-yonetmeligi-analizi.md`). Onay zamanı ve metin sürümü cihazda saklanmalı.
 - Ürünü **Etkinleştir**: etkin olmayan ürün uygulamada görünmez (`billing-products` boş gelir).
 - Uygulamanın mağazadaki açıklamasına ve "Uygulama içi satın alma içerir" bildirimine dikkat; Veri güvenliği formunda **Satın alma geçmişi** kategorisi (Google toplar, uygulama toplamaz) gözden geçirilmeli → `docs/magaza/google-play-veri-guvenligi.md` (magaza-hukuk).
 

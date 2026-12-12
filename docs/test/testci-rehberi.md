@@ -32,7 +32,7 @@
 
 - Testleri **yalnızca güvenli ve yasal koşullarda** yapın; trafik kurallarına uyun.
 - **Sürüş sırasında telefona bakmayın, dokunmayın.** Telefonu tutucuya takın veya cebinizde bırakın.
-- **Ekspertiz (ön kontrol) testleri** için telefonu **yolcu koltuğundaki biri** tutsun ve ekranı o izlesin.
+- **Ön Kontrol testleri** için telefonu **yolcu koltuğundaki biri** tutsun ve ekranı o izlesin.
 - Hızlanma/frenleme ölçümünü yalnızca boş, güvenli bir yolda yapın. Ölçüm için hız sınırını aşmayın.
 - Kabloyu pedallara ve direksiyona dolanmayacak şekilde yerleştirin.
 
@@ -45,7 +45,7 @@
 - [ ] **Kayıt** sayfasında **30 sn** veri kaydı alın (araç çalışırken, park halinde olabilir).
 
 **Hafta 2 (Gün 8–14)**
-- [ ] **Ekspertiz** sayfasında bir ön kontrolü baştan sona tamamlayın (telefonu yolcu tutsun).
+- [ ] **Ön Kontrol** sekmesinde bir Araç Veri Değerlendirmesini baştan sona tamamlayın (telefonu yolcu tutsun).
 - [ ] **Yakıt** sayfasına en az 2 km'lik bir sürüşten sonra bakın.
 - [ ] Uygulamayı daha önce kullanmadığınız bir **yol tipinde** açın (şehir içi / otoyol / trafik).
 

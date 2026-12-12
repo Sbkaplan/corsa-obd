@@ -17,6 +17,12 @@ android {
         targetSdk 36
         versionCode 22
         versionName "2.1"
+        // A3: Mod 04 için Java tarafında katı belirteç kontrolü. index.html armClear() bağlanınca true yapılacak.
+        buildConfigField "boolean", "RO_STRICT_CLEAR", "false"
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     if (hasSigning) {

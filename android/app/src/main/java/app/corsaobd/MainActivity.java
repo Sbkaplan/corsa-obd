@@ -88,6 +88,8 @@ public class MainActivity extends Activity {
     private UsbManager usb;
     /** Google Play Faturalandırma (P1). */
     private BillingBridge billing;
+    /** Salt okunur izin listesi (A3): araca giden her satır yazılmadan önce denetlenir. */
+    private final ReadOnlyGuard guard = new ReadOnlyGuard(BuildConfig.RO_STRICT_CLEAR);
 
     /** Son güvenli alan boşlukları (CSS px = dp): üst, alt, sol, sağ. */
     private volatile int insetT, insetB, insetL, insetR;
@@ -304,6 +306,7 @@ public class MainActivity extends Activity {
         }
         if (l != null) l.close();
         if (p != null) try { p.close(); } catch (Exception ignored) { }
+        guard.reset();
         return g;
     }
 
@@ -697,6 +700,13 @@ public class MainActivity extends Activity {
             int g;
             synchronized (lock) { l = link; g = gen; }
             if (l == null) return;
+            // A3: izin listesi dışındaki satır araca gitmez; JS'e 'blocked' olayı (msg = satır).
+            ReadOnlyGuard.Block b = guard.check(s);
+            if (b != null) {
+                android.util.Log.w("salt-okunur", "Engellendi: " + b.line + " — " + b.reason);
+                js("AndroidOBD_onEvent", "blocked", b.line);
+                return;
+            }
             try {
                 l.write(s.getBytes(StandardCharsets.ISO_8859_1));
             } catch (IOException e) {
@@ -712,6 +722,27 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void disconnect() {
             closeLink();
+        }
+
+        /** Mod 04 (A3): onay penceresinden sonra çağrılır; tek kullanımlık, 15 sn geçerli belirteç. */
+        @JavascriptInterface
+        public String clearDtcToken() {
+            return guard.newClearToken();
+        }
+
+        /** Mod 04 (A3): write('04\r') çağrısından hemen önce; belirteç geçerliyse "true". */
+        @JavascriptInterface
+        public String armClear(String token) {
+            return guard.arm(token) ? "true" : "false";
+        }
+
+        /** Uygulamayı kapatır (bağlantıyı keser, görevi kaldırır). */
+        @JavascriptInterface
+        public void exit() {
+            closeLink();
+            runOnUiThread(() -> {
+                finishAndRemoveTask();
+            });
         }
 
         // ------------------------------------------------ Google Play Faturalandırma (P1)

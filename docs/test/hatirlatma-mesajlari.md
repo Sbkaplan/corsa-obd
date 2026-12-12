@@ -19,7 +19,7 @@ Kullanım:
 
 ## 3. Gün 7
 
-> Yarı yoldayız [AD], teşekkürler! İkinci hafta için: telefonu yanındaki tutarken Ekspertiz'de bir ön kontrol tamamla, sürüşten sonra Yakıt sayfasına bak, farklı bir yolda (otoyol/şehir) aç. Sürerken ekrana bakma lütfen 🚗
+> Yarı yoldayız [AD], teşekkürler! İkinci hafta için: telefonu yanındaki tutarken Ön Kontrol sekmesinde bir Araç Veri Değerlendirmesi tamamla, sürüşten sonra Yakıt sayfasına bak, farklı bir yolda (otoyol/şehir) aç. Sürerken ekrana bakma lütfen 🚗
 
 ## 4. Gün 11
 
