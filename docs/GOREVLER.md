@@ -1,0 +1,33 @@
+# Görev panosu
+
+Durum: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti · ⛔ engelli (sebep yaz) · 👤 kullanıcıda
+
+## Dosya sahipliği (çakışma olmasın)
+| Alan | Sahip ajan |
+|---|---|
+| `android/**`, `.github/workflows/v2-*.yml` | android-gelistirici |
+| `web/index.html` | uygulama-gelistirici |
+| `web/site/**` (tanıtım, adaptör rehberi, SSS) | site-gelistirici |
+| `docs/magaza/**`, `web/site/gizlilik*`, `web/site/kosullar*` | magaza-hukuk |
+| `docs/YOL-HARITASI.md`, `docs/GOREVLER.md`, birleştirme | proje-yoneticisi |
+
+## Sprint 1 (12 Aralık 2026)
+| # | Görev | Sahip | Durum |
+|---|---|---|---|
+| T1 | v2 dalı + CI (APK + AAB artefakt) | android-gelistirici | ⬜ |
+| G1 | targetSdk/compileSdk 36, AGP/Gradle güncelleme | android-gelistirici | ⬜ |
+| T2 | Wi-Fi TCP bağlantısı (köprü) | android-gelistirici | ⬜ |
+| T3 | USB-OTG seri bağlantı (köprü) | android-gelistirici | ⬜ |
+| G3 | Manifest izinleri ve gerekçeleri | android-gelistirici | ⬜ |
+| T5 | Bağlantı ekranında BT / Wi-Fi / USB seçimi | uygulama-gelistirici | ⬜ |
+| T6 | Adaptör testi ekranı | uygulama-gelistirici | ⬜ |
+| T7 | Klonlara dayanıklı ELM başlatma | uygulama-gelistirici | ⬜ |
+| T4 | Otomatik yeniden bağlanma | uygulama-gelistirici | ⬜ |
+| W1 | Tanıtım sayfası | site-gelistirici | ⬜ |
+| W4 | Adaptör rehberi sayfası | site-gelistirici | ⬜ |
+| W5 | SSS sayfası | site-gelistirici | ⬜ |
+| W2/W3 | Gizlilik + KVKK + kullanım koşulları | magaza-hukuk | ⬜ |
+| G4/G5/G6 | Veri güvenliği, içerik derecelendirme, mağaza metinleri | magaza-hukuk | ⬜ |
+| G2 | İmzalı AAB (yükleme anahtarı) | proje-yoneticisi | ⬜ |
+| QA | Uçtan uca test + rapor | proje-yoneticisi | ⬜ |
+| K1–K8 | Kararlar ve hesaplar | 👤 kullanıcı | 👤 |
