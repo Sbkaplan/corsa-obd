@@ -1,7 +1,9 @@
 name: v2 yazı tiplerini indir (tek seferlik)
 
 on:
-  workflow_dispatch: {}
+  push:
+    branches: [v2]
+    paths: ['.github/workflows/v2-fonts.yml']
 
 permissions:
   contents: write
