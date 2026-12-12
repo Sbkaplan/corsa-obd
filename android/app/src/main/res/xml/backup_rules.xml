@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 ve öncesi (API 23–30): yalnızca uygulama verisi (WebView localStorage /
+     IndexedDB: app_webview klasörü) kullanıcının kendi Google yedeğine girer; önbellekler hariç. -->
+<full-backup-content>
+    <include domain="root" path="app_webview/" />
+    <exclude domain="root" path="app_webview/Default/Cache/" />
+    <exclude domain="root" path="app_webview/Default/Code Cache/" />
+    <exclude domain="root" path="app_webview/Default/GPUCache/" />
+    <exclude domain="root" path="app_webview/Default/Service Worker/CacheStorage/" />
+</full-backup-content>

@@ -24,11 +24,15 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.View;
+import android.view.DisplayCutout;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import com.hoho.android.usbserial.driver.Ch34xSerialDriver;
 import com.hoho.android.usbserial.driver.Cp21xxSerialDriver;
@@ -83,6 +87,9 @@ public class MainActivity extends Activity {
     private WebView web;
     private UsbManager usb;
 
+    /** Son güvenli alan boşlukları (CSS px = dp): üst, alt, sol, sağ. */
+    private volatile int insetT, insetB, insetL, insetR;
+
     private final Object lock = new Object();
     /** Her yeni bağlantı/kapatma oturum numarasını artırır; eski iş parçacıkları sessizce biter. */
     private volatile int gen;
@@ -134,6 +141,31 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Bridge(), "AndroidOBD");
         web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                return openExternal(r.getUrl());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return openExternal(Uri.parse(url));
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                super.onPageFinished(v, url);
+                pushInsets();
+            }
+        });
+        // Android 15+ (targetSdk 35+) kenardan kenara: sistem çubukları + çentik boşluklarını
+        // CSS değişkenleri (--sat/--sab/--sal/--sar) olarak sayfaya ilet.
+        web.setOnApplyWindowInsetsListener((v, insets) -> {
+            readInsets(insets);
+            pushInsets();
+            return insets;
+        });
         web.loadUrl("file:///android_asset/index.html");
         hideBars();
 
@@ -157,6 +189,52 @@ public class MainActivity extends Activity {
     private void usbAttached(Intent intent) {
         UsbDevice d = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
         js("AndroidOBD_onEvent", "usb-attached", d == null ? "" : usbId(d));
+    }
+
+    /** file:// sayfaları WebView'de kalır; diğer bağlantılar (http, mailto…) dış uygulamada açılır. */
+    private boolean openExternal(Uri u) {
+        String sc = u == null ? null : u.getScheme();
+        if (sc == null || "file".equals(sc) || "about".equals(sc) || "data".equals(sc) || "blob".equals(sc) || "javascript".equals(sc)) return false;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, u));
+        } catch (Exception ignored) {
+        }
+        return true;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void readInsets(WindowInsets in) {
+        int t, b, l, r;
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            t = i.top; b = i.bottom; l = i.left; r = i.right;
+        } else {
+            t = in.getSystemWindowInsetTop(); b = in.getSystemWindowInsetBottom();
+            l = in.getSystemWindowInsetLeft(); r = in.getSystemWindowInsetRight();
+            if (Build.VERSION.SDK_INT >= 28) {
+                DisplayCutout c = in.getDisplayCutout();
+                if (c != null) {
+                    t = Math.max(t, c.getSafeInsetTop()); b = Math.max(b, c.getSafeInsetBottom());
+                    l = Math.max(l, c.getSafeInsetLeft()); r = Math.max(r, c.getSafeInsetRight());
+                }
+            }
+        }
+        float d = getResources().getDisplayMetrics().density;
+        if (d <= 0) d = 1;
+        insetT = Math.round(t / d); insetB = Math.round(b / d);
+        insetL = Math.round(l / d); insetR = Math.round(r / d);
+    }
+
+    private String insetsJson() {
+        return "{\"top\":" + insetT + ",\"bottom\":" + insetB + ",\"left\":" + insetL + ",\"right\":" + insetR + "}";
+    }
+
+    /** Boşlukları :root CSS değişkenleri (--sat/--sab/--sal/--sar) olarak yazar. */
+    private void pushInsets() {
+        final String code = "(function(){var s=document.documentElement&&document.documentElement.style;if(!s)return;"
+                + "s.setProperty('--sat','" + insetT + "px');s.setProperty('--sab','" + insetB + "px');"
+                + "s.setProperty('--sal','" + insetL + "px');s.setProperty('--sar','" + insetR + "px');})()";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(code, null); });
     }
 
     private void hideBars() {
@@ -572,6 +650,12 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "{\"bt\":true,\"wifi\":true,\"usb\":false}";
             }
+        }
+
+        /** Güvenli alan boşlukları, CSS px: {"top":0,"bottom":0,"left":0,"right":0} */
+        @JavascriptInterface
+        public String insets() {
+            return insetsJson();
         }
 
         @JavascriptInterface

@@ -95,3 +95,8 @@ Planlanan (T2/T3, `docs/ANDROID-KOPRU.md`): `INTERNET` (Wi-Fi adaptör TCP), muh
 Hesap, e-posta, ad-soyad, telefon numarası, rehber, fotoğraf/kamera, mikrofon, konum, reklam kimliği, analiz, çökme raporu SDK'sı, uygulama içi satın alma (henüz yok; ekspertiz "200 TL yakında" notu `3212`).
 
 > Bu envanter değişirse (ör. çökme raporu T8 sunucuya gönderilirse, ödeme eklenirse, Google Fonts kaldırılırsa) `google-play-veri-guvenligi.md` ve `web/site/gizlilik.html` birlikte güncellenmelidir.
+
+## 9. Yedekleme (A1)
+
+- `android:allowBackup="true"` korunur; Android 12+ `dataExtractionRules` (`res/xml/data_extraction_rules.xml`), Android 11 ve öncesi `fullBackupContent` (`res/xml/backup_rules.xml`).
+- Yedeğe yalnızca uygulama verisi (WebView localStorage/IndexedDB, `app_webview/`) girer: kullanıcının **kendi** Google yedeği ve cihazdan cihaza aktarım; önbellekler hariç. Geliştiriciye veri ulaşmaz — gizlilik metnindeki "kullanıcının kendi Google yedeğine kopyalanabilir" ifadesiyle uyumlu.
