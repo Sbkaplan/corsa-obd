@@ -28,6 +28,7 @@ Durum: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti · ⛔ engelli (sebep yaz) ·
 | W5 | SSS sayfası | site-gelistirici | ✅ `web/site/sss.html` (destek e-postası yer tutucu) |
 | W2/W3 | Gizlilik + KVKK + kullanım koşulları | magaza-hukuk | ✅ taslak: `web/site/gizlilik.html`, `web/site/kosullar.html` (yer tutucular 👤, hukukçu kontrolü gerekli) |
 | G4/G5/G6 | Veri güvenliği, içerik derecelendirme, mağaza metinleri | magaza-hukuk | ✅ taslak: `docs/magaza/*.md` (+ veri envanteri, izin gerekçeleri, üretim erişimi şablonu) |
+| G7 | Play görselleri (6 ekran 1080×1920, özellik görseli 1024×500, ikon 512) + sitedeki ekran görüntüleri | site-gelistirici | ✅ `docs/magaza/gorseller/` (ham: `ham/`), `web/site/img/*.webp`; görüntüler test modu sahte araçla alındı, üstte "TEST" etiketi var |
 | G2 | İmzalı AAB (yükleme anahtarı) | proje-yoneticisi | 👤 anahtar oluşturma + GitHub Secrets için kullanıcı onayı gerekli (otomatik mod engelledi) |
 | QA | Uçtan uca test + rapor | proje-yoneticisi | ⬜ |
 | F1 | Yazı tiplerini (Barlow) uygulamaya göm, Google Fonts isteğini kaldır (KVKK + Data safety "veri toplanmıyor") | proje-yoneticisi | ✅ web/fonts + @font-face; gizlilik/SSS metinleri güncellendi |
