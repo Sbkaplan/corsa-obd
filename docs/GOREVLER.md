@@ -33,4 +33,5 @@ Durum: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti · ⛔ engelli (sebep yaz) ·
 | F1 | Yazı tiplerini (Barlow) uygulamaya göm, Google Fonts isteğini kaldır (KVKK + Data safety "veri toplanmıyor") | proje-yoneticisi | ✅ web/fonts + @font-face; gizlilik/SSS metinleri güncellendi |
 | D1 | Google inceleme ekibi için adaptörsüz deneme yolu (açıkça "DEMO" etiketli) | 👤 karar: kullanıcı demo modunu yanıltıcı bulup kaldırtmıştı | 👤 |
 | A1 | `android:allowBackup` kararı (true: veriler kullanıcının Google yedeğine gider) | android-gelistirici | ⬜ |
+| C0 | Kapalı test materyalleri (rehber, form, mesajlar, takip) | magaza-hukuk | ✅ |
 | K1–K8 | Kararlar ve hesaplar | 👤 kullanıcı | 👤 |

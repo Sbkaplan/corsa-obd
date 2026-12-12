@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- URUN_ADI: ürün adı "Corsa OBD" bu sayfada title, meta etiketleri ve URUN_ADI yorumlarıyla işaretli metinlerde geçer. -->
+<!-- ALAN_ADI: https://ornek.com yer tutucudur; gerçek alan adıyla değiştirin. -->
+<!-- Amaç: kapalı test katılımcıları için tek sayfalık rehber (kaynak: docs/test/testci-rehberi.md). -->
+<title>Testçi rehberi | Corsa OBD</title>
+<meta name="description" content="Kapalı teste nasıl katılınır, 14 gün boyunca ne yapılır, hangi adaptör gerekir ve sorunlar nasıl bildirilir.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)">
+<link rel="canonical" href="https://ornek.com/test.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#ana">İçeriğe geç</a>
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="index.html" aria-label="Ana sayfa"><img src="favicon.svg" alt="" width="28" height="28"><span><!-- URUN_ADI -->Corsa OBD<!-- /URUN_ADI --></span></a>
+  <nav class="nav" aria-label="Site">
+   <a href="index.html">Tanıtım</a>
+   <a href="adaptor.html">Adaptör</a>
+   <a href="sss.html">SSS</a>
+   <a class="open" href="../index.html">Uygulamayı aç</a>
+  </nav>
+ </div>
+</header>
+
+<main id="ana">
+<section class="hero" style="padding-bottom:16px">
+ <div class="wrap" style="display:block">
+  <p class="eyebrow">Kapalı test</p>
+  <h1>Testçi rehberi</h1>
+  <p class="lead">Uygulamayı 14 gün boyunca doğru ve güvenli şekilde denemeniz için bilmeniz gereken her şey bu sayfada.</p>
+ </div>
+</section>
+
+<section style="padding-top:8px">
+ <div class="wrap">
+  <h2>1. Nasıl katılırım?</h2>
+  <ol class="list">
+   <li>Play Store'da kullandığınız <b>Gmail adresini</b> geliştiriciye gönderin.</li>
+   <li>Listeye eklendikten sonra davet bağlantısını <b>telefonda</b> açın:<br>
+    <!-- YER_TUTUCU: [KAPALI_TEST_BAGLANTISI] Play Console › Kapalı test › Testçiler sekmesindeki katılım bağlantısıyla değiştirin. -->
+    <a href="#">[KAPALI_TEST_BAGLANTISI]</a></li>
+   <li><b>“Test kullanıcısı ol”</b> düğmesine basın.</li>
+   <li>Aynı sayfadaki bağlantıyla uygulamayı <b>Google Play'den yükleyin</b>.</li>
+  </ol>
+  <p class="note">Uygulama görünmüyorsa birkaç saat bekleyin ve Play Store'da doğru Gmail hesabıyla oturum açtığınızı kontrol edin.</p>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>2. 14 gün neden önemli?</h2>
+  <ul class="list">
+   <li>Google, uygulamanın herkese açılması için <b>en az 12 kişinin 14 gün kesintisiz</b> testte kalmasını şart koşuyor.</li>
+   <li><b>Uygulamayı silmeyin, testten çıkmayın.</b> Sayı 12'nin altına düşerse 14 gün baştan başlar.</li>
+   <li><b>Haftada en az 2–3 kez açın.</b> Google, testçilerin uygulamayı gerçekten kullanıp kullanmadığını soruyor.</li>
+   <li>Güncelleme gelirse yükleyin.</li>
+  </ul>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>3. Hangi adaptör gerekiyor?</h2>
+  <ul class="list">
+   <li><b>ELM327 OBD-II adaptör</b>: direksiyon altındaki 16 pimli sokete takılır.</li>
+   <li>Android uygulaması <b>klasik Bluetooth</b>, <b>Wi-Fi</b> ve <b>USB kablo</b> (USB-OTG dönüştürücüyle) adaptörlerle çalışır.</li>
+   <li>Telefonunuza hangisinin uyduğunu <a href="adaptor.html">adaptör rehberinde</a> görün.</li>
+   <li>Adaptörünüz yoksa geliştiriciye yazın; ödünç verilebilir.</li>
+  </ul>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>4. Güvenlik</h2>
+  <div class="callout warn">
+   <ul class="list" style="margin:0">
+    <li>Testleri <b>yalnızca güvenli ve yasal koşullarda</b> yapın; trafik kurallarına uyun.</li>
+    <li><b>Sürüş sırasında ekrana bakmayın, telefona dokunmayın.</b></li>
+    <li><b>Ekspertiz (ön kontrol)</b> testlerinde telefonu <b>yolcu koltuğundaki biri</b> tutsun ve ekranı o izlesin.</li>
+    <li>Hızlanma ve frenleme ölçümlerini yalnızca boş, güvenli bir yolda yapın; hız sınırını aşmayın.</li>
+    <li>Adaptör kablosu pedallara ve direksiyona dolanmasın.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>5. Haftalık görevler</h2>
+  <div class="two">
+   <div class="card">
+    <h3>Hafta 1 · Gün 1–7</h3>
+    <ul class="list">
+     <li>Adaptöre <b>bağlanın</b> (Bluetooth / Wi-Fi / USB).</li>
+     <li><b>Ayarlar › Adaptör testi › Testi çalıştır</b>, sonra <b>Rapor kopyala</b>.</li>
+     <li><b>Arızalar</b> sayfasında arıza kodlarını okuyun.</li>
+     <li><b>Kayıt</b> sayfasında <b>30 sn</b> veri kaydı alın.</li>
+    </ul>
+   </div>
+   <div class="card">
+    <h3>Hafta 2 · Gün 8–14</h3>
+    <ul class="list">
+     <li><b>Ekspertiz</b> sayfasında bir ön kontrolü tamamlayın (telefonu yolcu tutsun).</li>
+     <li>En az 2 km'lik sürüşten sonra <b>Yakıt</b> sayfasına bakın.</li>
+     <li>Uygulamayı <b>farklı bir yol tipinde</b> kullanın (şehir içi, otoyol, trafik).</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="wrap">
+  <h2>6. Sorun nasıl bildirilir?</h2>
+  <ul class="list">
+   <!-- YER_TUTUCU: [GERI_BILDIRIM_FORMU] ve [WHATSAPP_GRUBU] gerçek bağlantılarla değiştirin. -->
+   <li><b>Geri bildirim formu</b> (2–3 dakika): <a href="#">[GERI_BILDIRIM_FORMU]</a>. İkinci hafta sonunda en az bir kez doldurun.</li>
+   <li><b>Acil sorun veya çökme:</b> WhatsApp grubu ya da <a href="mailto:destek@ornek.com">destek@ornek.com</a>.</li>
+   <li>Bildirime şunları ekleyin:
+    <ul>
+     <li>Ne yaptınız, ne bekliyordunuz, ne oldu?</li>
+     <li>Araç (marka, model, yıl, motor) ve adaptör türü</li>
+     <li>Telefon modeli ve Android sürümü</li>
+     <li>Varsa ekran görüntüsü ve <b>Adaptör testi</b> raporu</li>
+    </ul>
+   </li>
+   <li>Play Store'daki uygulama sayfasından geliştiriciye <b>özel geri bildirim</b> de gönderebilirsiniz.</li>
+  </ul>
+  <div class="callout">
+   <p>Bağlanamıyor musunuz? <a href="sss.html#baglanti">Bağlantı sorunları için adımlar</a></p>
+  </div>
+  <p class="mute">Teşekkürler! Katkınız uygulamanın farklı araçlarda çalışmasını sağlıyor.</p>
+ </div>
+</section>
+</main>
+
+<footer class="foot">
+ <div class="wrap">
+  <div>
+   <p><b><!-- URUN_ADI -->Corsa OBD<!-- /URUN_ADI --></b> · OBD-II araç sağlığı uygulaması</p>
+   <p>Opel ve Corsa, sahiplerinin ticari markalarıdır; bu uygulama Opel ile bağlantılı değildir ve OBD-II destekleyen tüm araçlarda çalışır.</p>
+   <p>Çerez ve izleme kodu kullanılmaz.</p>
+  </div>
+  <nav aria-label="Alt bilgi">
+   <a href="gizlilik.html">Gizlilik</a>
+   <a href="kosullar.html">Koşullar</a>
+   <a href="index.html">Tanıtım</a>
+   <a href="adaptor.html">Adaptör rehberi</a>
+   <a href="sss.html">SSS</a>
+   <!-- YER_TUTUCU: destek@ornek.com gerçek bir adres değildir; destek e-postası belli olunca değiştirin. -->
+   <a href="mailto:destek@ornek.com">İletişim: destek@ornek.com</a>
+  </nav>
+ </div>
+</footer>
+</body>
+</html>
