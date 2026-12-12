@@ -28,6 +28,7 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp web/index.html android/app/src/main/assets/index.html
           if [ -f web/arac-veritabani.js ]; then cp web/arac-veritabani.js android/app/src/main/assets/arac-veritabani.js; fi
+          if [ -d web/fonts ]; then mkdir -p android/app/src/main/assets/fonts && cp web/fonts/* android/app/src/main/assets/fonts/; fi
 
       - name: Yükleme anahtarını hazırla (secret varsa)
         env:

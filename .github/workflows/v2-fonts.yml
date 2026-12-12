@@ -1,0 +1,38 @@
+name: v2 yazı tiplerini indir (tek seferlik)
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  fonts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Barlow ve Barlow Condensed (OFL) indir
+        run: |
+          mkdir -p /tmp/f web/fonts
+          cd /tmp/f
+          npm pack @fontsource/barlow@5 @fontsource/barlow-condensed@5
+          for t in *.tgz; do mkdir -p "${t%.tgz}"; tar -xzf "$t" -C "${t%.tgz}"; done
+          cd -
+          B=$(ls -d /tmp/f/fontsource-barlow-5*/package | head -1)
+          C=$(ls -d /tmp/f/fontsource-barlow-condensed-*/package | head -1)
+          for w in 400 500 600; do for s in latin latin-ext; do cp "$B/files/barlow-$s-$w-normal.woff2" web/fonts/; done; done
+          for w in 500 600 700; do for s in latin latin-ext; do cp "$C/files/barlow-condensed-$s-$w-normal.woff2" web/fonts/; done; done
+          cp "$B/LICENSE" web/fonts/OFL-LICENSE.txt || true
+          ls -la web/fonts
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add web/fonts
+          git commit -m "v2: Barlow yazı tipleri yerel (Google Fonts kaldırılıyor)" || echo "değişiklik yok"
+          git push origin HEAD:v2
