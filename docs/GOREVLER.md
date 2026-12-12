@@ -14,11 +14,11 @@ Durum: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti · ⛔ engelli (sebep yaz) ·
 ## Sprint 1 (12 Aralık 2026)
 | # | Görev | Sahip | Durum |
 |---|---|---|---|
-| T1 | v2 dalı + CI (APK + AAB artefakt) | android-gelistirici | ⬜ |
-| G1 | targetSdk/compileSdk 36, AGP/Gradle güncelleme | android-gelistirici | ⬜ |
-| T2 | Wi-Fi TCP bağlantısı (köprü) | android-gelistirici | ⬜ |
-| T3 | USB-OTG seri bağlantı (köprü) | android-gelistirici | ⬜ |
-| G3 | Manifest izinleri ve gerekçeleri | android-gelistirici | ⬜ |
+| T1 | v2 dalı + CI (APK + AAB artefakt) | android-gelistirici | ✅ `.github/workflows/v2-build.yml` (secret yoksa imzasız AAB) |
+| G1 | targetSdk/compileSdk 36, AGP/Gradle güncelleme | android-gelistirici | ✅ AGP 8.10.1, Gradle 8.11.1, sürüm 2.1 (22) |
+| T2 | Wi-Fi TCP bağlantısı (köprü) | android-gelistirici | ✅ `connectWifi` (gerçek adaptörle denenmedi) |
+| T3 | USB-OTG seri bağlantı (köprü) | android-gelistirici | ✅ `usbDevices`/`connectUsb` usb-serial 3.8.1 (gerçek adaptörle denenmedi) |
+| G3 | Manifest izinleri ve gerekçeleri | android-gelistirici | ✅ konum izni yok; usb.host/wifi required=false |
 | T5 | Bağlantı ekranında BT / Wi-Fi / USB seçimi | uygulama-gelistirici | ⬜ |
 | T6 | Adaptör testi ekranı | uygulama-gelistirici | ⬜ |
 | T7 | Klonlara dayanıklı ELM başlatma | uygulama-gelistirici | ⬜ |
