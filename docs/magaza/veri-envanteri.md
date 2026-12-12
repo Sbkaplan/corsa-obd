@@ -8,7 +8,7 @@ Satır numaraları bu tarihteki `v2` dalına göredir; kod değiştikçe kayabil
 ## 1. Özet (en önemli bulgular)
 
 - **Uygulama sunucuya veri göndermiyor.** `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, analiz/reklam SDK'sı, çerez yok (`grep` sonucu boş). Hesap/oturum açma yok.
-- **Tek üçüncü taraf isteği: Google Fonts.** `web/index.html:7-8` → `fonts.googleapis.com` (CSS) ve dolaylı olarak `fonts.gstatic.com` (yazı tipi dosyaları). Sayfa açılınca kullanıcının **IP adresi, tarayıcı bilgisi (User-Agent) ve Referer** Google'a gider.
+- **[ÇÖZÜLDÜ 12.12.2026 — yazı tipleri web/fonts altına gömüldü, artık üçüncü taraf isteği yok]** ~~Tek üçüncü taraf isteği: Google Fonts.~~ `web/index.html:7-8` → `fonts.googleapis.com` (CSS) ve dolaylı olarak `fonts.gstatic.com` (yazı tipi dosyaları). Sayfa açılınca kullanıcının **IP adresi, tarayıcı bilgisi (User-Agent) ve Referer** Google'a gider.
   - Web sürümünde: her açılışta (önbellek yoksa) gerçekleşir.
   - Android uygulamasında: şu an `INTERNET` izni yok → istek başarısız olur, veri gitmez. **Wi-Fi adaptör desteği (T2) için `INTERNET` izni eklenince istek gerçekleşmeye başlar.**
   - **Öneri:** yazı tiplerini `web/` içine gömün (self-host). Böylece üçüncü taraf isteği tamamen kalkar ve metinlerdeki Google Fonts maddesi silinebilir.

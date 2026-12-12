@@ -4,9 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Corsa OBD</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* Yazı tipleri yerel (web/fonts, SIL Open Font License) — dış istek yok */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 /* VOICE: araç içi ekran — sakin, net, gece sürüşüne uygun, büyük dokunma alanları
    IDEA: Tesla benzeri sade arayüz: altta simge rıhtımı, üstte ince durum şeridi, tek vurgu rengi (mavi)
    PICTURE: canvas ile çizilen kadranlar, 3D araç, canlı grafik
@@ -304,6 +316,21 @@ select:disabled{opacity:.5}
 .reclist div small{display:block;color:var(--mute);font-size:12.5px}
 @media(max-width:700px){.exhero{grid-template-columns:1fr;justify-items:center;text-align:center}.exchips{justify-content:center}
  .dock{justify-content:space-between!important;overflow:visible!important}.dock button{flex:1 1 0!important;font-size:10.5px!important;min-width:0}.dock button.mid{flex:1.25 1 0!important}}
+/* bağlantı yolu + adaptör testi */
+.f2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.usbl{display:grid;gap:6px;margin:8px 0}
+.usbl label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;background:var(--panel2);font-size:14.5px;cursor:pointer}
+.usbl label:has(input:checked){box-shadow:inset 0 0 0 2px var(--acc)}
+.usbl small{color:var(--mute);font-size:12.5px}
+.adtv{margin:4px 0 0;padding:12px 14px;border-radius:12px;background:var(--panel2);border-left:4px solid var(--mute);font-weight:600;font-size:15.5px;line-height:1.35}
+.adtv small{display:block;font-weight:400;color:var(--mute);font-size:13.5px;margin-top:4px}
+.adtv.ok{border-color:var(--ok)}.adtv.warn{border-color:var(--warn)}.adtv.bad{border-color:var(--bad)}
+.adtl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.adtl li{display:flex;gap:10px;align-items:baseline;font-size:14.5px;line-height:1.35}
+.adtl li::before{content:'';flex:none;width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.adtl li.ok::before{background:var(--ok)}.adtl li.warn::before{background:var(--warn)}.adtl li.bad::before{background:var(--bad)}
+.adtl li b{font-weight:600}.adtl li span{color:var(--mute)}
+.adtl h4{margin:10px 0 0;font:600 13px Barlow,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 
 </style>
 <div class="app">
@@ -756,7 +783,27 @@ select:disabled{opacity:.5}
      <label><input type="radio" name="tx" value="serial">USB / Bluetooth seri</label>
      <label><input type="radio" name="tx" value="ble">Bluetooth LE</label>
     </div>
+    <div id="atxBox" hidden>
+     <div class="seg" id="atxSeg">
+      <label id="atxBt"><input type="radio" name="atx" value="bt">Bluetooth</label>
+      <label id="atxWifi"><input type="radio" name="atx" value="wifi">Wi-Fi</label>
+      <label id="atxUsb"><input type="radio" name="atx" value="usb">USB</label>
+     </div>
+    </div>
     <small id="txHelp"></small>
+    <div id="wifiBox" hidden>
+     <div class="f2">
+      <div class="fld" style="margin:0"><span>Adaptör adresi</span><input type="text" id="sHost" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="192.168.0.10"></div>
+      <div class="fld" style="margin:0"><span>Port</span><input type="number" id="sPort" min="1" max="65535" step="1" placeholder="35000"></div>
+     </div>
+     <small>Telefonu önce adaptörün Wi-Fi ağına bağlayın (ağ adı genelde WiFi_OBDII, V-LINK veya OBDII). İnternet yok uyarısı çıkarsa “bağlı kal” deyin.</small>
+    </div>
+    <div id="usbBox" hidden>
+     <div class="usbl" id="usbList"></div>
+     <div class="row" style="margin:0"><button class="btn" id="usbRef">Listeyi yenile</button></div>
+     <small>Adaptörü OTG kablosuyla takın. İlk bağlantıda Android izin ister.</small>
+    </div>
+    <small id="txBrw" hidden>Telefon tarayıcısı Wi-Fi ve klasik Bluetooth adaptörlere bağlanamaz; Android uygulamasını kullanın.</small>
    </div>
   </div>
   <div class="card">
@@ -770,6 +817,15 @@ select:disabled{opacity:.5}
     <small id="glbInfo">Varsayılan araç gösteriliyor.</small>
    </div>
    <div class="row" style="margin:0"><button class="btn" id="fsBtn">Tam ekran</button><button class="btn" id="wlBtn">Ekranı açık tut</button></div>
+  </div>
+ </div>
+ <div class="card" id="c-adt">
+  <div class="ch"><h3>Adaptör testi</h3><span class="sp"></span><button class="btn" id="adtGo">Testi çalıştır</button></div>
+  <p class="note" id="adtInfo" style="margin:0">Adaptörün gerçek sürümünü, desteklediği komutları ve yanıt hızını ölçer; sahte sürüm bildiren klonları ayırt eder. Araca bağlıyken çalıştırın, yaklaşık 10 saniye sürer.</p>
+  <div id="adtOut" hidden>
+   <div class="adtv" id="adtV"></div>
+   <ul class="adtl" id="adtL"></ul>
+   <div class="row" style="margin:12px 0 0"><button class="btn" id="adtCopy">Rapor kopyala</button></div>
   </div>
  </div>
  <div class="card" id="c-myveh">
@@ -952,37 +1008,56 @@ function parseMonitor(d){const[A,B,C,D]=d;const r={mil:!!(A&0x80),count:A&0x7F,d
  return r}
 
 class ELM{
- constructor(tx,log){this.tx=tx;tx.onData=d=>this._rx(d);this.buf='';this.q=Promise.resolve();this.pending=null;this.log=log||(()=>{})}
+ constructor(tx,log){this.tx=tx;tx.onData=d=>this._rx(d);this.buf='';this.q=Promise.resolve();this.pending=null;this.log=log||(()=>{});this.miss=new Set()}
  send(cmd,timeout=3000,tag=''){const p=this.q.then(()=>this._send(cmd,timeout,tag));this.q=p.catch(()=>{});return p}
  _send(cmd,timeout,tag){return new Promise((res,rej)=>{this.buf='';
-  const timer=setTimeout(()=>{this.pending=null;this.log('!',cmd+' → yanıt gelmedi',tag);rej(new Error('Zaman aşımı: '+cmd))},timeout);
-  this.pending={res,timer,cmd,tag};this.log('>',cmd,tag);
+  const fail=()=>{this.pending=null;this.log('!',cmd+' → yanıt gelmedi',tag);rej(new Error('Zaman aşımı: '+cmd))};
+  const timer=setTimeout(fail,timeout);
+  this.pending={res,timer,cmd,tag,fail,ext:false};this.log('>',cmd,tag);
   Promise.resolve().then(()=>this.tx.write(cmd+'\r')).catch(e=>{clearTimeout(timer);this.pending=null;rej(e)})})}
- _rx(d){this.buf+=d;const i=this.buf.indexOf('>');if(i<0)return;
+ /* klonlar: NUL baytları, yankı (ATE0 desteklenmezse), "SEARCHING…"/"BUS INIT…" sırasında uzun bekleme */
+ _rx(d){this.buf+=String(d).replace(/\0/g,'');const p0=this.pending;
+  if(p0&&!p0.ext&&/SEARCHING|BUS INIT/i.test(this.buf)){p0.ext=true;clearTimeout(p0.timer);p0.timer=setTimeout(p0.fail,20000)}
+  const i=this.buf.indexOf('>');if(i<0)return;
   const out=this.buf.slice(0,i);this.buf=this.buf.slice(i+1);const p=this.pending;if(!p)return;this.pending=null;clearTimeout(p.timer);
   const ck=p.cmd.replace(/\s/g,'').toUpperCase();
   const clean=out.replace(/\r/g,'\n').split('\n').map(s=>s.trim()).filter(s=>s&&s.replace(/\s/g,'').toUpperCase()!==ck).join('\n');
+  if(/^AT/i.test(p.cmd)&&/^\?$/m.test(clean))this.miss.add(p.cmd.toUpperCase());
   this.log('<',clean||'(boş)',p.tag);p.res(clean)}
 }
+const atOk=r=>r!=null&&!/^\?$/m.test(String(r))&&String(r).trim()!=='';
+const ELM_ERR={'NO DATA':'Araç yanıt vermedi (NO DATA). Kontağı açın; motor kapalıysa bazı araçlar yanıt vermez.','CAN ERROR':'CAN hatası: adaptör araç hattına erişemiyor. Protokolü Otomatik yapın, soketi kontrol edin.','UNABLE TO CONNECT':'Adaptör araca bağlanamadı (UNABLE TO CONNECT). Kontağı açın, protokolü Otomatik yapın.','BUFFER FULL':'Adaptörün tamponu doldu (BUFFER FULL): bağlantı çok yavaş. Adaptörü yaklaştırın veya tekrar deneyin.','STOPPED':'Adaptör sorguyu yarıda kesti (STOPPED). Tekrar deneyin.','BUS INIT':'Araç hattı başlatılamadı (BUS INIT: ERROR). Kontağı açıp tekrar deneyin.'};
+const elmErr=e=>{const u=String(e||'').toUpperCase();for(const k in ELM_ERR)if(u.includes(k))return ELM_ERR[k];return null};
 
 class OBD{
  constructor(elm){this.elm=elm;this.supported=new Set();this.isCan=true;this.info={}}
  async init(proto,step=()=>{}){
   step('Adaptör sıfırlanıyor…');
-  let z='';try{z=await this.elm.send('ATZ',5000)}catch(e){z=await this.elm.send('ATZ',5000)}
-  this.info.adapter=(z.split('\n').filter(Boolean).pop()||'').trim();
-  for(const c of['ATE0','ATL0','ATS0','ATH0','ATAT1'])await this.elm.send(c,2000);
-  await this.elm.send(proto==='6'?'ATSP6':'ATSP0',2000);
+  /* klon adaptörler: ATZ'ye yanıt vermeyebilir → ATWS (sıcak başlatma) → ATD (varsayılanlar) */
+  const tryCmd=async(c,t)=>{try{return await this.elm.send(c,t)}catch(e){return null}};
+  let z=await tryCmd('ATZ',5000);
+  if(z==null){step('Adaptör yanıt vermedi, yeniden deneniyor…');z=await tryCmd('ATWS',4000);if(z==null)z=await tryCmd('ATD',3000);if(z==null)z=await tryCmd('ATZ',6000);
+   if(z==null)throw new Error('Adaptör komutlara yanıt vermiyor. Adaptörü çıkarıp takın ve tekrar deneyin.')}
+  this.info.adapter=(z.split('\n').filter(s=>s&&!/^(OK|\?)$/i.test(s)).pop()||'').trim();
+  if(!/ELM|STN|OBD|V\d/i.test(this.info.adapter)){const i=await tryCmd('ATI',2000);if(atOk(i))this.info.adapter=i.split('\n').pop().trim()}
+  /* her ayar komutu ayrı denenir: "?" veya yanıtsızlık başlatmayı durdurmaz, eksik olarak kaydedilir */
+  for(const c of['ATE0','ATL0','ATS0','ATH0','ATAT1']){const r=await tryCmd(c,2000);if(!atOk(r))this.elm.miss.add(c)}
+  const sp=await tryCmd(proto==='6'?'ATSP6':'ATSP0',2000);if(!atOk(sp)){this.elm.miss.add(proto==='6'?'ATSP6':'ATSP0');if(proto==='6')await tryCmd('ATTP6',2000)}
   step('Araç aranıyor (kontak açık olmalı)…');
   let base=0;
-  while(base<=0xC0){const res=parseResponse(await this.elm.send('01'+hex2(base),proto==='6'?4000:12000));
+  while(base<=0xC0){let res,tries=0;
+   for(;;){res=parseResponse(await this.elm.send('01'+hex2(base),proto==='6'?4000:12000));
+    /* ilk aramada STOPPED / NO DATA / BUFFER FULL geçici olabilir: iki kez daha dene */
+    if(base===0&&!res.msgs.some(b=>b[0]===0x41&&b[1]===0)&&tries<2&&/STOPPED|NO DATA|BUFFER FULL|SEARCHING|Yanıt yok/i.test(res.err||'')){tries++;step('Araç aranıyor, tekrar deneniyor ('+(tries+1)+'/3)…');await new Promise(r=>setTimeout(r,600));continue}
+    break}
    const m=res.msgs.filter(b=>b[0]===0x41&&b[1]===base);
-   if(!m.length){if(base===0)throw new Error('Araç yanıt vermedi ('+res.err+'). Kontağı açın, soketi ve protokolü kontrol edin.');break}
+   if(!m.length){if(base===0)throw new Error(elmErr(res.err)||('Araç yanıt vermedi ('+res.err+'). Kontağı açın, soketi ve protokolü kontrol edin.'));break}
    let next=false;
    for(const b of m)for(let i=0;i<32;i++){const by=b[2+(i>>3)];if(by!==undefined&&(by&(0x80>>(i&7)))){this.supported.add(hex2(base+i+1));if(i===31)next=true}}
    if(!next)break;base+=0x20}
-  try{const n=await this.elm.send('ATDPN');this.info.protoNum=n.replace(/[^0-9A-C]/gi,'').slice(-1);this.isCan=/[6-9A-C]/i.test(this.info.protoNum);
-   this.info.protocol=(await this.elm.send('ATDP')).replace(/^AUTO,\s*/i,'')}catch(e){}
+  try{const n=await this.elm.send('ATDPN');if(atOk(n)){this.info.protoNum=n.replace(/[^0-9A-C]/gi,'').slice(-1);this.isCan=/[6-9A-C]/i.test(this.info.protoNum)}
+   const dp=await this.elm.send('ATDP');if(atOk(dp))this.info.protocol=dp.replace(/^AUTO,\s*/i,'')}catch(e){}
+  this.info.missing=[...this.elm.miss];
   return this}
  pollable(){return[...this.supported].filter(p=>!isBitmap(p)&&PIDS[p]&&p!=='01').sort()}
  async query01(pid,tag='poll'){const r=parseResponse(await this.elm.send('01'+pid,2500,tag));const n=parseInt(pid,16);
@@ -1010,10 +1085,22 @@ class OBD{
 
 /* ===== DEMO: ELM327 + araç simülatörü ===== */
 class DemoTx{
- constructor(){this.t0=Date.now();this.codes=['0133','0420'];this.pend=['0171']}
- async open(){}
- async close(){}
- write(s){const c=s.trim().toUpperCase().replace(/\s/g,'');setTimeout(()=>this.onData&&this.onData(this.reply(c)+'\r\r>'),12+Math.random()*25)}
+ /* ?test-demo=<kip>: '' v1.5 klonu · v21 sahte v2.1 · bad eksik klon (ATZ sessiz, yankı kapanmaz, SEARCHING/STOPPED) · stn gerçek STN çipi */
+ constructor(){this.t0=Date.now();this.codes=['0133','0420'];this.pend=['0171'];this.mode=(new URLSearchParams(location.search).get('test-demo')||'').toLowerCase();this.echo=true;this.z=0;this.q0=0;this.dead=false;this.failOpens=0}
+ async open(){globalThis.__demoTx=this;if(this.failOpens>0){this.failOpens--;await new Promise(r=>setTimeout(r,50));throw new Error('Demo: adaptör bulunamadı')}this.dead=false}
+ async close(){this.dead=true}
+ drop(){this.dead=true;this.onClose&&this.onClose()}/* yalnızca test: bağlantı kopması */
+ write(s){if(this.dead)return;const c=s.trim().toUpperCase().replace(/\s/g,'');const M=this.mode;
+  if(M==='bad'&&c==='ATZ'&&this.z++===0)return;/* ilk ATZ yanıtsız */
+  const ec=this.echo?s.trim()+'\r':'';
+  if(c==='0100'&&this.q0++===0&&(M==='bad'||M==='v21')){this.onData&&this.onData(ec+'SEARCHING...\r');setTimeout(()=>this.onData&&this.onData(M==='bad'?'STOPPED\r\r>':this.reply(c)+'\r\r>'),1500);return}
+  setTimeout(()=>{if(this.dead)return;const r=this.reply(c);if(c==='ATE0'&&r==='OK')this.echo=false;if(c==='ATZ'||c==='ATD'||c==='ATWS')this.echo=true;this.onData&&this.onData(ec+r+'\r\r>')},12+Math.random()*25)}
+ atReply(c){const M=this.mode;const V14=['ATTAF1','ATCSM1','ATFE','ATPPS','ATIGN','ATAMC'];
+  if(M==='stn'){if(c==='STI')return'STN1110 v4.2.1';if(c==='ATI'||c==='ATZ')return(c==='ATZ'?'\r\r':'')+'ELM327 v1.4b';if(c==='ATIGN')return'ON';if(c==='ATPPS')return'00:FF F  01:FF F';return null}
+  if(c==='STI'||V14.includes(c))return'?';
+  const ver=M==='v21'?'ELM327 v2.1':'ELM327 v1.5 (demo)';if(c==='ATZ')return'\r\r'+ver;if(c==='ATI')return ver;
+  if(M==='bad'&&(['ATE0','ATAT1','ATAL'].includes(c)||c.startsWith('ATCAF')||c.startsWith('ATSH')))return'?';
+  return null}
  sim(){const s=this.sim0(),f=globalThis.__exSim;return f?f(s):s}
  sim0(){const t=(Date.now()-this.t0)/1000,ph=t%60,r=Math.random;let spd,thr,map,state;
   const top=[92,118,68][Math.floor(t/60)%3];
@@ -1036,7 +1123,7 @@ class DemoTx{
  mf(bytes){const h=bytes.map(hex2);const len=bytes.length.toString(16).toUpperCase().padStart(3,'0');const out=[len,'0:'+h.slice(0,6).join('')];
   for(let i=6,n=1;i<h.length;i+=7,n++)out.push((n%16).toString(16).toUpperCase()+':'+h.slice(i,i+7).join('').padEnd(14,'0'));return out.join('\r')}
  reply(c){const s=this.sim();const H=a=>a.map(hex2).join('');
-  if(c.startsWith('AT')){if(c==='ATZ')return'\r\rELM327 v1.5 (demo)';if(c==='ATI')return'ELM327 v1.5 (demo)';if(c==='AT@1')return'Demo adaptör';
+  if(c.startsWith('AT')||c.startsWith('ST')){const ar=this.atReply(c);if(ar!=null)return ar;if(c==='ATZ')return'\r\rELM327 v1.5 (demo)';if(c==='ATI')return'ELM327 v1.5 (demo)';if(c==='AT@1')return'Demo adaptör';
    if(c==='ATRV')return s.volt.toFixed(1)+'V';if(c==='ATDPN')return'A6';if(c==='ATDP')return'AUTO, ISO 15765-4 (CAN 11/500)';return'OK'}
   if(c.startsWith('01')&&c.length===4){const pid=c.slice(2),n=parseInt(pid,16);if(n%32===0&&n<=0xC0)return H([0x41,n,...this.bitmap(n)]);const d=this.enc(pid,s);return d?H([0x41,n,...d]):'NO DATA'}
   if(c==='03')return H([0x43,this.codes.length,...this.codes.flatMap(x=>hexToBytes(x))]);
@@ -1585,7 +1672,8 @@ return api;
 /* ===== TAŞIYICILAR ===== */
 class SerialTx{
  async open(baud){if(!('serial' in navigator))throw new Error('NOSERIAL');
-  this.port=await navigator.serial.requestPort();await this.port.open({baudRate:baud});
+  if(!this.port)this.port=await navigator.serial.requestPort();/* yeniden bağlanmada aynı port (kullanıcı hareketi gerekmez) */
+  await this.port.open({baudRate:baud});
   this.writer=this.port.writable.getWriter();this.reader=this.port.readable.getReader();this.alive=true;this.loop()}
  async loop(){const dec=new TextDecoder();try{while(this.alive){const{value,done}=await this.reader.read();if(done)break;if(value)this.onData&&this.onData(dec.decode(value,{stream:true}))}}catch(e){}
   if(this.alive)this.onClose&&this.onClose()}
@@ -1598,17 +1686,20 @@ const BLE_SVC=['fff0','ffe0','18f0','ffe5','fee7','beef'].map(U16).concat(['e781
 const BLE_NAMES=['OBD','OBDII','OBD2','V-LINK','VLINK','Vlink','IOS-Vlink','Android-Vlink','vLinker','ELM','ELM327','Viecar','KONNWEI','Car','BLE','iCar','Junsun','JUNSUN','Smart'];
 class BleTx{
  async open(){if(!navigator.bluetooth)throw new Error('NOBLE');
+  if(!this.dev){/* yeniden bağlanmada seçilmiş cihaz kullanılır: requestDevice kullanıcı hareketi ister */
   try{this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SVC})}
   catch(e){if(e&&e.name==='NotFoundError'&&/cancel/i.test(e.message||''))throw e;
    /* bazı tarayıcılar (Bluefy) tüm cihazları listelemeyi reddedebilir: filtreli tekrar dene */
    try{this.dev=await navigator.bluetooth.requestDevice({filters:[...BLE_SVC.map(u=>({services:[u]})),...BLE_NAMES.map(n=>({namePrefix:n}))],optionalServices:BLE_SVC})}
    catch(e2){const x=e2 instanceof Error?e2:new Error(String(e2));if(!(e2 instanceof Error))x.name='BluefyError';try{x.first=e}catch(_){}throw x}}
-  this.dev.addEventListener('gattserverdisconnected',()=>this.onClose&&this.onClose());
+  this.dev.addEventListener('gattserverdisconnected',()=>this.onClose&&this.onClose())}
+  this.rx=null;this.tx=null;
   const srv=await this.dev.gatt.connect();const svcs=await srv.getPrimaryServices();
   for(const s of svcs){let rx=null,tx=null;for(const c of await s.getCharacteristics()){if(!rx&&(c.properties.notify||c.properties.indicate))rx=c;if(!tx&&(c.properties.write||c.properties.writeWithoutResponse))tx=c}
    if(rx&&tx){this.rx=rx;this.tx=tx;break}}
   if(!this.rx)throw new Error('Bu cihazda OBD veri kanalı bulunamadı.');
-  const dec=new TextDecoder();this.rx.addEventListener('characteristicvaluechanged',e=>this.onData&&this.onData(dec.decode(e.target.value)));
+  const dec=new TextDecoder();if(this._rxc&&this._h)try{this._rxc.removeEventListener('characteristicvaluechanged',this._h)}catch(e){}
+  this._h=e=>this.onData&&this.onData(dec.decode(e.target.value));this._rxc=this.rx;this.rx.addEventListener('characteristicvaluechanged',this._h);
   await this.rx.startNotifications()}
  async write(s){const b=new TextEncoder().encode(s);for(let i=0;i<b.length;i+=20){const ch=b.slice(i,i+20);
   if(this.tx.properties.writeWithoutResponse&&this.tx.writeValueWithoutResponse)await this.tx.writeValueWithoutResponse(ch);else await this.tx.writeValue(ch)}}
@@ -1622,17 +1713,35 @@ function pickDevice(list){return new Promise(res=>{const box=document.getElement
  const m=document.getElementById('pick');m.hidden=false;
  const done=v=>{m.hidden=true;box.onclick=null;document.getElementById('pNo').onclick=null;res(v)};
  box.onclick=e=>{const b=e.target.closest('button[data-i]');if(b)done(list[+b.dataset.i].address)};document.getElementById('pNo').onclick=()=>done(null)})}
+/* v2 köprüsü (yeni APK): transports/connectWifi/usbDevices/connectUsb. Eski APK'da yoksa yalnızca klasik BT. */
+const A_HAS=m=>!!(window.AndroidOBD&&typeof window.AndroidOBD[m]==='function');
+const A_TR=()=>{if(!A_HAS('transports'))return null;try{const t=JSON.parse(window.AndroidOBD.transports())||{};return{bt:t.bt!==false,wifi:!!t.wifi&&A_HAS('connectWifi'),usb:!!t.usb&&A_HAS('connectUsb')&&A_HAS('usbDevices')}}catch(e){return null}};
+const A_USB=()=>{try{const r=JSON.parse(window.AndroidOBD.usbDevices());return Array.isArray(r)?r:(r&&r.list)||[]}catch(e){return[]}};
 class AndroidTx{
- async open(){const A=window.AndroidOBD;let r=JSON.parse(A.devices());
+ /* this.auto=true: otomatik yeniden bağlanma; seçim penceresi açılmaz, kayıtlı adaptör silinmez */
+ kind(){const t=A_TR();const k=set.atx||'bt';return t&&t[k]?k:'bt'}
+ _wait(ms,start){const A=window.AndroidOBD;return new Promise((res,rej)=>{const to=setTimeout(()=>{rej(new Error('Adaptöre bağlanılamadı (zaman aşımı).'))},ms);
+   window.AndroidOBD_onData=s=>this.onData&&this.onData(s);
+   window.AndroidOBD_onEvent=(t,m)=>{if(t==='open'){clearTimeout(to);res()}else if(t==='error'){clearTimeout(to);rej(new Error('Adaptöre bağlanılamadı: '+m))}else if(t==='closed'){this.onClose&&this.onClose()}else if(t==='usb-attached'&&window.__usbAtt)window.__usbAtt()};
+   start(A)})}
+ async open(){const A=window.AndroidOBD;this.k=this.kind();
+  if(this.k==='wifi'){const host=(set.wHost||'192.168.0.10').trim(),port=+set.wPort||35000;
+   await this._wait(12000,A=>A.connectWifi(host,port));set.wOk=1;saveSet();return}
+  if(this.k==='usb'){const L=A_USB();let id=set.usbId&&L.some(d=>d.id===set.usbId)?set.usbId:null;
+   if(!id&&L.length===1)id=L[0].id;
+   if(!id){if(!L.length)throw new Error('USB adaptör bulunamadı. OTG kablosuyla takın ve listeyi yenileyin.');if(this.auto)throw new Error('USB adaptör seçilmedi.');
+    id=await pickDevice(L.map(d=>({name:d.name||'USB seri',address:d.id})));if(!id)throw new Error('Cihaz seçilmedi.')}
+   /* izin penceresi + baud denemesi sürebilir */
+   await this._wait(30000,A=>A.connectUsb(id,0));set.usbId=id;saveSet();return}
+  let r=JSON.parse(A.devices());
   if(r.perm){await new Promise(res=>{window.AndroidOBD_onEvent=t=>{if(t==='perm')res()};setTimeout(res,20000)});r=JSON.parse(A.devices());if(r.perm)throw new Error('Bluetooth izni verilmedi.')}
   if(r.error)throw new Error(r.error);
-  let addr=set.btAddr&&r.devices.some(d=>d.address===set.btAddr)?set.btAddr:null;
-  if(!addr){if(!r.devices.length)throw new Error('Eşleşmiş cihaz yok. Önce ekranın Bluetooth ayarlarından OBD adaptörüyle eşleştirin.');
-   addr=await pickDevice(r.devices);if(!addr)throw new Error('Cihaz seçilmedi.')}
-  await new Promise((res,rej)=>{const to=setTimeout(()=>{rej(new Error('Adaptöre bağlanılamadı (zaman aşımı).'))},15000);
-   window.AndroidOBD_onData=s=>this.onData&&this.onData(s);
-   window.AndroidOBD_onEvent=(t,m)=>{if(t==='open'){clearTimeout(to);res()}else if(t==='error'){clearTimeout(to);set.btAddr=null;saveSet();rej(new Error('Adaptöre bağlanılamadı: '+m))}else if(t==='closed'){this.onClose&&this.onClose()}};
-   A.connect(addr)});
+  const devs=r.devices||r.list||[];
+  let addr=set.btAddr&&devs.some(d=>d.address===set.btAddr)?set.btAddr:null;
+  if(!addr){if(!devs.length)throw new Error('Eşleşmiş cihaz yok. Önce ekranın Bluetooth ayarlarından OBD adaptörüyle eşleştirin.');
+   if(this.auto)throw new Error('Kayıtlı adaptör bulunamadı.');
+   addr=await pickDevice(devs);if(!addr)throw new Error('Cihaz seçilmedi.')}
+  try{await this._wait(15000,A=>A.connect(addr))}catch(e){if(!this.auto&&!/zaman aşımı/.test(e.message)){set.btAddr=null;saveSet()}throw e}
   set.btAddr=addr;saveSet()}
  write(s){window.AndroidOBD.write(s)}
  async close(){try{window.AndroidOBD.disconnect()}catch(e){}}
@@ -1642,7 +1751,7 @@ class AndroidTx{
 const $=id=>document.getElementById(id);
 const TEST=new URLSearchParams(location.search).has('test-demo');/* yalnızca geliştirici testleri */
 const autoTx=()=>window.AndroidOBD?'android':navigator.bluetooth?'ble':('serial' in navigator)?'serial':'ble';
-const DEF_SET={tx:autoTx(),baud:38400,proto:'0',interval:20,cc:1229,ve:80,tank:45,price:0,mass:1150};
+const DEF_SET={tx:autoTx(),atx:'bt',wHost:'192.168.0.10',wPort:35000,baud:38400,proto:'0',interval:20,cc:1229,ve:80,tank:45,price:0,mass:1150};
 let set={...DEF_SET};try{Object.assign(set,JSON.parse(localStorage.getItem('corsaobd.set')||'{}'))}catch(e){}
 if(set.tx==='demo'||!['android','serial','ble'].includes(set.tx))set.tx=autoTx();
 if(!window.AndroidOBD&&set.tx==='android')set.tx=autoTx();
@@ -2128,13 +2237,13 @@ function needed(){const sup=S.obd.supported;const set_=new Set(BASE);
  return[...set_].filter(p=>sup.has(p)&&PIDS[p])}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function poll(){let slow=0,lastRV=0,lastMon=-1e9,cnt=0,t0=performance.now(),fails=0;const once=new Set();
- while(S.on){if(S.pausePoll){await sleep(200);continue}const need=needed();const fast=need.filter(p=>PIDS[p].fast),sl=need.filter(p=>!PIDS[p].fast);
+ const gen=S.gen;while(S.on&&S.gen===gen){if(S.pausePoll){await sleep(200);continue}const need=needed();const fast=need.filter(p=>PIDS[p].fast),sl=need.filter(p=>!PIDS[p].fast);
   const nSlow=S.page==='live'||S.page==='chart'||S.rec?Math.max(3,Math.ceil(sl.length/3)):2;const batch=[...fast];
   for(let i=0;i<Math.min(nSlow,sl.length);i++)batch.push(sl[(slow++)%sl.length]);
   if(batch.length>6)batch.splice(Math.floor(batch.length/2),0,...['0D','0C'].filter(p=>need.includes(p)));
   for(const p of batch){if(!S.on)break;if(PIDS[p].txt&&once.has(p))continue;
    try{const v=await S.obd.query01(p);if(v!=null){setVal(p,v);if(PIDS[p].txt)once.add(p)}fails=0;cnt++}
-   catch(e){if(++fails>=4){if(S.on)disconnect('Adaptör yanıt vermiyor');return}}}
+   catch(e){if(++fails>=4){if(S.on)lost('Adaptör yanıt vermiyor');return}}}
   if(!S.on)return;
   if(performance.now()-lastRV>4000){lastRV=performance.now();try{const r=await S.elm.send('ATRV',2000,'poll');const m=r.match(/([\d.]+)\s*V/i);if(m)setVal('RV',+m[1])}catch(e){}}
   if(performance.now()-lastMon>15000){lastMon=performance.now();try{const m=await S.obd.monitor();if(m){if(S.dtcCount!=null&&m.count>S.dtcCount)bbTrigger('Yeni arıza kodu','dtc');else if(m.mil&&S.mil===false)bbTrigger('Arıza lambası yandı','mil');S.mil=m.mil;S.dtcCount=m.count}}catch(e){}}
@@ -2158,17 +2267,37 @@ function friendly(e){const m=String(e&&e.message||e);
  return m}
 async function connect(){if(set.tx==='ble'&&!navigator.bluetooth){toast(IOS?'Bu tarayıcı Bluetooth’a erişemiyor. iPhone’da bu sayfayı Bluefy uygulamasında açın.':'Bu tarayıcı Bluetooth’a erişemiyor. Chrome veya Edge kullanın.');return}
  const tx=TEST&&set.tx==='demo'?new DemoTx():set.tx==='android'&&IN_APP?new AndroidTx():set.tx==='serial'?new SerialTx():new BleTx();
+ if(RC){RC.cancel=true;RC=null}
  setStatus('wait','Bağlanıyor…');
  try{await tx.open(+set.baud)}catch(e){setStatus('off','Bağlı değil');toast(friendly(e));return}
- S.tx=tx;S.elm=new ELM(tx,logFn);S.obd=new OBD(S.elm);
- tx.onClose=()=>{if(S.on)disconnect('Bağlantı koptu')};
- try{await S.obd.init(set.proto,m=>setStatus('wait',m))}catch(e){toast(friendly(e));try{await tx.close()}catch(_){}S.tx=null;setStatus('off','Bağlı değil');return}
- S.on=true;S.lastSpdT=0;txReset();SESS=null;S.dtcCount=null;
+ try{await linkInit(tx,false)}catch(e){toast(friendly(e));try{await tx.close()}catch(_){}S.tx=null;setStatus('off','Bağlı değil');return}
+ online(true)}
+async function linkInit(tx,auto){S.tx=tx;S.elm=new ELM(tx,logFn);S.obd=new OBD(S.elm);
+ tx.onClose=()=>{if(S.on)lost('Bağlantı koptu')};
+ await S.obd.init(set.proto,m=>setStatus('wait',auto&&RC?rcTxt():m))}
+function online(fresh){S.on=true;S.gen=(S.gen||0)+1;S.lastSpdT=0;if(fresh){txReset();SESS=null}S.dtcCount=null;
  setStatus('on',(TEST?'TEST · ':'')+(S.obd.info.protocol||'Bağlı'));
  buildLive();fillChart();renderChips();renderInfo();poll()}
-async function disconnect(why){sessSave();pxSave();S.on=false;S.pausePoll=false;if(SCAN)SCAN.stop=true;S.mil=null;if(S.rec)stopRec();const tx=S.tx;S.tx=null;try{tx&&await tx.close()}catch(e){}
+/* T4: beklenmedik kopmada 2 s, 5 s, 10 s arayla 3 deneme. Kullanıcı "Kes" derse (disconnect) denenmez/iptal edilir.
+   Kayıt sürüyorsa duraklar (REC.paused), bağlanınca kalan süreyle sürer; başarısızsa o ana kadarki kayıt kaydedilir. */
+let RC=null;const RC_WAIT=[2000,5000,10000];
+const rcTxt=()=>LG('Yeniden bağlanıyor ('+RC.n+'/3)…','Reconnecting ('+RC.n+'/3)…');
+async function lost(why){if(RC||!S.on)return;const tx=S.tx;const me=RC={n:0,cancel:false,t0:performance.now()};
+ S.on=false;if(SCAN)SCAN.stop=true;S.mil=null;sessSave();pxSave();if(REC)REC.paused=true;
+ try{tx&&await tx.close()}catch(e){}S.tx=null;logFn('!',why+' · otomatik yeniden bağlanma');
+ for(let i=0;i<RC_WAIT.length;i++){me.n=i+1;setStatus('wait',rcTxt());
+  const end=performance.now()+RC_WAIT[i];while(performance.now()<end){if(me.cancel)return;await sleep(150)}
+  try{tx.auto=true;await tx.open(+set.baud);if(me.cancel){try{await tx.close()}catch(_){}return}
+   await linkInit(tx,true);if(me.cancel){try{await tx.close()}catch(_){}S.tx=null;return}
+   const paused=(performance.now()-me.t0)/1000;RC=null;
+   if(REC&&!REC.done){REC.dur+=paused;REC.paused=false}
+   online(false);logFn('!','Yeniden bağlandı ('+me.n+'/3)');toast(LG('Yeniden bağlandı','Reconnected'));return}
+  catch(e){logFn('!','Yeniden bağlanma '+me.n+'/3: '+(e&&e.message||e));if(me.cancel)return;try{await tx.close()}catch(_){}S.tx=null}}
+ RC=null;if(REC&&!REC.done)stopRec();setStatus('off','Bağlı değil');$('hhz').textContent='—';
+ toast(LG(why+'. Yeniden bağlanılamadı; Bağlan’a basarak tekrar deneyin.',(why==='Bağlantı koptu'?'Connection lost':'Adapter not responding')+'. Couldn’t reconnect; tap Connect to try again.'))}
+async function disconnect(why){if(RC){RC.cancel=true;RC=null}sessSave();pxSave();S.on=false;S.pausePoll=false;if(SCAN)SCAN.stop=true;S.mil=null;if(S.rec)stopRec();const tx=S.tx;S.tx=null;try{tx&&await tx.close()}catch(e){}
  setStatus('off','Bağlı değil');$('hhz').textContent='—';if(why)toast(why)}
-$('cbtn').onclick=()=>S.on||S.tx?disconnect():connect();
+$('cbtn').onclick=()=>S.on||S.tx||RC?disconnect():connect();
 function needConn(){if(!S.on){toast('Önce araca bağlanın.');return false}return true}
 
 /* ===== Sayfa geçişi ===== */
@@ -2317,7 +2446,7 @@ function drawChart(){if(S.page!=='chart'||S.chartPause)return;const c=$('chart')
   leg.push('<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+col+';margin-right:6px"></i>'+esc(d.n)+' <b>'+fmt(k)+'</b> '+esc(d.u)+'</span>')});
  const L=leg.join('');if($('leg').innerHTML!==L)$('leg').innerHTML=L}
 /* ===== Veri kaydı: eşit aralıklı CSV ===== */
-const APPV='2.0';const REC_DT=.5,REC_GAP=5;let recT=0,recWall=0,RECS=[];
+const APPV='2.1';const REC_DT=.5,REC_GAP=5;let recT=0,recWall=0,RECS=[];
 const slugEN=t=>(window.__en?window.__en(t):t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').toLowerCase().replace(/%/g,'pct').replace(/°c/g,'c').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').replace(/voltaji/g,'voltage').replace(/sensor_voltage/g,'sensor_voltage');
 const unitSlug=u=>!u?'':u==='km/s'?'kmh':u==='°C'?'c':u==='%'?'pct':u==='dev/dk'?'rpm':u==='sn'?'s':u==='dk'?'min':u.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\//g,'_per_').replace(/°/g,'deg').replace(/[^A-Za-z0-9_]+/g,'').toLowerCase();
 const fileSafe=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ı/g,'i').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -2391,9 +2520,10 @@ document.getElementById('cp').onclick=()=>{navigator.clipboard.writeText(c).then
 let REC=null;
 async function recLoop(dur){S.pausePoll=true;const sup=S.obd.pollable().filter(p=>PIDS[p]&&!PIDS[p].txt);
  const fast=sup.filter(p=>PIDS[p].fast),slow=sup.filter(p=>!PIDS[p].fast);let si=0,n=0,lastRV=-1e9;
- try{while(S.on&&REC&&!REC.stop&&(performance.now()-recT)/1000<dur){
-   for(const p of fast){if(!REC||REC.stop)break;try{const v=await S.obd.query01(p,'rec');if(v!=null)setVal(p,v)}catch(e){}}
-   for(let i=0;i<Math.min(2,slow.length);i++){const p=slow[(si++)%slow.length];try{const v=await S.obd.query01(p,'rec');if(v!=null)setVal(p,v)}catch(e){}}
+ try{while(REC&&!REC.stop&&(REC.paused||(performance.now()-recT)/1000<REC.dur)){
+   if(!S.on){if(RC){await sleep(200);continue}break}/* kopmada duraklat, yeniden bağlanınca sürdür */
+   for(const p of fast){if(!REC||REC.stop||!S.on)break;try{const v=await S.obd.query01(p,'rec');if(v!=null)setVal(p,v)}catch(e){}}
+   for(let i=0;i<Math.min(2,slow.length)&&S.on;i++){const p=slow[(si++)%slow.length];try{const v=await S.obd.query01(p,'rec');if(v!=null)setVal(p,v)}catch(e){}}
    if(performance.now()-lastRV>2500){lastRV=performance.now();try{const m=(await S.elm.send('ATRV',2000,'rec')).match(/([\d.]+)\s*V/i);if(m)setVal('RV',+m[1])}catch(e){}}
    n++;if(set.tx==='demo')await sleep(20)}}
  finally{S.pausePoll=false}
@@ -2416,7 +2546,8 @@ document.querySelectorAll('[name=recDur]').forEach(x=>x.onchange=()=>{if(!REC){c
 /* kayıt sürerken ve canlıyken çoklu grafik ızgarası */
 let mgT=0;const MG={};
 function drawGrid(now){if(S.page!=='chart'||now-mgT<450)return;mgT=now;
- if(REC){const el=(now-recT)/1000,left=Math.max(0,REC.dur-el);$('recTime').textContent=pad2(Math.floor(left/60))+':'+pad2(Math.floor(left%60));$('recBtn').style.setProperty('--p',Math.min(1,el/REC.dur).toFixed(3));$('recInfo').textContent='● Kaydediliyor · '+fmtN((S.recRaw||[]).length,0)+' okuma · kalan '+Math.ceil(left)+' sn'}
+ if(REC&&REC.paused)$('recInfo').textContent=LG('⏸ Kayıt duraklatıldı · bağlantı yeniden kuruluyor','⏸ Recording paused · reconnecting');
+ else if(REC){const el=(now-recT)/1000,left=Math.max(0,REC.dur-el);$('recTime').textContent=pad2(Math.floor(left/60))+':'+pad2(Math.floor(left%60));$('recBtn').style.setProperty('--p',Math.min(1,el/REC.dur).toFixed(3));$('recInfo').textContent='● Kaydediliyor · '+fmtN((S.recRaw||[]).length,0)+' okuma · kalan '+Math.ceil(left)+' sn'}
  const box=$('recGrid');if(!S.on&&!Object.keys(S.hist).length){if(box.dataset.e!=='1'){box.dataset.e='1';box.innerHTML='<p class="empty" style="grid-column:1/-1;margin:0">Araca bağlanınca okunabilen tüm veriler burada canlı grafik olarak görünür.</p>'}return}
  const keys=[...new Set([...(S.on?S.obd.pollable():[]),...Object.keys(S.hist)])].filter(k=>S.hist[k]&&S.hist[k].length&&(PIDS[k]||DER[k])&&!(PIDS[k]&&PIDS[k].txt));
  const order=['0D','0C','11','04','0B','05','0F','RV','LH','06','07','14','15','0E','10','2F','33','42','46','5C'];keys.sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b)});
@@ -2453,7 +2584,7 @@ $('iRead').onclick=async()=>{if(!needConn())return;const i=S.obd.info;
  try{i.vin=await S.obd.text09('02');i.cal=await S.obd.text09('04');i.ecu=await S.obd.text09('0A');const r=await S.elm.send('ATRV',2000,'ui');i.volt=r;
   const v=await S.obd.query01('1C','ui').catch(()=>null);if(v)setVal('1C',v)}catch(e){toast('Okuma hatası: '+e.message)}renderInfo()};
 $('iRep').onclick=()=>{if(!S.obd)return toast('Önce araca bağlanın.');const o=S.obd;
- const rep={uygulama:'Corsa OBD 2.0',tarih:new Date().toLocaleString('tr-TR'),test:TEST,baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
+ const rep={uygulama:'Corsa OBD '+APPV,tarih:new Date().toLocaleString('tr-TR'),test:TEST,baglanti:set.tx,adaptor:o.info.adapter,protokol:o.info.protocol,protokolNo:o.info.protoNum,
   vin:o.info.vin,kalibrasyon:o.info.cal,motorBeyni:o.info.ecu,desteklenenPID:[...o.supported].sort(),
   sonDegerler:Object.fromEntries(Object.entries(S.vals).map(([k,x])=>[k,{ad:def(k)?.n,deger:x.v,min:x.min,maks:x.max}]))};
  exportText('corsa-rapor.json',JSON.stringify(rep,null,2),'application/json')};
@@ -2473,12 +2604,95 @@ $('tdl').onclick=()=>exportText('corsa-konsol.txt',S.log.map(([d,x])=>(d==='<'?'
 /* ===== Ayarlar ===== */
 if(IN_APP){$('txAnd').hidden=false;document.querySelectorAll('[name=tx]').forEach(r=>{if(r.value==='serial'||r.value==='ble')r.parentElement.hidden=true})}
 const TXH={android:'Klasik Bluetooth OBD adaptörü. Önce ekranın Android Bluetooth ayarlarından eşleştirin; uygulama son seçilen adaptöre açılışta kendiliğinden bağlanır.',serial:'USB kablolu adaptör veya bilgisayarla eşleşmiş Bluetooth (klasik) adaptör. Bilgisayarda Chrome/Edge gerekir.',ble:'Bluetooth 4.0/LE adaptör. iPhone’da bu sayfayı Bluefy’da açın; bilgisayar ve Android’de Chrome yeterli. Sağ üstteki Bağlan’a basın ve listeden adaptörü seçin (adı genelde OBDII, OBD, V-LINK veya IOS-Vlink).',demo:'Adaptör olmadan denemek için sahte bir araç.'};
-function loadSet(){document.querySelectorAll('[name=tx]').forEach(r=>r.checked=r.value===set.tx);$('txHelp').textContent=TXH[set.tx];
+Object.assign(TXH,{android_wifi:'Wi-Fi OBD adaptörü (çoğu iPhone uyumlu v1.5 Wi-Fi adaptör). Varsayılan adres 192.168.0.10, port 35000.',android_usb:'USB kablolu OBD adaptörü (CH340, FTDI, PL2303, CP210x). Hız kendiliğinden bulunur.'});
+/* T5: Android uygulamasında (yeni APK) Bluetooth / Wi-Fi / USB seçimi; eski APK'da yalnızca klasik BT */
+const ATR=IN_APP?A_TR():null;
+if(ATR){const n=['bt','wifi','usb'].filter(k=>ATR[k]);$('atxBt').hidden=!ATR.bt;$('atxWifi').hidden=!ATR.wifi;$('atxUsb').hidden=!ATR.usb;
+ if(n.length>1){$('atxBox').hidden=false;$('txSeg').hidden=true}if(!ATR[set.atx||'bt'])set.atx=n[0]||'bt'}
+else if(IN_APP)set.atx='bt';
+if(!IN_APP)$('txBrw').hidden=false;
+function renderUsb(){const L=IN_APP&&A_HAS('usbDevices')?A_USB():[];const box=$('usbList');
+ if(L.length===1&&!set.usbId){set.usbId=L[0].id;saveSet()}
+ box.innerHTML=L.length?L.map(d=>'<label><input type="radio" name="usbdev" value="'+esc(d.id)+'"'+(d.id===set.usbId?' checked':'')+'><span>'+esc(d.name||'USB seri')+'<br><small>'+esc(d.id)+'</small></span></label>').join(''):'<p class="empty" style="margin:0;padding:16px">USB adaptör bulunamadı</p>'}
+$('usbList').onchange=e=>{if(e.target.name==='usbdev'){set.usbId=e.target.value;saveSet()}};
+$('usbRef').onclick=renderUsb;
+function loadSet(){document.querySelectorAll('[name=tx]').forEach(r=>r.checked=r.value===set.tx);
+ const ak=set.tx==='android'&&ATR?(set.atx||'bt'):'bt';document.querySelectorAll('[name=atx]').forEach(r=>r.checked=r.value===ak);
+ $('txHelp').textContent=TXH[set.tx==='android'&&ak!=='bt'?'android_'+ak:set.tx];
+ $('wifiBox').hidden=!(set.tx==='android'&&ATR&&ak==='wifi');$('usbBox').hidden=!(set.tx==='android'&&ATR&&ak==='usb');
+ $('sHost').value=set.wHost||'192.168.0.10';$('sPort').value=set.wPort||35000;if(!$('usbBox').hidden)renderUsb();
  $('sBaud').value=String(set.baud);$('sProto').value=set.proto;$('sInt').value=set.interval;$('sCc').value=set.cc;$('sVe').value=set.ve;$('sTank').value=set.tank;$('sPrice').value=set.price||'';$('sMass').value=set.mass}
 loadSet();
 $('txSeg').onchange=e=>{set.tx=e.target.value;saveSet();loadSet()};
+$('atxSeg').onchange=e=>{if(e.target.name!=='atx')return;set.atx=e.target.value;if(!TEST)set.tx='android';saveSet();loadSet()};
+$('sHost').onchange=e=>{const v=e.target.value.trim();if(/^[\w.-]+$/.test(v)){set.wHost=v;set.wOk=0;saveSet()}else{toast('Geçerli bir adres girin (ör. 192.168.0.10)');loadSet()}};
+$('sPort').onchange=e=>{const v=+e.target.value;if(v>=1&&v<=65535&&Number.isInteger(v)){set.wPort=v;set.wOk=0;saveSet()}else{toast('Port 1 ile 65535 arasında olmalı');loadSet()}};
+window.__usbAtt=()=>{if(!$('usbBox').hidden)renderUsb()};if(IN_APP&&!window.AndroidOBD_onEvent)window.AndroidOBD_onEvent=t=>{if(t==='usb-attached')window.__usbAtt()};
 $('sBaud').onchange=e=>{set.baud=+e.target.value;saveSet()};$('sProto').onchange=e=>{set.proto=e.target.value;saveSet()};
 for(const[id,k,lo,hi]of[['sInt','interval',0,2000],['sCc','cc',500,5000],['sVe','ve',40,110],['sTank','tank',20,90],['sPrice','price',0,500],['sMass','mass',700,2500]])$(id).onchange=e=>{const v=+e.target.value;if(v>=lo&&v<=hi){set[k]=v;saveSet()}else{toast(lo+' ile '+hi+' arasında olmalı');loadSet()}};
+/* ===== T6: Adaptör testi (gerçek sürüm, sahte klon tespiti, komut desteği, hız) ===== */
+let ADT=null;
+const ADT_BASIC=can=>[['ATAT1','ATAT1'],['ATCAF0','ATCAF0'],['ATCAF1','ATCAF1'],['ATSH',can?'ATSH7DF':'ATSH686AF1'],['ATH1','ATH1'],['ATS0','ATS0'],['ATAL','ATAL']];
+const ADT_ADV=[['ATTA','ATTAF1'],['ATCSM','ATCSM1'],['ATFE','ATFE'],['ATPP','ATPPS'],['ATIGN','ATIGN'],['ATAMC','ATAMC']];
+async function adapterTest(){if(!needConn())return;if(ADT&&ADT.run)return;
+ if(S.exRun||REC)return toast('Ekspertiz veya kayıt sürerken test çalıştırılamaz.');
+ const btn=$('adtGo');btn.disabled=true;btn.textContent='Test ediliyor…';
+ const prev=S.pausePoll;S.pausePoll=true;await sleep(250);/* sürekli sorgu duraklatılır */
+ const E=S.elm,q=async(c,t=2000)=>{if(!S.on)return null;try{return await E.send(c,t,'adt')}catch(e){return null}};
+ const R={run:true,date:new Date(),missing:(S.obd.info.missing||[]).slice()};ADT=R;
+ try{
+  for(const[k,c]of[['ati','ATI'],['at1','AT@1'],['sti','STI'],['dp','ATDP'],['dpn','ATDPN'],['rv','ATRV']])R[k]=await q(c);
+  R.basic=[];for(const[n,c]of ADT_BASIC(S.obd.isCan))R.basic.push([n,atOk(await q(c))]);
+  for(const c of['ATH0','ATCAF1','ATNL','ATS0','ATAT1'])await q(c);/* uygulamanın ayarlarına geri dön */
+  R.adv=[];for(const[n,c]of ADT_ADV)R.adv.push([n,atOk(await q(c))]);
+  const T=[];R.okN=0;
+  for(let i=0;i<10&&S.on;i++){const t0=performance.now();const r=await q('0100',3000);const dt=performance.now()-t0;
+   if(r&&parseResponse(r).msgs.some(b=>b[0]===0x41&&b[1]===0)){R.okN++;T.push(dt)}}
+  R.avg=T.length?T.reduce((a,b)=>a+b,0)/T.length:null;R.pids=S.obd?S.obd.supported.size:0;R.ok=S.on}
+ finally{S.pausePoll=prev;R.run=false;btn.disabled=false;btn.textContent='Testi çalıştır'}
+ if(!R.ok){toast('Test yarıda kaldı: bağlantı koptu.');return}
+ adtRender()}
+function adtEval(R){const L=(tr,en)=>LG(tr,en);const one=s=>s==null?'':String(s).split('\n').filter(x=>!/^(OK|\?)$/.test(x)).join(' · ').trim();
+ const vm=(R.ati||'').match(/v\s*(\d+)\.(\d+)/i)||(R.ati||'').match(/(\d+)\.(\d+)/);const ver=vm?vm[1]+'.'+vm[2]:null,vn=ver?parseFloat(ver):0;
+ const stn=atOk(R.sti)&&/STN/i.test(R.sti);
+ const bMiss=R.basic.filter(x=>!x[1]).map(x=>x[0]),aMiss=R.adv.filter(x=>!x[1]&&(x[0]!=='ATAMC'||vn>=2)).map(x=>x[0]);/* ATAMC yalnızca v2.0+ */
+ let v;
+ if(stn)v=['ok',L('Gerçek çip (STN / OBDLink uyumlu)','Genuine chip (STN / OBDLink compatible)'),L('Tüm özellikler desteklenir; en kararlı adaptör türü.','All features supported; the most stable adapter type.')];
+ else if(bMiss.length)v=['bad',L('Eksik klon: sorun çıkarabilir','Incomplete clone: may cause problems'),L('Temel komutlardan '+bMiss.length+' tanesini desteklemiyor ('+bMiss.join(', ')+'). Kopmalar, okunamayan veriler veya ekspertizde eksik sonuç görülebilir.','It lacks '+bMiss.length+' basic command(s) ('+bMiss.join(', ')+'). Expect dropouts, unreadable values or incomplete pre-check results.')];
+ else if(vn>=2&&aMiss.length)v=['bad',L('Sahte v'+ver+': v'+ver+' olarak satılan v1.5 klonu','Fake v'+ver+': a v1.5 clone sold as v'+ver),L('Kendini v'+ver+' olarak tanıtıyor ama v1.4 ve üstü komutları desteklemiyor ('+aMiss.join(', ')+'). Temel komutlar çalışıyor; günlük okuma için yeterli.','It reports v'+ver+' but lacks v1.4+ commands ('+aMiss.join(', ')+'). Basic commands work; fine for everyday reading.')];
+ else if(!ver)v=['warn',L('Sürüm okunamadı','Version unknown'),L('Adaptör sürüm bilgisini bildirmedi; temel komutlar çalışıyor.','The adapter didn’t report a version; basic commands work.')];
+ else if(vn===1.5||aMiss.length)v=['warn',L('Muhtemel klon (v1.5 komut seti)','Likely clone (v1.5 command set)'),L('Gerçek ELM327 v1.5 hiç üretilmedi; bu bir klon. Temel komutların hepsi çalışıyor, günlük kullanım için yeterli.','A genuine ELM327 v1.5 was never made; this is a clone. All basic commands work; fine for everyday use.')];
+ else v=['ok',L('Gerçek çip veya tam uyumlu klon','Genuine chip or fully compatible clone'),L('Bildirilen sürüm (v'+ver+') ile desteklenen komutlar tutarlı.','Supported commands match the reported version (v'+ver+').')];
+ const G=[];const it=(c,k,val)=>({c,k,val});
+ const rv=String(R.rv||'').match(/([\d.]+)\s*V/i),volt=rv?+rv[1]:null;
+ G.push([L('Kimlik','Identity'),[
+  it('',L('Bağlantı yolu','Connection'),{ble:'Bluetooth LE',serial:'USB / BT seri',demo:'Demo',android:'Android · '+({bt:'Bluetooth',wifi:'Wi-Fi',usb:'USB'}[set.atx||'bt']||'Bluetooth')}[set.tx]||set.tx),
+  it(ver?'ok':'warn','ATI',one(R.ati)||L('yanıt yok','no answer')),
+  it(atOk(R.at1)?'ok':'warn','AT@1',atOk(R.at1)?one(R.at1):L('desteklenmiyor','not supported')),
+  it(stn?'ok':'',L('STN çipi (STI)','STN chip (STI)'),stn?one(R.sti):L('yok (ELM327 uyumlu)','none (ELM327 compatible)')),
+  it(atOk(R.dp)?'ok':'warn',L('Protokol','Protocol'),atOk(R.dp)?one(R.dp).replace(/^AUTO,\s*/i,'')+(atOk(R.dpn)?' ('+one(R.dpn)+')':''):L('okunamadı','not read')),
+  it(volt==null?'warn':volt>=11.5&&volt<=15?'ok':volt>=10?'warn':'bad',L('Akü voltajı (ATRV)','Battery voltage (ATRV)'),volt==null?L('okunamadı','not read'):fmtN(volt,1)+' V')]]);
+ G.push([L('Temel komutlar (v1.0–1.3)','Basic commands (v1.0–1.3)'),R.basic.map(([n,o])=>it(o?'ok':'bad',n,o?'OK':L('? · desteklenmiyor','? · not supported')))]);
+ G.push([L('Gelişmiş komutlar (v1.4 ve üstü)','Advanced commands (v1.4+)'),R.adv.map(([n,o])=>it(o?'ok':n==='ATAMC'&&vn<2?'':'warn',n,o?'OK':n==='ATAMC'&&vn<2?L('? · yalnızca v2.0 ve üstünde','? · v2.0+ only'):L('? · desteklenmiyor','? · not supported')))]);
+ const av=R.avg;G.push([L('Araç ve hız','Car and speed'),[
+  it(R.okN===10?'ok':R.okN>=7?'warn':'bad',L('0100 yanıtı','0100 answers'),R.okN+' / 10'),
+  it(R.pids?'ok':'warn',L('Desteklenen PID','Supported PIDs'),String(R.pids)),
+  it(av==null?'bad':av<=150?'ok':av<=350?'warn':'bad',L('Ortalama yanıt süresi','Average response time'),av==null?'—':Math.round(av)+' ms'+(av<=150?'':av<=350?L(' · yavaş',' · slow'):L(' · çok yavaş',' · very slow')))]]);
+ if(R.missing.length)G.push([L('Bağlanırken desteklenmeyen','Unsupported during connect'),[it('warn',R.missing.join(', '),L('yedek yolla devam edildi','continued with a fallback'))]]);
+ return{v,G}}
+function adtRender(){if(!ADT||ADT.run||!ADT.ok)return;const{v,G}=adtEval(ADT);
+ const V=$('adtV');V.className='adtv '+v[0];V.innerHTML=esc(v[1])+'<small>'+esc(v[2])+'</small>';
+ $('adtL').innerHTML=G.map(([h,items])=>'<h4>'+esc(h)+'</h4>'+items.map(x=>'<li class="'+x.c+'"><b>'+esc(x.k)+'</b><span>'+esc(x.val)+'</span></li>').join('')).join('');
+ $('adtOut').hidden=false}
+function adtText(){const{v,G}=adtEval(ADT);const L=[LG('Corsa OBD '+APPV+' · Adaptör testi','Corsa OBD '+APPV+' · Adapter test'),ADT.date.toLocaleString(window.__lang==='en'?'en-GB':'tr-TR'),'',
+ (v[0]==='ok'?'🟢 ':v[0]==='warn'?'🟠 ':'🔴 ')+v[1],'- '+v[2]];
+ for(const[h,items]of G){L.push('',h);for(const x of items)L.push('- '+(x.c==='ok'?'✓ ':x.c==='warn'?'! ':x.c==='bad'?'✗ ':'')+x.k+': '+x.val)}
+ return L.join('\n')}
+$('adtGo').onclick=adapterTest;
+$('adtCopy').onclick=()=>{if(!ADT)return;const t=adtText();const done=()=>toast(LG('Rapor kopyalandı','Report copied'));
+ const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){toast(LG('Kopyalanamadı','Couldn’t copy'))}a.remove()};
+ try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}};
+addEventListener('langchange',adtRender);
 $('fsBtn').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen()).catch(()=>toast('Tam ekran bu ortamda kullanılamıyor.'))};
 let wl=null;$('wlBtn').onclick=async()=>{try{if(wl){await wl.release();wl=null;$('wlBtn').textContent='Ekranı açık tut';return}wl=await navigator.wakeLock.request('screen');$('wlBtn').textContent='Ekran açık ✓'}catch(e){toast('Bu ortamda ekran kilidi engellenemiyor.')}};
 
@@ -3318,7 +3532,7 @@ $('themeBtn').onclick=()=>{set.theme=isDark()?'light':'dark';saveSet();applyThem
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeIcon);
 applyTheme();themeIcon();$('themeSeg').onchange=e=>{set.theme=e.target.value;saveSet();applyTheme();themeIcon();dispatchEvent(new Event('themechange'))};
 {const h=location.hash.slice(1);go(document.getElementById('p-'+h)?h:'dash')}
-if(IN_APP&&set.tx==='android'&&set.btAddr)connect();
+if(IN_APP&&set.tx==='android'&&((ATR?(set.atx||'bt'):'bt')==='bt'?set.btAddr:(set.atx==='wifi'?set.wOk:set.usbId)))connect();
 else if(!IN_APP&&set.tx==='ble'&&!navigator.bluetooth&&IOS)toast('iPhone’da araca bağlanmak için bu sayfayı Bluefy uygulamasında açın.');
 }
 </script>
@@ -3573,7 +3787,8 @@ const EN=new Map(Object.entries({
 'araç duruyor':'vehicle stopped',
 'Öz test ayrıntıları':'Self-test details',
 // birimler
-'km/s':'km/h','dev/dk':'rpm','L/sa':'L/h','sn':'s','dk':'min','geçiş/10 sn':'switches/10 s','adet':'','kg':'kg','PS':'hp'
+'km/s':'km/h','dev/dk':'rpm','L/sa':'L/h','sn':'s','dk':'min','geçiş/10 sn':'switches/10 s','adet':'','kg':'kg','PS':'hp',
+"Adaptör adresi":"Adapter address","Port":"Port","Telefonu önce adaptörün Wi-Fi ağına bağlayın (ağ adı genelde WiFi_OBDII, V-LINK veya OBDII). İnternet yok uyarısı çıkarsa “bağlı kal” deyin.":"First connect the phone to the adapter’s Wi-Fi network (usually named WiFi_OBDII, V-LINK or OBDII). If it warns about no internet, choose “stay connected”.","Listeyi yenile":"Refresh list","Adaptörü OTG kablosuyla takın. İlk bağlantıda Android izin ister.":"Plug the adapter in with an OTG cable. Android asks for permission on the first connection.","Telefon tarayıcısı Wi-Fi ve klasik Bluetooth adaptörlere bağlanamaz; Android uygulamasını kullanın.":"A phone browser can’t connect to Wi-Fi or classic Bluetooth adapters; use the Android app.","USB adaptör bulunamadı":"No USB adapter found","USB seri":"USB serial","Wi-Fi OBD adaptörü (çoğu iPhone uyumlu v1.5 Wi-Fi adaptör). Varsayılan adres 192.168.0.10, port 35000.":"Wi-Fi OBD adapter (most iPhone-compatible v1.5 Wi-Fi adapters). Default address 192.168.0.10, port 35000.","USB kablolu OBD adaptörü (CH340, FTDI, PL2303, CP210x). Hız kendiliğinden bulunur.":"USB cable OBD adapter (CH340, FTDI, PL2303, CP210x). Baud rate is detected automatically.","Geçerli bir adres girin (ör. 192.168.0.10)":"Enter a valid address (e.g. 192.168.0.10)","Port 1 ile 65535 arasında olmalı":"Port must be between 1 and 65535","USB adaptör bulunamadı. OTG kablosuyla takın ve listeyi yenileyin.":"No USB adapter found. Plug it in with an OTG cable and refresh the list.","USB adaptör seçilmedi.":"No USB adapter selected.","Kayıtlı adaptör bulunamadı.":"Saved adapter not found.","Adaptör testi":"Adapter test","Testi çalıştır":"Run test","Test ediliyor…":"Testing…","Rapor kopyala":"Copy report","Adaptörün gerçek sürümünü, desteklediği komutları ve yanıt hızını ölçer; sahte sürüm bildiren klonları ayırt eder. Araca bağlıyken çalıştırın, yaklaşık 10 saniye sürer.":"Checks the adapter’s real version, supported commands and response speed, and spots clones that report a fake version. Run it while connected to the car; it takes about 10 seconds.","Ekspertiz veya kayıt sürerken test çalıştırılamaz.":"Can’t run the test during a pre-check or recording.","Test yarıda kaldı: bağlantı koptu.":"Test interrupted: connection lost.","Adaptör sıfırlanıyor…":"Resetting adapter…","Adaptör yanıt vermedi, yeniden deneniyor…":"Adapter didn’t answer, retrying…","Adaptör komutlara yanıt vermiyor. Adaptörü çıkarıp takın ve tekrar deneyin.":"The adapter doesn’t answer commands. Unplug it, plug it back in and try again.","Araç yanıt vermedi (NO DATA). Kontağı açın; motor kapalıysa bazı araçlar yanıt vermez.":"The car didn’t respond (NO DATA). Switch the ignition on; some cars don’t answer with the engine off.","CAN hatası: adaptör araç hattına erişemiyor. Protokolü Otomatik yapın, soketi kontrol edin.":"CAN error: the adapter can’t reach the car’s bus. Set protocol to Automatic and check the socket.","Adaptör araca bağlanamadı (UNABLE TO CONNECT). Kontağı açın, protokolü Otomatik yapın.":"The adapter couldn’t connect to the car (UNABLE TO CONNECT). Switch the ignition on and set protocol to Automatic.","Adaptörün tamponu doldu (BUFFER FULL): bağlantı çok yavaş. Adaptörü yaklaştırın veya tekrar deneyin.":"Adapter buffer full (BUFFER FULL): the link is too slow. Move closer or try again.","Adaptör sorguyu yarıda kesti (STOPPED). Tekrar deneyin.":"The adapter stopped the query (STOPPED). Try again.","Araç hattı başlatılamadı (BUS INIT: ERROR). Kontağı açıp tekrar deneyin.":"Couldn’t initialise the car bus (BUS INIT: ERROR). Switch the ignition on and try again.","Adaptöre bağlanılamadı (zaman aşımı).":"Couldn’t connect to the adapter (timeout).","Bağlantı koptu":"Connection lost","Adaptör yanıt vermiyor":"Adapter not responding",
 }));
 // cümle parçaları (sayı veya ad içeren dinamik metinler için)
 const FR=[
@@ -3594,7 +3809,7 @@ const FR=[
 [' · model yılı ',' · model year '],['Elle kayıt','Manual save'],['Debriyaj kaçırma','Clutch slip'],['sapma ','deviation '],['Son: ','Last: '],[' km/s. Yük altında devir hızdan fazla arttı.',' km/h. Under load, rpm rose faster than speed.'],
 ['O2 sensör voltajı ','O2 sensor voltage '],['Geniş bant O2 λ (akım) ','Wideband O2 λ (current) '],['Geniş bant O2 λ ','Wideband O2 λ '],['ATMA (dinleme) herhangi bir tuşla durur; 3 sn sonra otomatik durduruluyor.','ATMA (monitor) stops on any key; stopping automatically after 3 s.'],['Bu önizlemede','In this preview'],
 ];
-const RX0=[[/^Başlat’a dokunun: araçtan okunabilen tüm veriler (.+) okunur, kayıt kendiliğinden durur ve grafikli rapor kaydedilir\.$/,"Tap start: every readable value is read for $1, logging stops by itself and a report with charts is saved."],[/(\d+) saniye/g,"$1 seconds"],[/(\d+) dakika/g,"$1 minutes"],[/^● Kaydediliyor · ([\d.,]+) okuma · kalan (\d+) sn$/,"● Recording · $1 readings · $2 s left"],[/^Kayıt tamamlandı: ([\d.,]+) veri, ([\d.,]+) satır\. Rapor kaydediliyor…$/,"Done: $1 values, $2 rows. Saving report…"],[/^Kayıt tamamlandı ve rapor kaydedildi: (.+)$/,"Recording done and report saved: $1"],[/ · ([\d.,]+) sn · ([\d.,]+) veri · ([\d.,]+) satır$/g," · $1 s · $2 values · $3 rows"],[/^Şasi numarasından: (.+)$/,"From VIN: $1"],[/(\d{4}) model/g,"$1 model year"],[/^(.+) seçildi\.$/,"$1 selected."],[/^Aracın yol bilgisayarını ve buradaki yolculuğu aynı anda sıfırlayın, en az 10 km sürün, sonra iki ortalamayı karşılaştırın\. Şu anki düzeltme: VE %(\d+)\.$/,"Reset the car’s trip computer and this trip at the same time, drive at least 10 km, then compare the two averages. Current correction: VE $1%."],[/^Doğru ayar için bu yolculukta en az 10 km gerekli \(şu an ([\d.,]+) km\)\.$/,"At least 10 km on this trip is needed (now $1 km)."],[/^Fark çok büyük \((.+)\)\. Yolculukların aynı anda sıfırlandığından emin olun\.$/,"The difference is too large ($1). Make sure both trips were reset at the same time."],[/^Tüketim hesabı ayarlandı: VE %(\d+)\. Yeni değerler bundan sonraki okumalara uygulanır\.$/,"Consumption calibrated: VE $1%. New values apply to readings from now on."],[/^Panoya kopyalandı \(([\d.,]+) KB\)\.$/,"Copied to the clipboard ($1 KB)."],[/^Bluefy’ın Bluetooth izni kapalı\. iPhone Ayarlar › Bluefy › Bluetooth’u açın, sonra tekrar Bağlan’a basın\. \(Hata: (.*)\)$/,"Bluefy’s Bluetooth permission is off. Turn on iPhone Settings › Bluefy › Bluetooth, then press Connect again. (Error: $1)"],[/^iPhone’un Bluetooth’u kapalı görünüyor\. Denetim Merkezi’nden açıp tekrar deneyin\. \(Hata: (.*)\)$/,"The iPhone’s Bluetooth seems to be off. Turn it on in Control Centre and try again. (Error: $1)"],[/^Adaptör bulunamadı\. Kontak açık mı, adaptörün ışığı yanıyor mu\? Başka bir OBD uygulaması bağlıysa kapatın\. \(Hata: (.*)\)$/,"Adapter not found. Is the ignition on and the adapter light on? Close any other OBD app that is connected. (Error: $1)"],[/^Adaptöre bağlanılamadı\. Adaptörü çıkarıp takın, kontağı kapatıp açın ve tekrar deneyin\. \(Hata: (.*)\)$/,"Could not connect to the adapter. Unplug and replug it, switch the ignition off and on, and try again. (Error: $1)"],[/^Bluetooth bağlantısı başlatılamadı\. iPhone Ayarlar › Bluefy › Bluetooth izni açık mı kontrol edin\. \(Hata: (.*)\)$/,"Could not start the Bluetooth connection. Check that iPhone Settings › Bluefy › Bluetooth is allowed. (Error: $1)"],[/^Yol testlerini yalnızca boş ve güvenli yolda, hız sınırlarına uyarak yapın\. Mod (\d+) dakika açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"Do the road tests only on an empty, safe road within the speed limits. The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^kalan (\d\d:\d\d)$/,"$1 left"],[/^● Kaydediliyor · ([\d.,]+) okuma · durdurmak için dokunun$/,"● Recording · $1 readings · tap to stop"],[/^(.+\.csv) kaydedildi\.$/,"$1 saved."],[/^(.+\.csv) silinsin mi\?$/,"Delete $1?"],[/ · ([\d.,]+) dk · ([\d.,]+) satır$/g," · $1 min · $2 rows"],[/^(\d+) test tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 test(s) completed. Create a report from the data so far?"],[/^(\d+) \/ 3 basış$/,"$1 / 3 blips"],[/^(\d+) \/ 3 darbe$/,"$1 / 3 bumps"],[/^([\d.,]+) \/ ([\d.,]+) sn · ([\d.,]+) km\/s$/,"$1 / $2 s · $3 km/h"],[/^([\d.,]+) \/ ([\d.,]+) sn$/,"$1 / $2 s"],[/^Son duruş yumuşaktı \(([\d.,]+) m\/s²\)$/,"Last stop was gentle ($1 m/s²)"],[/^✓ (.+)$/,"✓ $1"],[/km\/s\/sn/g,"km/h/s"],[/^Testi başlat · (\d+) dk$/,"Start test · $1 min"],[/^Teste devam · kalan (.+)$/,"Continue test · $1 left"],[/^(\d+) kayıtlı arıza kodu/,"$1 stored fault code(s)"],[/ · (\d+) bekleyen/g," · $1 pending"],[/ · kodlar silineli ([\d.,]+) km/g," · codes cleared $1 km ago"],[/^Dinlenme ([\d,.]+) V · marşta en düşük ([\d,.]+) V · şarj ([\d,.]+) V$/,"Rest $1 V · lowest while cranking $2 V · charging $3 V"],[/^Motor zaten çalışıyordu; marş düşüşü ölçülemedi\. Şarj (.+)$/,"Engine was already running; cranking dip not measured. Charging $1"],[/^Motor çalışmadı veya şarj yok: son voltaj (.+)\. Tekrar deneyebilirsiniz\.$/,"Engine did not start or no charging: last voltage $1. You can try again."],[/^Ortalama ([\d.,]+) dev\/dk · dalgalanma ±([\d.,]+) · trim (.+) %$/,"Average $1 rpm · fluctuation ±$2 · trim $3 %"],[/^(\d+) basış · yükselme ([\d,.]+) sn · düşüş ([\d,.]+) sn$/,"$1 blips · rise $2 s · fall $3 s"],[/^0–60 km\/s: ([\d,.]+) sn$/,"0–60 km/h: $1 s"],[/^45→75 km\/s: ([\d,.]+) sn · /,"45→75 km/h: $1 s · "],[/vites değişti, kayma hesaplanamadı/g,"gear changed, slip not calculated"],[/en fazla kayma %([\d,.]+)/g,"max slip $1%"],[/tahmini güç ([\d.,]+) HP/g,"estimated power $1 hp"],[/^([\d.,]+) km\/s · ([\d.,]+) dev\/dk · sıcaklık en çok ([\d.,]+) °C · şarj (.+)$/,"$1 km/h · $2 rpm · max temp $3 °C · charging $4"],[/^Yavaşlama ([\d,.]+) km\/s\/sn \(beklenen ≈([\d,.]+)\)/,"Deceleration $1 km/h/s (expected ≈$2)"],[/ · vites boşta değildi, sonuç güvenilmez/g," · not in neutral, result unreliable"],[/^Ortalama yavaşlama ([\d,.]+) m\/s² · 50 km\/s’den durma ≈ ([\d,.]+) m$/,"Average deceleration $1 m/s² · stop from 50 km/h ≈ $2 m"],[/^(\d+) darbe · darbe sonrası ortalama ([\d,.]+) salınım$/,"$1 bumps · average $2 oscillations after a bump"],[/^Test sırasında yeni kod: (.+)$/,"New code(s) during the test: $1"],[/^(\d+) \/ (\d+)$/,"$1 / $2"],[/ · (\d+)\/(\d+) adım$/g," · $1/$2 steps"],[/^(\d+) km\/s’ye çıkın ve sabit tutun\.$/,"Get to $1 km/h and hold it."],[/^Beklenen ≈ /,"Expected ≈ "],[/Katalog (\d+) HP · ölçüm ([\d.,]+) dev\/dk civarında/g,"Catalog $1 hp · measured around $2 rpm"],[/^Mod (\d+) dakika boyunca açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^(\d+) adım tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 step(s) completed. Create a report from the data so far?"],[/^Arıza kaydı dikkat istiyor: /,"Fault history needs attention: "],[/kayıtlı kodlar: /g,"stored codes: "],[/bekleyen: /g,"pending: "],[/kodlar yalnızca ([\d.,]+) km önce silinmiş; satış öncesi silme olabilir/g,"codes were cleared only $1 km ago; possibly cleared before sale"],[/^Kayıtlı arıza kodları: /,"Stored fault codes: "],[/ Serbest yavaşlama beklenenden hızlı; fren veya rulman sürtünmesi olabilir\./g," Coast-down is faster than expected; possible brake or bearing drag."],[/^Hata: /,"Error: "],];
+const RX0=[[/^Araç aranıyor, tekrar deneniyor \((\d)\/3\)…$/,'Looking for the car, retrying ($1/3)…'],[/^Başlat’a dokunun: araçtan okunabilen tüm veriler (.+) okunur, kayıt kendiliğinden durur ve grafikli rapor kaydedilir\.$/,"Tap start: every readable value is read for $1, logging stops by itself and a report with charts is saved."],[/(\d+) saniye/g,"$1 seconds"],[/(\d+) dakika/g,"$1 minutes"],[/^● Kaydediliyor · ([\d.,]+) okuma · kalan (\d+) sn$/,"● Recording · $1 readings · $2 s left"],[/^Kayıt tamamlandı: ([\d.,]+) veri, ([\d.,]+) satır\. Rapor kaydediliyor…$/,"Done: $1 values, $2 rows. Saving report…"],[/^Kayıt tamamlandı ve rapor kaydedildi: (.+)$/,"Recording done and report saved: $1"],[/ · ([\d.,]+) sn · ([\d.,]+) veri · ([\d.,]+) satır$/g," · $1 s · $2 values · $3 rows"],[/^Şasi numarasından: (.+)$/,"From VIN: $1"],[/(\d{4}) model/g,"$1 model year"],[/^(.+) seçildi\.$/,"$1 selected."],[/^Aracın yol bilgisayarını ve buradaki yolculuğu aynı anda sıfırlayın, en az 10 km sürün, sonra iki ortalamayı karşılaştırın\. Şu anki düzeltme: VE %(\d+)\.$/,"Reset the car’s trip computer and this trip at the same time, drive at least 10 km, then compare the two averages. Current correction: VE $1%."],[/^Doğru ayar için bu yolculukta en az 10 km gerekli \(şu an ([\d.,]+) km\)\.$/,"At least 10 km on this trip is needed (now $1 km)."],[/^Fark çok büyük \((.+)\)\. Yolculukların aynı anda sıfırlandığından emin olun\.$/,"The difference is too large ($1). Make sure both trips were reset at the same time."],[/^Tüketim hesabı ayarlandı: VE %(\d+)\. Yeni değerler bundan sonraki okumalara uygulanır\.$/,"Consumption calibrated: VE $1%. New values apply to readings from now on."],[/^Panoya kopyalandı \(([\d.,]+) KB\)\.$/,"Copied to the clipboard ($1 KB)."],[/^Bluefy’ın Bluetooth izni kapalı\. iPhone Ayarlar › Bluefy › Bluetooth’u açın, sonra tekrar Bağlan’a basın\. \(Hata: (.*)\)$/,"Bluefy’s Bluetooth permission is off. Turn on iPhone Settings › Bluefy › Bluetooth, then press Connect again. (Error: $1)"],[/^iPhone’un Bluetooth’u kapalı görünüyor\. Denetim Merkezi’nden açıp tekrar deneyin\. \(Hata: (.*)\)$/,"The iPhone’s Bluetooth seems to be off. Turn it on in Control Centre and try again. (Error: $1)"],[/^Adaptör bulunamadı\. Kontak açık mı, adaptörün ışığı yanıyor mu\? Başka bir OBD uygulaması bağlıysa kapatın\. \(Hata: (.*)\)$/,"Adapter not found. Is the ignition on and the adapter light on? Close any other OBD app that is connected. (Error: $1)"],[/^Adaptöre bağlanılamadı\. Adaptörü çıkarıp takın, kontağı kapatıp açın ve tekrar deneyin\. \(Hata: (.*)\)$/,"Could not connect to the adapter. Unplug and replug it, switch the ignition off and on, and try again. (Error: $1)"],[/^Bluetooth bağlantısı başlatılamadı\. iPhone Ayarlar › Bluefy › Bluetooth izni açık mı kontrol edin\. \(Hata: (.*)\)$/,"Could not start the Bluetooth connection. Check that iPhone Settings › Bluefy › Bluetooth is allowed. (Error: $1)"],[/^Yol testlerini yalnızca boş ve güvenli yolda, hız sınırlarına uyarak yapın\. Mod (\d+) dakika açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"Do the road tests only on an empty, safe road within the speed limits. The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^kalan (\d\d:\d\d)$/,"$1 left"],[/^● Kaydediliyor · ([\d.,]+) okuma · durdurmak için dokunun$/,"● Recording · $1 readings · tap to stop"],[/^(.+\.csv) kaydedildi\.$/,"$1 saved."],[/^(.+\.csv) silinsin mi\?$/,"Delete $1?"],[/ · ([\d.,]+) dk · ([\d.,]+) satır$/g," · $1 min · $2 rows"],[/^(\d+) test tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 test(s) completed. Create a report from the data so far?"],[/^(\d+) \/ 3 basış$/,"$1 / 3 blips"],[/^(\d+) \/ 3 darbe$/,"$1 / 3 bumps"],[/^([\d.,]+) \/ ([\d.,]+) sn · ([\d.,]+) km\/s$/,"$1 / $2 s · $3 km/h"],[/^([\d.,]+) \/ ([\d.,]+) sn$/,"$1 / $2 s"],[/^Son duruş yumuşaktı \(([\d.,]+) m\/s²\)$/,"Last stop was gentle ($1 m/s²)"],[/^✓ (.+)$/,"✓ $1"],[/km\/s\/sn/g,"km/h/s"],[/^Testi başlat · (\d+) dk$/,"Start test · $1 min"],[/^Teste devam · kalan (.+)$/,"Continue test · $1 left"],[/^(\d+) kayıtlı arıza kodu/,"$1 stored fault code(s)"],[/ · (\d+) bekleyen/g," · $1 pending"],[/ · kodlar silineli ([\d.,]+) km/g," · codes cleared $1 km ago"],[/^Dinlenme ([\d,.]+) V · marşta en düşük ([\d,.]+) V · şarj ([\d,.]+) V$/,"Rest $1 V · lowest while cranking $2 V · charging $3 V"],[/^Motor zaten çalışıyordu; marş düşüşü ölçülemedi\. Şarj (.+)$/,"Engine was already running; cranking dip not measured. Charging $1"],[/^Motor çalışmadı veya şarj yok: son voltaj (.+)\. Tekrar deneyebilirsiniz\.$/,"Engine did not start or no charging: last voltage $1. You can try again."],[/^Ortalama ([\d.,]+) dev\/dk · dalgalanma ±([\d.,]+) · trim (.+) %$/,"Average $1 rpm · fluctuation ±$2 · trim $3 %"],[/^(\d+) basış · yükselme ([\d,.]+) sn · düşüş ([\d,.]+) sn$/,"$1 blips · rise $2 s · fall $3 s"],[/^0–60 km\/s: ([\d,.]+) sn$/,"0–60 km/h: $1 s"],[/^45→75 km\/s: ([\d,.]+) sn · /,"45→75 km/h: $1 s · "],[/vites değişti, kayma hesaplanamadı/g,"gear changed, slip not calculated"],[/en fazla kayma %([\d,.]+)/g,"max slip $1%"],[/tahmini güç ([\d.,]+) HP/g,"estimated power $1 hp"],[/^([\d.,]+) km\/s · ([\d.,]+) dev\/dk · sıcaklık en çok ([\d.,]+) °C · şarj (.+)$/,"$1 km/h · $2 rpm · max temp $3 °C · charging $4"],[/^Yavaşlama ([\d,.]+) km\/s\/sn \(beklenen ≈([\d,.]+)\)/,"Deceleration $1 km/h/s (expected ≈$2)"],[/ · vites boşta değildi, sonuç güvenilmez/g," · not in neutral, result unreliable"],[/^Ortalama yavaşlama ([\d,.]+) m\/s² · 50 km\/s’den durma ≈ ([\d,.]+) m$/,"Average deceleration $1 m/s² · stop from 50 km/h ≈ $2 m"],[/^(\d+) darbe · darbe sonrası ortalama ([\d,.]+) salınım$/,"$1 bumps · average $2 oscillations after a bump"],[/^Test sırasında yeni kod: (.+)$/,"New code(s) during the test: $1"],[/^(\d+) \/ (\d+)$/,"$1 / $2"],[/ · (\d+)\/(\d+) adım$/g," · $1/$2 steps"],[/^(\d+) km\/s’ye çıkın ve sabit tutun\.$/,"Get to $1 km/h and hold it."],[/^Beklenen ≈ /,"Expected ≈ "],[/Katalog (\d+) HP · ölçüm ([\d.,]+) dev\/dk civarında/g,"Catalog $1 hp · measured around $2 rpm"],[/^Mod (\d+) dakika boyunca açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^(\d+) adım tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 step(s) completed. Create a report from the data so far?"],[/^Arıza kaydı dikkat istiyor: /,"Fault history needs attention: "],[/kayıtlı kodlar: /g,"stored codes: "],[/bekleyen: /g,"pending: "],[/kodlar yalnızca ([\d.,]+) km önce silinmiş; satış öncesi silme olabilir/g,"codes were cleared only $1 km ago; possibly cleared before sale"],[/^Kayıtlı arıza kodları: /,"Stored fault codes: "],[/ Serbest yavaşlama beklenenden hızlı; fren veya rulman sürtünmesi olabilir\./g," Coast-down is faster than expected; possible brake or bearing drag."],[/^Hata: /,"Error: "],];
 const RX=[[/^Model: “Fast Car Speed”, ergoninane · Pixabay İçerik Lisansı(.*)$/,(m,r)=>'Model: “Fast Car Speed”, ergoninane · Pixabay Content License'+r.replace(' · tekerlekler hıza göre döner',' · wheels turn with speed').replace(' · Bu modelin rengi sabittir.',' · This model’s colour is fixed.')],[/^Motor ısınıyor: (.+) \/ 75 °C$/,'Engine warming up: $1 / 75 °C'],[/^0–50 km\/s: (.+) sn$/,'0–50 km/h: $1 s'],[/^(.+) dev\/dk’da$/,'at $1 rpm'],[/dev\/dk’da ≈ (\S+) HP/g,'rpm ≈ $1 hp'],
 [/^Mod 06 · (\d+) test$/,'Mode 06 · $1 tests'],[/^(\d+:\d+) sürüş$/,'$1 driving'],[/^(\d+)\. vites$/,'gear $1'],
 [/(\d+)\. vitese geçin/g,'shift up to $1'],[/(\d+)\. vitese düşün/g,'shift down to $1'],[/(\d+)\. vites/g,'gear $1'],[/(\d+) sa (\d+) dk/g,'$1 h $2 min'],[/(\d+) dk’da ısındı/g,'warmed up in $1 min'],

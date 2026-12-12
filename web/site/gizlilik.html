@@ -17,7 +17,7 @@
 .legal table{width:100%;border-collapse:collapse;font-size:.92rem;margin:.6em 0;display:block;overflow-x:auto}
 .legal th,.legal td{border:1px solid var(--line,#d6dbe4);padding:6px 8px;text-align:left;vertical-align:top}
 .legal th{background:var(--panel2,#f3f5f9)}
-.legal .draft{background:var(--warn-bg,#fff4d6);border:1px solid var(--warn,#e9c46a);border-radius:8px;padding:10px 12px;font-size:.93rem}
+.legal .draft{background:var(--warn-bg,#fdeee4);border:1px solid var(--warn,#c2410c);border-radius:8px;padding:10px 12px;font-size:.93rem}
 .legal .meta{color:var(--mute,#5b6577);font-size:.9rem}
 .legal .ph{background:var(--acc-bg,#eef2ff);border-radius:4px;padding:0 3px;font-family:ui-monospace,monospace;font-size:.88em}
 .legal nav a{margin-right:12px}
@@ -39,7 +39,6 @@
  <li>Aracınızdan okunan veriler ve raporlarınız <b>yalnızca kendi cihazınızda</b> saklanır.</li>
  <li>Bu verileri <b>bize ya da başka bir şirkete göndermiyoruz</b>. Reklam, analiz veya izleme aracı yoktur.</li>
  <li>Bir raporu paylaşmak isterseniz bunu siz başlatırsınız ve alıcıyı siz seçersiniz.</li>
- <li>Web sürümü yazı tiplerini Google Fonts'tan yükler; bu sırada IP adresiniz Google'a iletilir (ayrıntı aşağıda).</li>
 </ul>
 
 <h2>1. Veri sorumlusu</h2>
@@ -64,7 +63,7 @@
  <tr><td>Yakıt dolumları (tarih, litre, isteğe bağlı istasyon adı)</td><td>Sizin girişiniz</td><td>Cihaz</td></tr>
  <tr><td>Son kullanılan Bluetooth adaptörün adresi (MAC)</td><td>Telefonunuzdaki eşleşmiş cihazlar</td><td>Cihaz</td></tr>
  <tr><td>Ayarlar (dil, tema, bağlantı türü), yüklediğiniz 3D model dosyası</td><td>Sizin seçiminiz</td><td>Cihaz</td></tr>
- <tr><td>IP adresi, tarayıcı bilgisi</td><td>Web sürümünü açtığınızda</td><td>Barındırma sağlayıcısı ve Google Fonts sunucuları (bkz. md. 5)</td></tr>
+ <tr><td>IP adresi, tarayıcı bilgisi</td><td>Web sürümünü açtığınızda</td><td>Barındırma sağlayıcısı (bkz. md. 5)</td></tr>
 </table>
 <ul>
  <li><b>İşlenmeyen veriler:</b> konum (GPS), kişi listesi, fotoğraf, kamera, mikrofon, reklam kimliği, ödeme bilgisi.</li>
@@ -78,14 +77,13 @@
  <li>Kısa sürüşle “dinamik ön kontrol” raporu üretmek, geçmiş raporları göstermek.</li>
  <li>Yakıt tüketimini hesaplamak, sürüş kayıtlarını saklamak.</li>
  <li>Ayarlarınızı ve son kullandığınız adaptörü hatırlamak.</li>
- <li>Web sürümünde: sayfayı size ulaştırmak ve yazı tiplerini göstermek.</li>
+ <li>Web sürümünde: sayfayı size ulaştırmak.</li>
 </ul>
 
 <h2>4. Hukuki sebepler (KVKK md. 5/2)</h2>
 <ul>
  <li><b>Sözleşmenin kurulması veya ifası</b> (md. 5/2-c): uygulamanın istediğiniz özellikleri sunabilmesi.</li>
  <li><b>Veri sorumlusunun meşru menfaati</b> (md. 5/2-f): web sitesinin güvenli ve çalışır şekilde sunulması (sunucu günlükleri).</li>
- <li><b>Yurt dışı aktarım (Google Fonts):</b> KVKK md. 9 kapsamında <span class="ph">[hukukçu belirleyecek: açık rıza / standart sözleşme / yazı tiplerinin siteye gömülmesiyle aktarımın kaldırılması]</span>.</li>
  <li>Rapor paylaşımı sizin başlattığınız bir işlemdir; alıcıyı siz seçersiniz.</li>
 </ul>
 <p class="meta">Not: Verilerin büyük kısmı yalnızca cihazınızda kaldığı için veri sorumlusu bunlara erişmez; hukuki sebep, uygulamanın bu verileri cihazda işlemesi için belirtilmiştir.</p>
@@ -93,7 +91,6 @@
 <h2>5. Aktarım</h2>
 <ul>
  <li><b>Uygulama verilerinizi hiçbir sunucuya göndermez</b> ve üçüncü kişilerle paylaşmaz.</li>
- <li><b>Google Fonts (yurt dışı):</b> web sürümü açıldığında yazı tipleri Google LLC sunucularından (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>) yüklenir. Bu teknik istek sırasında IP adresiniz ve tarayıcı bilgileriniz Google'a iletilir. Bu, yurt dışına aktarım niteliğindedir (KVKK md. 9). <span class="ph">[Yazı tipleri siteye gömülürse bu madde kaldırılacak]</span></li>
  <li><b>Barındırma:</b> web sürümü <span class="ph">[GitHub Pages / BARINDIRMA SAĞLAYICISI]</span> üzerinde yayınlanır. Sağlayıcı, ziyaret sırasında IP adresinizi teknik günlüklerde işleyebilir.</li>
  <li><b>Android yedekleme:</b> telefonunuzda Google yedeklemesi açıksa, Android uygulama verilerini kendi Google hesabınızdaki yedeğe kopyalayabilir. Bu yedeğe veri sorumlusu erişemez.</li>
  <li><b>Sizin başlattığınız paylaşım:</b> raporu e-posta, mesajlaşma uygulaması veya dosya olarak paylaştığınızda veri, seçtiğiniz alıcıya ve uygulamaya gider.</li>
@@ -165,7 +162,7 @@
  <li><b>No account, no tracking.</b> No ads, no analytics, no location, no contacts, camera or microphone.</li>
  <li><b>On-device only.</b> Vehicle data read via your OBD-II adapter (VIN, mileage, sensor values, fault codes), your reports, recordings, fuel log, settings and last adapter's Bluetooth address are stored only on your device. We do not receive them.</li>
  <li><b>Purpose:</b> connecting to the adapter, showing live data, reading/clearing fault codes on your request, generating pre-inspection reports, fuel calculations.</li>
- <li><b>Third parties:</b> the web version loads fonts from Google Fonts, which receives your IP address and browser info. The web host <span class="ph">[HOST]</span> may log your IP address. If Android backup is enabled on your phone, app data may be included in your own Google account backup.</li>
+ <li><b>Third parties:</b> The web host <span class="ph">[HOST]</span> may log your IP address. If Android backup is enabled on your phone, app data may be included in your own Google account backup.</li>
  <li><b>Sharing:</b> only when you choose to export or share a report, to the recipient you choose.</li>
  <li><b>Deletion:</b> delete records in the app, clear app data in Android settings, uninstall, or clear site data in your browser.</li>
  <li><b>Your rights:</b> under Turkish law (KVKK Art. 11) and, where applicable, GDPR, you may request information, correction or deletion. Contact <span class="ph">[E-MAIL]</span>; we respond within 30 days.</li>

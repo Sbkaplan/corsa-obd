@@ -19,15 +19,18 @@ Durum: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti · ⛔ engelli (sebep yaz) ·
 | T2 | Wi-Fi TCP bağlantısı (köprü) | android-gelistirici | ✅ `connectWifi` (gerçek adaptörle denenmedi) |
 | T3 | USB-OTG seri bağlantı (köprü) | android-gelistirici | ✅ `usbDevices`/`connectUsb` usb-serial 3.8.1 (gerçek adaptörle denenmedi) |
 | G3 | Manifest izinleri ve gerekçeleri | android-gelistirici | ✅ konum izni yok; usb.host/wifi required=false |
-| T5 | Bağlantı ekranında BT / Wi-Fi / USB seçimi | uygulama-gelistirici | ⬜ |
-| T6 | Adaptör testi ekranı | uygulama-gelistirici | ⬜ |
-| T7 | Klonlara dayanıklı ELM başlatma | uygulama-gelistirici | ⬜ |
-| T4 | Otomatik yeniden bağlanma | uygulama-gelistirici | ⬜ |
-| W1 | Tanıtım sayfası | site-gelistirici | ⬜ |
-| W4 | Adaptör rehberi sayfası | site-gelistirici | ⬜ |
-| W5 | SSS sayfası | site-gelistirici | ⬜ |
-| W2/W3 | Gizlilik + KVKK + kullanım koşulları | magaza-hukuk | ⬜ |
-| G4/G5/G6 | Veri güvenliği, içerik derecelendirme, mağaza metinleri | magaza-hukuk | ⬜ |
-| G2 | İmzalı AAB (yükleme anahtarı) | proje-yoneticisi | ⬜ |
+| T5 | Bağlantı ekranında BT / Wi-Fi / USB seçimi | uygulama-gelistirici | ✅ |
+| T6 | Adaptör testi ekranı | uygulama-gelistirici | ✅ |
+| T7 | Klonlara dayanıklı ELM başlatma | uygulama-gelistirici | ✅ |
+| T4 | Otomatik yeniden bağlanma | uygulama-gelistirici | ✅ |
+| W1 | Tanıtım sayfası | site-gelistirici | ✅ `web/site/index.html` (uygulamanın `/app/` altına taşınması açık) |
+| W4 | Adaptör rehberi sayfası | site-gelistirici | ✅ `web/site/adaptor.html` |
+| W5 | SSS sayfası | site-gelistirici | ✅ `web/site/sss.html` (destek e-postası yer tutucu) |
+| W2/W3 | Gizlilik + KVKK + kullanım koşulları | magaza-hukuk | ✅ taslak: `web/site/gizlilik.html`, `web/site/kosullar.html` (yer tutucular 👤, hukukçu kontrolü gerekli) |
+| G4/G5/G6 | Veri güvenliği, içerik derecelendirme, mağaza metinleri | magaza-hukuk | ✅ taslak: `docs/magaza/*.md` (+ veri envanteri, izin gerekçeleri, üretim erişimi şablonu) |
+| G2 | İmzalı AAB (yükleme anahtarı) | proje-yoneticisi | 👤 anahtar oluşturma + GitHub Secrets için kullanıcı onayı gerekli (otomatik mod engelledi) |
 | QA | Uçtan uca test + rapor | proje-yoneticisi | ⬜ |
+| F1 | Yazı tiplerini (Barlow) uygulamaya göm, Google Fonts isteğini kaldır (KVKK + Data safety "veri toplanmıyor") | proje-yoneticisi | ✅ web/fonts + @font-face; gizlilik/SSS metinleri güncellendi |
+| D1 | Google inceleme ekibi için adaptörsüz deneme yolu (açıkça "DEMO" etiketli) | 👤 karar: kullanıcı demo modunu yanıltıcı bulup kaldırtmıştı | 👤 |
+| A1 | `android:allowBackup` kararı (true: veriler kullanıcının Google yedeğine gider) | android-gelistirici | ⬜ |
 | K1–K8 | Kararlar ve hesaplar | 👤 kullanıcı | 👤 |
