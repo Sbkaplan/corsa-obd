@@ -72,7 +72,7 @@ import java.util.UUID;
 import androidx.core.content.FileProvider;
 
 /**
- * Corsa OBD: arayüz assets/index.html içindeki web uygulaması.
+ * Karakutu (eski adı Corsa OBD): arayüz assets/index.html içindeki web uygulaması.
  * Bu sınıf onu tam ekran gösterir ve OBD adaptörü bağlantılarını
  * (klasik Bluetooth SPP, Wi-Fi TCP, USB-OTG seri) window.AndroidOBD köprüsüyle
  * JavaScript'e açar. Sözleşme: docs/ANDROID-KOPRU.md
@@ -1133,7 +1133,7 @@ public class MainActivity extends Activity {
             if (billing != null) billing.owned();
         }
 
-        /** Tüketilebilir ürün kimliklerini kalıcı kaydeder: '["on_kontrol_raporu"]' */
+        /** Tüketilebilir ürün kimliklerini kalıcı kaydeder: '["arac_raporu"]' */
         @JavascriptInterface
         public void billingSetConsumables(String jsonIds) {
             if (billing != null) billing.setConsumables(jsonIds);
@@ -1144,6 +1144,26 @@ public class MainActivity extends Activity {
         public String billingEntitlements() {
             return billing != null ? billing.entitlements()
                     : "{\"owned\":[],\"unconsumed\":[],\"purchases\":[],\"verifyKey\":false,\"checked\":0,\"ready\":false}";
+        }
+
+        // ------------------------------------------------ P2: araç başına satın alma
+
+        /** vehKey için satın alma (ürün tüketilebilir, ör. "arac_raporu"). Hak varsa billing-error ALREADY_UNLOCKED. */
+        @JavascriptInterface
+        public void billingBuyForVehicle(String productId, String vehKey) {
+            if (billing != null) billing.buyForVehicle(productId, vehKey);
+        }
+
+        /** Araç hakları: [{vehKeyHash, productId, orderId, purchaseTime, token, consumed, verified}] */
+        @JavascriptInterface
+        public String vehicleEntitlements() {
+            return billing != null ? billing.vehicleEntitlements() : "[]";
+        }
+
+        /** Bu vehKey (ham; Java hash'ler) için hak var mı: "true" / "false". */
+        @JavascriptInterface
+        public String hasVehicleEntitlement(String vehKey) {
+            return billing != null && billing.hasVehicleEntitlement(vehKey) ? "true" : "false";
         }
 
         /** CSV / JSON / günlük dosyalarını İndirilenler klasörüne yazar. */

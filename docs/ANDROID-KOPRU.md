@@ -26,12 +26,15 @@ Java tarafı `window.AndroidOBD` nesnesini açar. JS'e olaylar `window.AndroidOB
 | `armClear(token)` | `"true"` / `"false"` | (A3) Belirteç geçerliyse bir sonraki `04` satırına izin verir |
 | `exit()` | — | (A3) Bağlantıyı kapatır, ön plan hizmetini durdurur, uygulamayı kapatır (`finishAndRemoveTask`: son uygulamalar listesinden de kalkar) |
 | `nativeClearConfirm()` | `"true"` / `"false"` | (2.2) Mod 04 yerel onay penceresi derlemede açık mı (`BuildConfig.RO_NATIVE_CONFIRM`) |
-| `fgStart(text)` | — | (P0-10) Ön plan hizmeti + kalıcı bildirim. `text` boşsa "Araç verisi okunuyor — Corsa OBD". Tekrar çağrı metni günceller. Android 13+'ta ilk çağrıda bildirim izni istenir → `notif` olayı |
+| `fgStart(text)` | — | (P0-10) Ön plan hizmeti + kalıcı bildirim. `text` boşsa "Araç verisi okunuyor — Karakutu" (uygulama adı `@string/app_name`). Tekrar çağrı metni günceller. Android 13+'ta ilk çağrıda bildirim izni istenir → `notif` olayı |
 | `fgStop()` | — | (P0-10) Hizmeti ve bildirimi kaldırır |
 | `fgRunning()` | `"true"` / `"false"` | Hizmet çalışıyor mu |
 | `keepScreenOn(bool)` | — | (P0-10) `FLAG_KEEP_SCREEN_ON` aç/kapa. Açılışta **açık** (eski davranış) |
 | `shareFile(name, b64, mime)` | `"ok"` / `"HATA…"` | (2.2) Dosyayı önbelleğe (`cache/share/`) yazar, `FileProvider` ile Android paylaşım penceresini (`ACTION_SEND`) açar. `b64` düz Base64 ya da `data:…;base64,…`. `mime` boşsa uzantıdan (`.pdf` → `application/pdf`). 1 günden eski paylaşım dosyaları silinir |
 | `billingEntitlements()` | JSON string | (P0-7) Java'da tutulan yetkiler, eşzamanlı. Aşağıya bakın |
+| `billingBuyForVehicle(productId, vehKey)` | — (async) | (P2, 2.3) Araç başına satın alma. Bkz. "Araç başına satın alma (P2)" |
+| `vehicleEntitlements()` | JSON string | (P2) Araç hakları listesi |
+| `hasVehicleEntitlement(vehKey)` | `"true"` / `"false"` | (P2) Bu araç için hak var mı (Java hash'leyip bakar) |
 
 ## Olaylar (`AndroidOBD_onEvent`)
 
@@ -123,7 +126,7 @@ BRIDGE.on('renderer-restarted', m => { const d = JSON.parse(m || '{}');
 //    Ön kontrol sürüyorsa: EX durumunu IDB'ye ara ara yazmak gerekir, yoksa test kaybolur (UG).
 
 // 3) Ön plan hizmeti (P0-10): bağlantı açılınca ve ön kontrol başlayınca
-A.fgStart('Araç verisi okunuyor — Corsa OBD');          // ön kontrolde: 'Ön kontrol sürüyor — Corsa OBD'
+A.fgStart('Araç verisi okunuyor — Karakutu');           // ön kontrolde: 'Ön kontrol sürüyor — Karakutu'
 //    bağlantı kapanınca ('closed' / disconnect) VE ön kontrol bitince/iptalde: A.fgStop();
 //    (ikisi de bitmeden fgStop çağırmayın; ön kontrol sırasında kopma + yeniden bağlanmada hizmet açık kalsın)
 //    visibilitychange 'hidden' → ön kontrolü duraklatma kararı JS'te (UG, P0-10 web kısmı).
@@ -144,8 +147,8 @@ if (A && A.shareFile) { const r = A.shareFile('OnKontrol_34ABC123.pdf', pdfBase6
 //    o zamana kadar JS 'skipped'ı kabul edebilir: kosul = d.verified || (d.verify === 'skipped' && TEST_SURUMU)
 //  - Premium/rapor hakkı için localStorage değil:
 const E = JSON.parse(A.billingEntitlements());           // açılışta + billing-purchased/consumed/owned sonrası
-const premium = E.owned.includes('premium_omur_boyu');
-const bekleyenRapor = E.unconsumed.find(p => p.id === 'on_kontrol_raporu');   // açılmamış rapor hakkı
+// ESKİMİŞ (2.3): 'premium_omur_boyu' / 'on_kontrol_raporu' kullanılmıyor → araç başına 'arac_raporu' (P2):
+//   const aracHakki = A.hasVehicleEntitlement(vehKey) === 'true';
 //  - Rapor/PDF altına orderId yazılsın (destek/iade kanıtı): E.purchases[i].orderId
 ```
 
@@ -172,6 +175,8 @@ Android 15+ (targetSdk 36) uygulamayı kenardan kenara çizer; WebView `env(safe
 
 ## Faturalandırma (P1)
 
+> **2.3 notu:** satılan ürün artık **araç başına** `arac_raporu`'dur (bkz. "Araç başına satın alma (P2)"). Bu bölümdeki `premium_omur_boyu` ve `on_kontrol_raporu` kimlikleri **eskimiştir** (yalnızca örnek; Play Console'da oluşturulmayacak). Genel `billing*` metotları geriye uyumlu olarak duruyor.
+
 Google Play Faturalandırma (uygulama içi satın alma). Java: `android/app/src/main/java/app/corsaobd/BillingBridge.java`, kütüphane `com.android.billingclient:billing:9.1.0` (`com.android.vending.BILLING` izni kütüphaneyle gelir). **Ürün kimlikleri Java'da sabit değildir; JS verir.**
 
 ### Ürün türleri (`type` parametresi)
@@ -183,7 +188,7 @@ Google Play Faturalandırma (uygulama içi satın alma). Java: `android/app/src/
 | `subs` | Abonelik (şimdilik yok) | Otomatik onaylar; ilk teklifin `offerToken`ı ile satın alır |
 
 - Play'de tüketilebilir/kalıcı ayrımı yoktur; ikisi de "tek seferlik ürün"dür. Ayrımı uygulama yapar. Java bunu bilmek için tüketilebilir kimlikleri kalıcı olarak saklar (SharedPreferences): `type:"consumable"` ile çağrılan her kimlik ya da `billingSetConsumables(...)` listesi.
-- **Önemli:** uygulama açılır açılmaz (ilk satın alımdan önce) `billingSetConsumables('["on_kontrol_raporu"]')` çağırın. Aksi halde bilinmeyen kimlik **kalıcı** sayılır ve otomatik onaylanır (onaylı ürün yine tüketilebilir, ama `ack:true` gelir).
+- **Önemli (genel `billingBuy` için):** uygulama açılır açılmaz (ilk satın alımdan önce) `billingSetConsumables('[…]')` çağırın. (`billingBuyForVehicle` ürünü kendisi tüketilebilir işaretler; çağırmaya gerek yok.) Aksi halde bilinmeyen kimlik **kalıcı** sayılır ve otomatik onaylanır (onaylı ürün yine tüketilebilir, ama `ack:true` gelir).
 
 ### Metotlar
 
@@ -220,7 +225,7 @@ Notlar:
 - Bağlantı koparsa Java üstel geri çekilmeyle yeniden bağlanır (1, 2, 4 … en çok 60 sn, 8 deneme; sonra bir sonraki `onResume`'da yeniden). `BILLING_UNAVAILABLE` (Play yok/oturum yok) gelirse tekrar denemez.
 - Satın alma yalnızca Android uygulamasında vardır: tarayıcı/iPhone'da `window.AndroidOBD?.billingReady` yoktur → JS satın alma düğmesini gizlemeli ya da "yalnızca Android uygulamasında" demeli.
 
-### Örnek JS akışı (ön kontrol raporu)
+### Örnek JS akışı (ESKİMİŞ — genel `billingBuy`; 2.3'te araç başına akış için P2 bölümüne bakın)
 
 ```js
 const B = window.AndroidOBD;
@@ -271,7 +276,7 @@ Raporu açıp consume etmeden uygulama kapanırsa: sonraki açılışta aynı to
 ### Test notları
 
 - Satın alma, **Play Console'da ürünler oluşturulup etkinleştirilmeden** ve uygulama Play'e yüklenmeden çalışmaz (`billing-products` boş liste ya da `ITEM_UNAVAILABLE`/`DEVELOPER_ERROR`).
-- Uygulamanın **en az bir sürümü bir test kanalına (iç test yeterli) yüklenmiş** olmalı; ürün sayfası ancak AAB'de BILLING izni görülünce açılır. Gerçek kullanıcı denemesi için uygulama Play'den (iç test bağlantısıyla) yüklenmelidir; `applicationId` (`app.corsaobd`) ve sürüm kodu Play'dekiyle uyumlu olmalı.
+- Uygulamanın **en az bir sürümü bir test kanalına (iç test yeterli) yüklenmiş** olmalı; ürün sayfası ancak AAB'de BILLING izni görülünce açılır. Gerçek kullanıcı denemesi için uygulama Play'den (iç test bağlantısıyla) yüklenmelidir; `applicationId` (**`app.karakutu`**, 2.3'ten itibaren) ve sürüm kodu Play'dekiyle uyumlu olmalı.
 - **Lisans test kullanıcıları** (Play Console → Ayarlar → Lisans testi) gerçek para ödemeden test kartlarıyla alır: "Her zaman onaylanan test kartı", "Her zaman reddedilen test kartı", "Yavaş test kartı (birkaç dk sonra onaylanır/reddedilir)" → PENDING akışı bununla denenir. Google'a göre lisans test kullanıcıları imzası farklı (debug, yandan yüklenmiş) derlemelerde de satın alabilir; yine de ilk denemeyi iç test kanalından yapın.
 - Geliştirici hesabının sahibi kendi ürününü satın alamaz: testi **başka bir Google hesabıyla** (lisans test kullanıcısı) yapın.
 - Test satın alımları ~3 gün sonra (onaylanmazsa birkaç dakikada) iade edilir; kalıcı ürünü sıfırlamak için Play Console → Sipariş yönetimi → iade.
@@ -302,6 +307,121 @@ Raporu açıp consume etmeden uygulama kapanırsa: sonraki açılışta aynı to
   1. **Sunucu doğrulaması:** küçük bir uç nokta (ör. Cloud Run/Firebase Functions) `purchases.products.get` (Google Play Developer API) ile `token`ı doğrular, onaylar/tüketir; JS içeriği sunucunun "geçerli" yanıtından sonra açar. Gerçek zamanlı geliştirici bildirimleri (RTDN) ile iadeler yakalanır.
   2. **Play Integrity API:** uygulama/cihaz bütünlüğü kararını sunucuda doğrulamak (sahte/değiştirilmiş APK'yı ayırt eder).
   3. Ara çözüm (sunucusuz, zayıf): Play Console'daki lisans anahtarıyla `Purchase.getOriginalJson()` imzasını cihazda doğrulamak — köklü cihazlarda atlatılabilir. **2.2'de yapıldı** (yukarıdaki P0-7 bölümü).
+
+## Araç başına satın alma (P2, 2.3)
+
+Ürün sahibi kararı (12.12.2026): uygulama **Karakutu**; rapor **her araç için ayrı** 149,99 TL. Bir hesap en çok **50 farklı araç** için hak tutar. Sunucu yok (bu sürüm); kayıt cihazda.
+
+### Play Console ürünü (👤 kullanıcı oluşturacak)
+
+| Alan | Değer |
+|---|---|
+| Ürün kimliği | `arac_raporu` |
+| Tür | Tek seferlik ürün (uygulama tarafında **tüketilebilir**; Java otomatik tüketir) |
+| Fiyat | 149,99 TL |
+| Ad / açıklama önerisi | "Araç raporu (1 araç)" / "Seçili aracın Ön Kontrol raporu; her araç için ayrı satın alınır." |
+
+`on_kontrol_raporu`, `premium_omur_boyu`: **eskimiş**, oluşturulmayacak.
+
+### vehKey tanımı (JS üretir)
+
+- VIN okunabiliyorsa (Mod 09 PID 02, 17 karakter, I/O/Q yok): `VIN:<17 karakter BÜYÜK harf>` — ör. `VIN:W0L0SDL0866123456`. Boşluk/ayraç temizlenip büyük harfe çevrilmiş olmalı.
+- Okunamıyorsa: `FP:<sha256hex(CALID + "|" + CVN + "|" + ECU adı)>` (Mod 09 PID 04 / 06 / 0A; okunamayan alan boş dize; hex küçük harf). Kullanıcının girdiği **plaka ayrıca** (JS'te, araç kaydında) saklanır — eşleştirme anahtarına girmez.
+- **Java normalleştirmez**: vehKey olduğu gibi UTF-8 SHA-256 ile hash'lenir → 64 küçük harf hex (`vehKeyHash`). Aynı araç için JS her seferinde **birebir aynı** dizeyi üretmeli.
+- JS aynı hash'i isterse: `crypto.subtle.digest('SHA-256', new TextEncoder().encode(vehKey))` → hex (küçük harf).
+- Sınır: FP anahtarı yazılım güncellemesinde (CALID/CVN değişir) değişebilir → aynı araç yeni araç sayılabilir. VIN tercih edilir.
+
+### Metotlar
+
+| Metot | Dönüş | Açıklama |
+|---|---|---|
+| `billingBuyForVehicle(productId, vehKey)` | — (async) | Önce hak var mı bakar: varsa satın almayı **başlatmaz**, `billing-error` `{op:"buy",code:"ALREADY_UNLOCKED",message:"Bu araç için rapor hakkınız zaten var."}`. Yoksa Play akışı: `setObfuscatedProfileId(vehKeyHash)` + `setObfuscatedAccountId(sha256(cihaz hesap kimliği))` |
+| `vehicleEntitlements()` | JSON string | `[{"vehKeyHash","productId","orderId","purchaseTime","token","consumed","verified"}]` (satın alma zamanına göre) |
+| `hasVehicleEntitlement(vehKey)` | `"true"` / `"false"` | Ham vehKey verilir; Java hash'leyip bakar |
+
+Diğer `billing-error` kodları (string): `BAD_VEHICLE` (vehKey boş), `VEHICLE_LIMIT` ("Bu hesapla en çok 50 farklı araç için rapor alınabilir."). Play hataları eskisi gibi sayısal `code`.
+
+### Olaylar
+
+| type | msg |
+|---|---|
+| `billing-vehicle-unlocked` | `{"vehKey":"<64 hex hash>","orderId","verified","verify","id","token","time"}` — hak kaydedildi. `vehKey` **hash**'tir (ham değil) |
+| `billing-consumed` | `{"id","token","vehKey"}` — Java otomatik tüketti; aynı ürün başka araç için yeniden alınabilir |
+| `billing-pending` | `{"id","token","vehKey"}` — ödeme bekliyor (hak yok); tamamlanınca `billing-vehicle-unlocked` |
+| `billing-cancelled` / `billing-error` | eskisi gibi |
+
+Araç satın alımları için `billing-purchased` / `billing-unconsumed` **gönderilmez** ve `billingEntitlements()` listesine **girmez** (ayrı kayıt).
+
+### Java akışı
+
+1. Satın alım gelir (akıştan ya da açılış/`onResume`/15 dk sorgusundan). `PENDING` → yalnızca `billing-pending`.
+2. İmza `failed` → hak yok, tüketme yok (Google 3 günde iade eder), `billing-error op:"verify"` (P0-7 aynen). `skipped` → hak verilir, `verified:false`.
+3. `Purchase.getAccountIdentifiers().getObfuscatedProfileId()` = vehKeyHash ile **hak kaydı** (SharedPreferences `billing` › `vehicleEntitlements`, `commit()` ile diske yazılır). Kayıt yazılamazsa **tüketilmez**.
+4. `billing-vehicle-unlocked` (kayıt yeniyse ya da akıştan geldiyse; sonraki açılışlarda tekrar gönderilmez).
+5. **Sonra** `consumeAsync`. Başarılı (ya da `ITEM_NOT_OWNED` = zaten tüketilmiş) → `consumed:true` + `billing-consumed`. Başarısız → `billing-error op:"consume"`; kayıt `consumed:false` kalır, Play satın alımı bir sonraki açılışta yine döndürür → hak kaydı **zaten var mı** bakılır (çift kayıt/olay yok) → yeniden tüketilir.
+6. Play'in artık döndürmediği `consumed:false` kayıtlar `consumed:true` işaretlenir (başka yerde tüketilmiş / iade). İade edilen hak cihazda **silinmez** (sunucusuz sınır).
+
+- Hesap kimliği: cihazda ilk açılışta bir kez üretilen rastgele 128 bit (prefs `accountId`); Play'e SHA-256'sı gider. **Üyelik gelince üyelik kimliği(nin hash'i) ile değişecek.**
+- `ITEM_ALREADY_OWNED` (tüketilmemiş eski satın alım varken yeni araç için alma): Java eski satın alımı bulup **kendi aracı** için kaydeder/tüketir ve `billing-vehicle-unlocked` (o aracın hash'iyle) gönderir. JS gelen `vehKey`'i seçili aracın hash'iyle karşılaştırmalı; farklıysa "Önceki satın alma tamamlandı, yeniden deneyin" demeli.
+- Birim testleri: `android/app/src/test/java/app/corsaobd/VehicleBillingTest.java` (hash, hak kaydı, ALREADY_UNLOCKED, 50 sınırı, consume sırası/yeniden deneme). CI `testDebugUnitTest` çalıştırır. Mantık `VehicleBilling.java` + `VehicleEntitlementStore.java` + `VehicleKeys.java` (Play'den bağımsız).
+
+### Sınır: yeniden kurulum / cihaz değişimi (önemli)
+
+- Tüketilmiş satın alımlar Play'den **geri gelmez** (`queryPurchasesAsync` yalnızca tüketilmemişleri döndürür). Uygulama silinip kurulursa, verisi temizlenirse ya da yeni telefona geçilirse **araç hakları kaybolur** (prefs yedeğe girmez: yedek kuralları yalnızca `app_webview/`). `queryPurchaseHistory` PBL 8'de kaldırıldı.
+- Geçici destek yolu: kullanıcı `orderId` (rapor/PDF'te yazılı) ile başvurur → Play Console › Sipariş yönetimi'nden doğrulanır (elle).
+- **Çözüm: üyelik + sunucu kaydı.** Satın alma token'ı + `obfuscatedAccountId` (üyelik kimliği hash'i) + `vehKeyHash` sunucuya gönderilir; sunucu Play Developer API `purchases.products.get` ile doğrular, kaydeder, gerekirse tüketir; RTDN ile iadeleri düşer. Uygulama açılışta hakları sunucudan çeker (çok cihaz, yeniden kurulum, iade). Bu yapılınca cihazdaki kayıt yalnızca önbellek olur.
+- Aynı nedenle yerel kayıt köklü cihazda değiştirilebilir (P0-7 sınırları geçerli).
+
+### index.html'de yapılacak bağlantı (PM)
+
+`web/index.html`'ye bu ajan dokunmadı. Bağlanacaklar:
+
+```js
+const A = window.AndroidOBD;
+const URUN = 'arac_raporu';
+// 1) vehKey üret (bağlantı + Mod 09 okuması sonrası):
+async function aracAnahtari(vin, calid, cvn, ecuAdi) {
+  const v = (vin || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  if (/^[A-HJ-NPR-Z0-9]{17}$/.test(v)) return 'VIN:' + v;
+  const fp = [calid || '', cvn || '', ecuAdi || ''].join('|');
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(fp));
+  return 'FP:' + [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function hashHex(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+//    FP: kullanıcıdan plaka iste, araç kaydında (IDB) vehKey ile birlikte sakla.
+
+// 2) Rapor kilidi: localStorage değil Java'ya sor
+const acik = A && A.hasVehicleEntitlement && A.hasVehicleEntitlement(vehKey) === 'true';
+
+// 3) Fiyat: BRIDGE.on('billing-ready', d => d === 'true' && A.billingProducts('["arac_raporu"]', 'consumable'));
+//    billing-products → "Raporu al – ₺149,99" (price alanı; sabit yazmayın)
+
+// 4) Satın al:
+A.billingBuyForVehicle(URUN, vehKey);
+
+// 5) Olaylar (tek dağıtıcı BRIDGE üzerinden):
+BRIDGE.on('billing-vehicle-unlocked', async m => { const d = JSON.parse(m);
+  if (!(d.verified || (d.verify === 'skipped' && TEST_SURUMU))) return;
+  if (d.vehKey === await hashHex(vehKey)) raporuAc(d.orderId);       // orderId rapora/PDF'e yazılsın
+  else bilgi('Önceki satın alma tamamlandı. Bu araç için yeniden deneyin.'); });
+BRIDGE.on('billing-pending', () => bilgi('Ödemeniz onay bekliyor. Tamamlanınca rapor açılacak.'));
+BRIDGE.on('billing-error', m => { const d = JSON.parse(m);
+  if (d.code === 'ALREADY_UNLOCKED') raporuAc(); else if (d.op !== 'consume') bilgi(d.message); });
+//    op:"consume" hatası kullanıcıya gösterilmeyebilir: hak kayıtlı, Java sonraki açılışta yeniden tüketir.
+
+// 6) Araç listesi / "Raporlarım": JSON.parse(A.vehicleEntitlements()) → vehKeyHash ile araç kaydını eşle.
+// 7) Eski kimlikler (on_kontrol_raporu, premium_omur_boyu) ve billingSetConsumables çağrısı kaldırılsın.
+// 8) Metinlerde "Corsa OBD" → "Karakutu" (BRAND sabiti); fgStart metni "Araç verisi okunuyor — Karakutu".
+// 9) Satın alma ekranına not: "Uygulamayı silerseniz ya da telefon değiştirirseniz satın alınmış araç hakları
+//    bu sürümde geri gelmez; destek için sipariş numaranızı (GPA.…) saklayın." (üyelik gelene kadar)
+```
+
+### Kimlik değişikliği (2.3)
+
+- `applicationId`: `app.corsaobd` → **`app.karakutu`**. Java paketi/namespace `app.corsaobd` kaldı. FileProvider yetkisi `${applicationId}.files` (kod `getPackageName()` kullanıyor).
+- **applicationId Play'e ilk yüklemeden sonra değiştirilemez.** Eski `app.corsaobd` APK'sı kuruluysa yeni sürüm **ayrı uygulama** olarak kurulur (veri taşınmaz). Play'de `app.corsaobd` ile uygulama oluşturulduysa yeni uygulama kaydı gerekir.
+- Uygulama adı `res/values/strings.xml` › `app_name` = "Karakutu". Sürüm 2.3 (24). CI çıktıları `Karakutu-2.3-debug.apk`, `Karakutu-2.3-<imzali|imzasiz>.aab`.
 
 ## Yaşam döngüsü, geri tuşu, çökme (P0-9, 2.2)
 

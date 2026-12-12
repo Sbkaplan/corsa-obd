@@ -24,6 +24,7 @@ import com.android.billingclient.api.QueryPurchasesParams;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -55,6 +56,10 @@ final class BillingBridge implements PurchasesUpdatedListener {
     /** P0-7: yetkiler (token → kayıt JSON). Play sorgusu başarılı olunca baştan kurulur; çevrimdışıyken son bilinen. */
     private static final String KEY_ENTITLEMENTS = "entitlements";
     private static final String KEY_ENT_CHECKED = "entitlementsChecked";
+    /** P2: araç hakları (token → kayıt) ve cihazda bir kez üretilen hesap kimliği. */
+    private static final String KEY_VEHICLES = "vehicleEntitlements";
+    private static final String KEY_ACCOUNT = "accountId";
+    private static final String KEY_VEHICLE_PRODUCTS = "vehicleProducts";
     private static final long UNCONSUMED_WARN_MS = 60L * 60L * 1000L;   // 1 saat
     private static final long CHECK_EVERY_MS = 15L * 60L * 1000L;       // uygulama açıkken 15 dk'da bir
     private static final long BACKOFF_FIRST_MS = 1000L;
@@ -68,6 +73,8 @@ final class BillingBridge implements PurchasesUpdatedListener {
     private final BillingClient client;
     private final PurchaseVerifier verifier = new PurchaseVerifier(BuildConfig.PLAY_LICENSE_KEY);
     private final Object entLock = new Object();
+    /** P2: araç başına satın alma (VehicleBilling: Play'den bağımsız mantık, birim testli). */
+    private final VehicleBilling vehicle;
 
     private final Map<String, ProductDetails> details = new ConcurrentHashMap<>();
     /** token → ürün kimliği (consume sonucunda id göndermek için). */
@@ -103,6 +110,34 @@ final class BillingBridge implements PurchasesUpdatedListener {
                 // Bekleyen (PENDING) ödemeler: yerel ödeme yöntemleri, nakit vb.
                 .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
                 .build();
+        VehicleEntitlementStore store = new VehicleEntitlementStore(new VehicleEntitlementStore.Storage() {
+            @Override public String load() { return prefs.getString(KEY_VEHICLES, "{}"); }
+            // commit(): hak kaydı tüketmeden ÖNCE diske yazılmış olmalı.
+            @Override public void save(String json) { prefs.edit().putString(KEY_VEHICLES, json).commit(); }
+        });
+        this.vehicle = new VehicleBilling(store, new VehicleBilling.Gateway() {
+            @Override public void launch(String productId, String acc, String prof) { launchForVehicle(productId, acc, prof); }
+            @Override public void consume(String token, VehicleBilling.ConsumeCb cb) { consumeRaw(token, cb); }
+        }, new VehicleBilling.Events() {
+            @Override public void emit(String type, String json) { out.emit(type, json); }
+            @Override public void consumeFailed(String productId, String token, int code) {
+                error("consume", code, productId, token, null);
+            }
+        }, VehicleKeys.sha256Hex(accountId()));
+    }
+
+    /** Cihazda bir kez üretilen rastgele hesap kimliği (ileride üyelik kimliğiyle değişecek). */
+    private String accountId() {
+        String id = prefs.getString(KEY_ACCOUNT, null);
+        if (id == null || id.isEmpty()) {
+            byte[] b = new byte[16];
+            new SecureRandom().nextBytes(b);
+            StringBuilder sb = new StringBuilder();
+            for (byte x : b) sb.append(String.format("%02x", x));
+            id = sb.toString();
+            prefs.edit().putString(KEY_ACCOUNT, id).commit();
+        }
+        return id;
     }
 
     // ------------------------------------------------------------ yaşam döngüsü
@@ -233,7 +268,7 @@ final class BillingBridge implements PurchasesUpdatedListener {
         return client.isReady();
     }
 
-    /** jsonIds: '["on_kontrol_raporu","premium_omur_boyu"]'; type: inapp | consumable | subs */
+    /** jsonIds: '["arac_raporu"]'; type: inapp | consumable | subs */
     void products(String jsonIds, String type) {
         final List<String> ids = parseIds(jsonIds);
         final String pt = productType(type);
@@ -306,6 +341,61 @@ final class BillingBridge implements PurchasesUpdatedListener {
                 }));
     }
 
+    // ------------------------------------------------------------ P2: araç başına satın alma
+
+    /** Araç için satın alma; hak varsa ALREADY_UNLOCKED. Sonuç billing-vehicle-unlocked / billing-error … */
+    void buyForVehicle(final String productId, final String vehKey) {
+        main.post(() -> vehicle.buy(productId, vehKey));
+    }
+
+    /** Araç hakları (JSON liste). */
+    String vehicleEntitlements() {
+        return vehicle.store().list().toString();
+    }
+
+    boolean hasVehicleEntitlement(String vehKey) {
+        return vehicle.has(vehKey);
+    }
+
+    private void launchForVehicle(final String pid, final String acc, final String prof) {
+        markConsumable(Collections.singletonList(pid));
+        Set<String> vp = new HashSet<>(prefs.getStringSet(KEY_VEHICLE_PRODUCTS, Collections.emptySet()));
+        if (vp.add(pid)) prefs.edit().putStringSet(KEY_VEHICLE_PRODUCTS, vp).apply();
+        whenReady(() -> {
+            ProductDetails pd = details.get(ProductType.INAPP + ":" + pid);
+            if (pd != null) {
+                launch(pd, acc, prof);
+                return;
+            }
+            queryDetails(Collections.singletonList(pid), ProductType.INAPP, (r, list) -> {
+                if (r.getResponseCode() != BillingResponseCode.OK) {
+                    error("buy", r.getResponseCode(), pid, null, r);
+                } else if (list.isEmpty()) {
+                    error("buy", BillingResponseCode.ITEM_UNAVAILABLE, pid, null, r);
+                } else {
+                    launch(list.get(0), acc, prof);
+                }
+            });
+        });
+    }
+
+    private void consumeRaw(final String token, final VehicleBilling.ConsumeCb cb) {
+        whenReady(() -> client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(),
+                (r, t) -> main.post(() -> cb.done(r.getResponseCode()))));
+    }
+
+    private static String profileOf(Purchase p) {
+        com.android.billingclient.api.AccountIdentifiers a = p.getAccountIdentifiers();
+        String s = a == null ? null : a.getObfuscatedProfileId();
+        return s == null ? "" : s;
+    }
+
+    private static Set<String> tokens(List<Object[]> all) {
+        Set<String> s = new HashSet<>();
+        for (Object[] e : all) s.add(((Purchase) e[0]).getPurchaseToken());
+        return s;
+    }
+
     /** Sahip olunan (iade edilmemiş, etkin) satın alımlar → billing-owned. */
     void owned() {
         whenReady(() -> queryAll((r, all) -> {
@@ -314,6 +404,7 @@ final class BillingBridge implements PurchasesUpdatedListener {
                 return;
             }
             rebuildEntitlements(all);
+            vehicle.reconcile(tokens(all));
             JSONArray arr = new JSONArray();
             for (Object[] e : all) {
                 try { arr.put(purchaseJson((Purchase) e[0], (String) e[1])); } catch (Exception ignored) { }
@@ -375,6 +466,8 @@ final class BillingBridge implements PurchasesUpdatedListener {
                 JSONObject o = new JSONObject();
                 o.put("id", id);
                 o.put("token", p.getPurchaseToken());
+                String prof = profileOf(p);
+                if (!prof.isEmpty()) o.put("vehKey", prof);
                 out.emit("billing-pending", o.toString());
             } catch (Exception ignored) { }
             return;
@@ -389,6 +482,13 @@ final class BillingBridge implements PurchasesUpdatedListener {
                 emitPurchased(p, pt, p.isAcknowledged());
                 error("verify", BillingResponseCode.ERROR, id, p.getPurchaseToken(), null);
             }
+            return;
+        }
+        // P2: araç başına satın alım (obfuscatedProfileId = vehKey hash): hak kaydı → olay → otomatik consume.
+        String prof = profileOf(p);
+        if (!prof.isEmpty() && ProductType.INAPP.equals(pt)) {
+            vehicle.onPurchase(new VehicleBilling.PurchaseInfo(id, p.getOrderId(), p.getPurchaseTime(),
+                    p.getPurchaseToken(), prof, verifyOf(p)), fresh);
             return;
         }
         recordEntitlement(p, pt);
@@ -444,6 +544,8 @@ final class BillingBridge implements PurchasesUpdatedListener {
         queryAll((r, all) -> {
             if (r.getResponseCode() != BillingResponseCode.OK) return;
             rebuildEntitlements(all);
+            vehicle.reconcile(tokens(all));
+            // Tüketilmemiş araç satın alımları burada yeniden işlenir: hak kaydı var mı bakılır, yoksa yazılır, sonra consume.
             for (Object[] e : all) handle((Purchase) e[0], (String) e[1], false);
         });
     }
@@ -503,6 +605,7 @@ final class BillingBridge implements PurchasesUpdatedListener {
                 Purchase p = (Purchase) e[0];
                 if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
                 if (PurchaseVerifier.FAILED.equals(verifyOf(p))) continue;
+                if (!profileOf(p).isEmpty()) continue;   // P2 araç satın alımları ayrı kayıtta
                 try { all.put(p.getPurchaseToken(), entRecord(p, (String) e[1])); } catch (Exception ignored) { }
             }
             prefs.edit().putString(KEY_ENTITLEMENTS, all.toString())
@@ -512,7 +615,7 @@ final class BillingBridge implements PurchasesUpdatedListener {
 
     /**
      * JS için yetki özeti (eşzamanlı):
-     * {"owned":["premium_omur_boyu"],"unconsumed":[{…}],"purchases":[{…}],"verifyKey":true,"checked":ms,"ready":true}
+     * {"owned":["…"],"unconsumed":[{…}],"purchases":[{…}],"verifyKey":true,"checked":ms,"ready":true}
      * owned: kalıcı (inapp) ve abonelik kimlikleri; unconsumed: tüketilmemiş tüketilebilir satın alımlar.
      */
     String entitlements() {
@@ -587,6 +690,10 @@ final class BillingBridge implements PurchasesUpdatedListener {
     }
 
     private void launch(ProductDetails pd) {
+        launch(pd, null, null);
+    }
+
+    private void launch(ProductDetails pd, String accountIdHash, String profileIdHash) {
         BillingFlowParams.ProductDetailsParams.Builder b =
                 BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd);
         if (ProductType.SUBS.equals(pd.getProductType())) {
@@ -598,9 +705,12 @@ final class BillingBridge implements PurchasesUpdatedListener {
             b.setOfferToken(offers.get(0).getOfferToken());
         }
         lastBuyId = pd.getProductId();
-        BillingFlowParams params = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(Collections.singletonList(b.build()))
-                .build();
+        BillingFlowParams.Builder fb = BillingFlowParams.newBuilder()
+                .setProductDetailsParamsList(Collections.singletonList(b.build()));
+        // P2: Play sınırı 64 karakter; ikisi de SHA-256 hex (64).
+        if (accountIdHash != null && !accountIdHash.isEmpty()) fb.setObfuscatedAccountId(accountIdHash);
+        if (profileIdHash != null && !profileIdHash.isEmpty()) fb.setObfuscatedProfileId(profileIdHash);
+        BillingFlowParams params = fb.build();
         activity.runOnUiThread(() -> {
             BillingResult r = client.launchBillingFlow(activity, params);
             if (r.getResponseCode() != BillingResponseCode.OK) {
@@ -678,7 +788,8 @@ final class BillingBridge implements PurchasesUpdatedListener {
 
     private boolean isConsumable(String id) {
         Set<String> s = prefs.getStringSet(KEY_CONSUMABLES, null);
-        return s != null && s.contains(id);
+        Set<String> v = prefs.getStringSet(KEY_VEHICLE_PRODUCTS, null);
+        return (s != null && s.contains(id)) || (v != null && v.contains(id));
     }
 
     private void markConsumable(List<String> ids) {

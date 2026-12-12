@@ -62,24 +62,32 @@ jobs:
           PLAY_LICENSE_KEY: ${{ secrets.PLAY_LICENSE_KEY }}
         run: |
           if [ -z "$PLAY_LICENSE_KEY" ]; then echo "::notice::PLAY_LICENSE_KEY yok: satın alma imza doğrulaması atlanacak (verified:false)."; fi
-          gradle --no-daemon assembleDebug bundleRelease
+          gradle --no-daemon testDebugUnitTest assembleDebug bundleRelease
+
+      - name: Birim testi raporu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Karakutu-v2-birim-testleri
+          path: android/app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
 
       - name: Çıktıları adlandır
         run: |
           VER=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
           mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk "out/CorsaOBD-${VER}-debug.apk"
-          cp android/app/build/outputs/bundle/release/app-release.aab "out/CorsaOBD-${VER}-${SIGNED}.aab"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/Karakutu-${VER}-debug.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/Karakutu-${VER}-${SIGNED}.aab"
           ls -l out
 
       - uses: actions/upload-artifact@v4
         with:
-          name: CorsaOBD-v2-apk
+          name: Karakutu-v2-apk
           path: out/*.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: CorsaOBD-v2-aab
+          name: Karakutu-v2-aab
           path: out/*.aab
 
       - name: Anahtar dosyasını sil

@@ -30,7 +30,7 @@ public class ObdService extends Service {
         try {
             return String.valueOf(c.getApplicationInfo().loadLabel(c.getPackageManager()));
         } catch (Exception e) {
-            return "Corsa OBD";
+            return "Karakutu";
         }
     }
 
