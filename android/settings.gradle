@@ -3,7 +3,12 @@ pluginManagement {
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories { google(); mavenCentral() }
+    repositories {
+        google()
+        mavenCentral()
+        // usb-serial-for-android (USB-OTG seri sürücüleri)
+        maven { url 'https://jitpack.io' }
+    }
 }
 rootProject.name = "CorsaOBD"
 include ':app'

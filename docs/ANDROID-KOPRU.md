@@ -6,7 +6,7 @@ Java tarafı `window.AndroidOBD` nesnesini açar. JS'e olaylar `window.AndroidOB
 
 | Metot | Dönüş | Açıklama |
 |---|---|---|
-| `devices()` | JSON string | `{perm:true}` izin isteniyor ise; aksi halde `{list:[{name,address}]}` eşleşmiş klasik BT cihazları |
+| `devices()` | JSON string | `{perm:true}` izin isteniyor ise; `{error:"…"}` BT yok/kapalı ise; aksi halde `{devices:[{name,address}]}` eşleşmiş klasik BT cihazları |
 | `connect(address)` | — | Klasik BT (SPP) bağlantısı |
 | `write(s)` | — | Açık bağlantıya yaz |
 | `disconnect()` | — | Bağlantıyı kapat |
@@ -26,10 +26,10 @@ Java tarafı `window.AndroidOBD` nesnesini açar. JS'e olaylar `window.AndroidOB
 
 | type | msg |
 |---|---|
-| `perm` | izin verildi (BT veya USB) |
+| `perm` | izin sonucu; BT: msg `ok` / `denied`, USB: msg `usb` (izin verildi; bağlantı kendiliğinden sürer). USB izni reddedilirse `error` gelir |
 | `open` | bağlantı açıldı; msg = `bt` / `wifi` / `usb` |
 | `error` | bağlanamadı; msg = Türkçe açıklama |
 | `closed` | bağlantı koptu; msg = sebep |
-| `usb-attached` | bir USB seri cihaz takıldı |
+| `usb-attached` | bir USB seri cihaz takıldı; msg = cihaz `id` (ör. `6790:29987:/dev/bus/usb/001/002`) |
 
 Klasik BT ve Wi-Fi koptuğunda Java tarafı **otomatik yeniden bağlanmaz**; JS `closed` olayını alıp kararı verir (yeniden bağlanma JS'te).

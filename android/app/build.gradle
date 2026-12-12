@@ -2,24 +2,47 @@ plugins {
     id 'com.android.application'
 }
 
+// Release imzası: CI ortam değişkenleri (ANDROID_KEYSTORE_FILE vb.) varsa kullanılır,
+// yoksa release imzasız üretilir.
+def ksFile = System.getenv('ANDROID_KEYSTORE_FILE')
+def hasSigning = ksFile != null && !ksFile.isEmpty() && new File(ksFile).exists()
+
 android {
     namespace 'app.corsaobd'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "app.corsaobd"
         minSdk 23
-        targetSdk 34
-        versionCode 21
-        versionName "2.0"
+        targetSdk 36
+        versionCode 22
+        versionName "2.1"
+    }
+
+    if (hasSigning) {
+        signingConfigs {
+            upload {
+                storeFile file(ksFile)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASS')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASS')
+            }
+        }
     }
 
     buildTypes {
-        release { minifyEnabled false }
+        release {
+            minifyEnabled false
+            if (hasSigning) signingConfig signingConfigs.upload
+        }
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'com.github.mik3y:usb-serial-for-android:3.8.1'
 }
