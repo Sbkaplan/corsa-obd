@@ -1,4 +1,4 @@
-# Veri envanteri — Corsa OBD (v2)
+# Veri envanteri — Karakutu (v2)
 
 > **Bu metin bir taslaktır; yayından önce bir hukukçu tarafından gözden geçirilmelidir.**
 
@@ -46,7 +46,7 @@ Bulunmayanlar: `fetch(`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `gtag`, `a
 |---|---|---|
 | `glb` | `2631, 2637` | Kullanıcının yüklediği 3D model dosyası (.glb) ve dosya adı; "Varsayılana dön" ile silinir |
 | `trends` | `2010` | Sürüş oturumu eğilimleri (tarih, km, yakıt) |
-| `bb:list`, `bb:<id>` | `2070, 2086` | "Kara kutu": olay anında sensör değerleri (hız, devir, sıcaklık, voltaj…; `BBK` listesi `2061`) |
+| `bb:list`, `bb:<id>` | `2070, 2086` | "Olay kaydı" (eski adı "Kara kutu"; ürün adıyla karışmaması için uygulamada yeniden adlandırılacak): olay anında sensör değerleri (hız, devir, sıcaklık, voltaj…; `BBK` listesi `2061`) |
 | `rec:list`, `rec:<id>`, `rep:<id>`, `pdf:<id>` | `2406, 2440` | Sürüş kayıtları: CSV, HTML rapor, PDF; araç bilgisi |
 | `ex:list`, `ex:<id>` | `3236` | Araç Veri Değerlendirmeleri (Ön Kontrol), son 30; araç bilgisi **VIN dahil** (`3203`), km, arıza kodları |
 

@@ -1,47 +1,54 @@
-# Mağaza metinleri (Google Play) — TR + EN
+# Mağaza metinleri (Google Play) — Karakutu · TR + EN
 
 > **Bu metin bir taslaktır; yayından önce bir hukukçu tarafından gözden geçirilmelidir.**
+> Güncelleme: 12.12.2026 — ürün adı **Karakutu**, araç başına ödeme modeli (`arac_raporu`, 149,99 TL). İsim kontrolü: `docs/strateji/isim-karakutu.md`.
 
 Kurallar (kaynak: [Metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842), [Store listing best practices](https://support.google.com/googleplay/android-developer/answer/13393723)):
 - Ad ≤ 30, kısa açıklama ≤ 80, uzun açıklama ≤ 4000 karakter.
-- Adda/simgede “en iyi, 1 numara, ücretsiz, indirim” gibi ifadeler, emoji, büyük harf abartısı yok.
-- Başka markaların adları (Opel, Corsa, Torque, Car Scanner…) adda yok; açıklamada yalnızca uyumluluk için ölçülü kullanım. Uygulama bir otomobil üreticisiyle bağlantılı görünmemeli.
+- Adda/simgede/geliştirici adında fiyat, promosyon, "en iyi, 1 numara, ücretsiz, indirim" gibi ifadeler, emoji, büyük harf abartısı yok.
+- Başka markaların adları (Opel, Torque, Car Scanner…) adda yok; açıklamada yalnızca uyumluluk için ölçülü kullanım. Uygulama bir otomobil üreticisiyle bağlantılı görünmemeli.
 - Anahtar kelime tekrarı / doldurma yok; kullanıcı yorumu alıntısı yok.
-- Karakter sayıları `python3` ile kontrol edildi (aşağıda parantez içinde).
+- Terimler: sekme **Ön Kontrol**, rapor **Araç Veri Değerlendirmesi**, skor **Veri değerlendirme skoru**; "ekspertiz" yalnızca "ekspertiz raporu değildir" uyarısında. Uygulamadaki eski "Kara kutu" özelliği metinlerde **"Olay kaydı"** (ürün adıyla karışmasın).
+- Karakter sayıları `python3 len()` ile kontrol edildi (parantez/sütun içinde).
 
 ---
 
-## 1. Uygulama adı önerileri (marka adı içermez)
+## 1. Uygulama adı (Play başlığı) seçenekleri
 
 | # | Türkçe | Kar. | İngilizce | Kar. |
 |---|---|---|---|---|
-| 1 | OBD Ön Kontrol: Arıza Kodları | 29 | OBD2 Pre-Check & Fault Codes | 28 |
-| 2 | Motor Işığı: OBD2 Teşhis | 24 | Engine Light: OBD2 Diagnostics | 30 |
-| 3 | Sürüş Testi OBD – Araç Verisi | 29 | Drive Test OBD – Car Data | 25 |
-| 4 | Oto Teşhis: OBD2 Tarayıcı | 25 | Auto Check: OBD2 Scanner | 24 |
-| 5 | Kaput Altı: OBD2 Canlı Veri | 27 | Under the Hood: OBD2 Live | 25 |
+| 1 | Karakutu: OBD2 Araç Verisi | 26 | Karakutu: OBD2 Car Data | 23 |
+| 2 | Karakutu: OBD2 Arıza Kodları | 28 | Karakutu: OBD2 Fault Codes | 26 |
+| 3 | Karakutu – OBD2 Ön Kontrol | 26 | Karakutu – OBD2 Pre-Check | 25 |
 
-Öneri: **1** (işlevi doğrudan anlatıyor; uygulama içi sekme adıyla — “Ön Kontrol” — aynı). Seçmeden önce Play'de ve TÜRKPATENT'te aynı/benzer ad araması yapın (👤 K1).
-
-**L2 gözden geçirme (Aralık 2026, ekspertiz yönetmeliği taslağı):** Hiçbir öneri “ekspertiz/eksper” içermez. #3'teki “Araç Raporu” → “Araç Verisi” yapıldı (“rapor” kelimesi ekspertiz raporu algısı yaratabilir). Ayrıntı: `docs/hukuk/ekspertiz-yonetmeligi-analizi.md`.
-
-Kaçınılanlar: “Ekspertiz/Eksper” ve türevleri (ör. “CepEkspertiz”) — taslak yönetmelik md. 5'e göre yetki belgesi olmadan ekspertiz hizmeti verilemez/rapor düzenlenemez; adda bu kelime yönetmelik ve Play “yanıltıcı meta veri” riski taşır. Ayrıca “Hasar”, “Tramer”, “Kilometre kontrolü”, “Sertifika/Onaylı” (ölçemediğimiz veya yetkimiz olmayan iddialar), “ELM327” (başka şirketin ürün adı; açıklamada uyumluluk için geçebilir), “Pro/Ultimate”.
+- **Öneri: 1** — "Araç Verisi" geniş ve dürüst (ekspertiz/rapor çağrışımı yok); kısa açıklama arıza kodlarını zaten taşıyor.
+- **2** ASO açısından daha güçlü ("arıza kodu" araması; bkz. `docs/strateji/asama2-pazar-ve-gelir.md` §6.1), ama ürünün değer önerisi (Ön Kontrol) adda görünmüyor.
+- **3** uygulama içi sekmeyle birebir aynı; "ön kontrol" arama hacmi doğrulanamadı.
+- Kaçınılanlar: "Kara Kutu" (iki kelime: genel ifade, olay kaydedici beklentisi — dashcam/çarpışma), "Ekspertiz/Eksper", "Hasar", "Tramer", "Rapor", "Sertifika/Onaylı", "ELM327" adda, "Pro".
+- 👤 Seçmeden önce: TÜRKPATENT araması ve Play'de "Karakutu" / "Kara Kutu" araması (`docs/strateji/isim-karakutu.md` §5).
 
 ---
 
 ## 2. Kısa açıklama (≤ 80)
 
-- **TR:** `Arıza kodlarını oku ve sil, canlı veriyi izle, kısa sürüşle ön kontrol yap.` (75) — ekspertiz iddiası yok; uyarı uzun açıklamanın ilk paragrafında.
+- **TR:** `Arıza kodlarını oku ve sil, canlı veriyi izle, kısa sürüşle ön kontrol yap.` (75)
 - **EN:** `Read and clear fault codes, view live data, run a quick pre-check while driving.` (80)
-
-Alternatif TR: `ELM327 adaptörle motor arızalarını gör, sil ve sürüş verisini değerlendir.` (74)
 
 ---
 
-## 3. Uzun açıklama — TR (2586 karakter)
+## 3. Fiyatı açıklamaya yazmalı mı?
+
+- Play meta veri politikası fiyat/promosyon ifadesini **başlık, simge ve geliştirici adında** yasaklıyor; uzun açıklama için aynı açık yasak yok, genel "yanıltıcı/aşırı meta veri" kuralı geçerli ([Metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842)).
+- Play mağaza sayfası "Uygulama içi satın alma içerir" bilgisini kendisi gösterir.
+- **Karar: rakamı açıklamaya yazmıyoruz**, modeli yazıyoruz ("araç başına tek seferlik uygulama içi satın alma; fiyat satın almadan önce gösterilir"). Gerekçe: (1) fiyat deneyi (149,99 / 199,99 — strateji §3.4) ve kur/vergi değişikliklerinde açıklama yanlış kalır → yanıltıcı meta veri riski; (2) yabancı mağazalarda yerel fiyat farklıdır. Rakam: tanıtım sitesinde (`web/site/index.html#fiyat`), SSS'de, koşullarda ve uygulama içi ödeme ekranında (Play'in verdiği yerel fiyat dizesiyle).
+- Ücretsiz olanlar açıkça yazıldı → "ücretsiz sanıp indirdim" şikâyetini azaltır.
+
+---
+
+## 4. Uzun açıklama — TR (3257 karakter)
 
 ```
-Aracınızın OBD-II soketine takılan ELM327 uyumlu bir adaptörle motor arızalarını görün, canlı verileri izleyin ve kısa bir sürüşte okunan verilerden bilgilendirme amaçlı bir Araç Veri Değerlendirmesi alın.
+Karakutu, aracınızın OBD-II soketine takılan ELM327 uyumlu bir adaptörle motor arızalarını gösterir, canlı verileri izletir ve kısa bir sürüşte okunan verilerden bilgilendirme amaçlı bir Araç Veri Değerlendirmesi hazırlar.
 
 Ekspertiz raporu değildir: uygulama ekspertiz hizmeti vermez; değerlendirme yalnızca OBD verilerine dayanır ve sorumluluk kabul edilmez.
 
@@ -54,25 +61,32 @@ CANLI VERİ
 • Hız, devir, motor sıcaklığı, akü voltajı, gaz konumu, yakıt düzeltmeleri ve aracınızın desteklediği diğer değerler
 • Grafikler ve göstergeler, gece kullanımına uygun koyu tema
 • Sürüş kaydı: verileri CSV, PDF veya HTML olarak dışa aktarın
+• Olay kaydı: olay anındaki araç verilerini (hız, devir, sıcaklık, voltaj) saklar
 
 ÖN KONTROL
 • Normal sürüş sırasında ölçümler kendiliğinden yapılır: marş ve akü, rölanti, gaz tepkisi, hızlanma, sabit hız, serbest yavaşlama, frenleme
 • Süspansiyon için telefonun hareket sensörü kullanılır
-• Sonunda veri değerlendirme skorlu, paylaşılabilir bir Araç Veri Değerlendirmesi
+• Her bölümün durumu ücretsiz görünür: Normal, İzlenmeli veya Veri yok
 • İkinci el araç bakarken ilk fikir için yardımcı olur; karar vermeden önce sonucu yetkili bir ekspertiz firmasına gösterin
+
+ARAÇ BAŞINA, ABONELİKSİZ
+• Bağlantı, canlı veri, arıza kodları ve Ön Kontrol testleri ücretsizdir
+• Bir aracın Araç Veri Değerlendirmesinin tamamı (ölçülen değerler, açıklamalar, PDF) araç başına tek seferlik uygulama içi satın almadır; fiyat satın almadan önce gösterilir
+• Aynı araçta sonraki testler ek ücret gerektirmez; her yeni araç için ayrı ödeme yapılır
+• Araç şasi numarasından (VIN) tanınır; VIN okunamazsa araç parmak izi ve plaka kullanılır
+• Kişisel kullanım içindir; işletmeler üçüncü kişilere ücretli hizmet olarak sunamaz
 
 YAKIT VE SÜRÜŞ
 • Anlık ve ortalama tüketim tahmini
 • Depo dolumu kaydı ile hesabı kendi aracınıza göre düzeltme
 
 BAĞLANTI
-• Bluetooth (klasik ve BLE) adaptörler
-• Wi-Fi ve USB adaptör desteği [T2/T3 tamamlanınca bırakın, yoksa silin]
-• Adaptör testi: sahte/eksik komutlu klon adaptörleri tanımaya yardım eder [T6 tamamlanınca]
+• Bluetooth (klasik ve BLE), Wi-Fi ve USB adaptörler
+• Adaptör testi: sahte veya eksik komutlu klon adaptörleri tanımaya yardım eder
 
 GİZLİLİK
 • Hesap gerekmez
-• Verileriniz yalnızca telefonunuzda saklanır; sunucuya gönderilmez
+• Araç verileri, VIN ve plaka yalnızca telefonunuzda saklanır; sunucuya gönderilmez
 • Reklam ve izleme yok
 
 GEREKENLER
@@ -88,15 +102,16 @@ GEREKENLER
 • Arıza kodu silmek arızayı gidermez.
 • Sürüş sırasında telefona bakmayın. Testleri yalnızca güvenli yolda ve hız sınırlarına uyarak yapın.
 • Her araç her veriyi desteklemez; sonuçlar adaptörün kalitesine bağlıdır.
+• Araç markaları sahiplerinin ticari markalarıdır; Karakutu hiçbir üreticiyle bağlantılı değildir.
 
 Gizlilik politikası: [ALAN_ADI]/gizlilik
 Destek: [E-POSTA]
 ```
 
-## 4. Uzun açıklama — EN (2544 karakter)
+## 5. Uzun açıklama — EN (3256 karakter)
 
 ```
-Plug an ELM327-compatible adapter into your car's OBD-II port to see engine fault codes, watch live data and get an informational Vehicle Data Assessment from a short drive.
+Karakutu uses an ELM327-compatible adapter plugged into your car's OBD-II port to show engine fault codes, display live data and prepare an informational Vehicle Data Assessment from a short drive.
 
 Not an appraisal report: the app does not provide vehicle appraisal services; the assessment is based only on OBD data and no liability is accepted.
 
@@ -109,25 +124,32 @@ LIVE DATA
 • Speed, RPM, coolant temperature, battery voltage, throttle, fuel trims and other values your car supports
 • Gauges and charts with a dark theme for night use
 • Trip recording: export as CSV, PDF or HTML
+• Event log: keeps the car data (speed, RPM, temperature, voltage) at the moment of an event
 
 PRE-CHECK
 • Measurements run automatically during normal driving: starting and battery, idle, throttle response, acceleration, steady speed, coasting, braking
 • Uses the phone's motion sensor for the suspension check
-• A shareable Vehicle Data Assessment with a data assessment score
+• The status of each section is free: Normal, Watch or No data
 • Useful as a first idea when looking at a used car; show the result to an authorised appraisal company before deciding
+
+PER VEHICLE, NO SUBSCRIPTION
+• Connection, live data, fault codes and Pre-Check tests are free
+• The full Vehicle Data Assessment of a car (measured values, explanations, PDF) is a one-time in-app purchase per vehicle; the price is shown before you buy
+• Later checks of the same car cost nothing extra; each new car needs a separate purchase
+• The car is identified by its VIN; if the VIN cannot be read, a vehicle fingerprint and the licence plate are used
+• For personal use; businesses may not offer it to others as a paid service
 
 FUEL AND DRIVING
 • Instant and average consumption estimates
 • Log fill-ups to calibrate the estimate for your car
 
 CONNECTION
-• Bluetooth (classic and BLE) adapters
-• Wi-Fi and USB adapters [keep after T2/T3, otherwise remove]
-• Adapter test helps detect clone adapters with fake versions or missing commands [after T6]
+• Bluetooth (classic and BLE), Wi-Fi and USB adapters
+• Adapter test helps detect clone adapters with fake versions or missing commands
 
 PRIVACY
 • No account needed
-• Your data stays on your phone and is not uploaded
+• Vehicle data, VIN and licence plate stay on your phone and are not uploaded
 • No ads, no tracking
 
 YOU NEED
@@ -143,42 +165,48 @@ IMPORTANT
 • Clearing a fault code does not fix the fault.
 • Do not look at your phone while driving. Run tests only on safe roads within speed limits.
 • Not every car supports every value; results depend on adapter quality.
+• Car brands are trademarks of their owners; Karakutu is not affiliated with any manufacturer.
 
 Privacy policy: [DOMAIN]/privacy
 Support: [E-MAIL]
 ```
 
-Not: “Türkçe açıklamalı arıza kodları” EN metinde “plain-language” olarak verildi; EN arayüzde kod açıklamaları İngilizce değilse bu ifadeyi düzeltin.
+⚠️ **Üyelik gelince değiştirin:** GİZLİLİK bölümündeki "Hesap gerekmez" ve "VIN ve plaka yalnızca telefonunuzda saklanır; sunucuya gönderilmez" maddeleri, üyelik (Google ile giriş + Firebase bulut) yayına çıktığında yanlış olur → "Hesap isteğe bağlı; üyelikte araç listesi ve özetler bulutta saklanır" gibi yeniden yazılmalı; Veri güvenliği formu da güncellenmeli. Ödeme yalnızca Android uygulamasında olduğundan Play metni bu açıdan doğrudur.
+
+Not: "Türkçe açıklamalı arıza kodları" EN metinde "plain-language" olarak verildi; EN arayüzde kod açıklamaları İngilizce değilse bu ifadeyi düzeltin. Wi-Fi/USB ve adaptör testi (T2/T3/T6) tamamlandı olarak yazıldı; gerçek adaptörle denenmediği için yayından önce doğrulayın.
 
 ---
 
-## 5. Kategori ve etiketler
+## 6. Kategori ve etiketler
 
 - **Kategori:** Otomobil ve Araçlar (Auto & Vehicles)
-- **Etiketler (Play Console “Etiketler”, en fazla 5):** Araç bakımı / Car maintenance, Araç teşhis / Vehicle diagnostics, Yardımcı program / Utilities — Console'daki listede bulunanları seçin.
+- **Etiketler (en fazla 5):** Araç bakımı / Car maintenance, Araç teşhis / Vehicle diagnostics, Yardımcı program / Utilities — Console listesinde olanları seçin.
 - **İletişim:** `[E-POSTA]`, web sitesi `[ALAN_ADI]`, gizlilik politikası URL'si zorunlu.
 
-## 6. Anahtar kelimeler
+## 7. Anahtar kelimeler
 
-Play'de ayrı anahtar kelime alanı yoktur; aşağıdakiler açıklamada **doğal cümleler içinde** birer kez geçmelidir (tekrar/liste yığma politikaya aykırı).
+Play'de ayrı anahtar kelime alanı yoktur; aşağıdakiler açıklamada **doğal cümleler içinde** birer kez geçer (tekrar/liste yığma politikaya aykırı). Arama hacmi doğrulanamadı (strateji §6.1).
 
-- **TR:** OBD2, OBD-II, ELM327, arıza kodu, arıza lambası, motor ışığı, canlı veri, ikinci el araç kontrolü, yakıt tüketimi, araç teşhis, Bluetooth adaptör, hata kodu silme
-- **EN:** OBD2, OBD-II, ELM327, fault codes, check engine light, live data, used car check, fuel consumption, car diagnostics, Bluetooth adapter, clear codes
+- **TR:** OBD2, OBD-II, ELM327, arıza kodu, arıza kodu silme, motor arıza lambası, canlı veri, ikinci el araç, ön kontrol, yakıt tüketimi, akü voltajı, Bluetooth adaptör, Karakutu
+- **EN:** OBD2, OBD-II, ELM327, fault codes, clear codes, check engine light, live data, used car, pre-check, fuel consumption, battery voltage, Bluetooth adapter, Karakutu
+- **Kullanılmayanlar:** ekspertiz, eksper, hasar sorgulama, tramer, kilometre sorgulama, dashcam/kaza kamerası (ürün bunu yapmıyor; "Karakutu" adı bu beklentiyi zaten çağrıştırabilir — açıklamada "Olay kaydı" kamerasız veri kaydı olarak anlatıldı).
 
-## 7. Ekran görüntüsü başlıkları (6 adet, telefon)
+## 8. Ekran görüntüsü başlıkları (6 adet, telefon)
 
 | # | Ekran | TR başlık | EN başlık |
 |---|---|---|---|
-| 1 | Gösterge paneli (canlı) | Aracınızın verileri canlı | Your car's data, live |
-| 2 | Arıza kodları listesi | Arıza kodlarını okuyun, anlayın | Read and understand fault codes |
-| 3 | Kod silme onayı + hazırlık testleri | Onayınızla silin, riskini görün | Clear codes with clear warnings |
-| 4 | Ön Kontrol sekmesi (sürüş) | Sürüşte verileri kendiliğinden okur | Reads data automatically as you drive |
-| 5 | Araç Veri Değerlendirmesi | Veri değerlendirme skoru · Ekspertiz raporu değildir | Data assessment score · Not an appraisal report |
-| 6 | Bağlantı / adaptör testi | Bluetooth, Wi-Fi veya USB | Bluetooth, Wi-Fi or USB |
+| 1 | Gösterge paneli (canlı) | Karakutu ile aracınızın verileri canlı (38) | Your car's data, live with Karakutu (35) |
+| 2 | Arıza kodları listesi | Arıza kodlarını okuyun, anlayın (31) | Read and understand fault codes (31) |
+| 3 | Kod silme onayı + hazırlık testleri | Onayınızla silin, riskini görün (31) | Clear codes with clear warnings (31) |
+| 4 | Ön Kontrol sekmesi (sürüş) | Sürüşte verileri kendiliğinden okur (35) | Reads data automatically as you drive (37) |
+| 5 | Araç Veri Değerlendirmesi | Veri değerlendirme skoru · Ekspertiz raporu değildir (52) | Data assessment score · Not an appraisal report (47) |
+| 6 | Paywall: ücretsiz bölüm durumları + araç başına açılan ayrıntı | Durumlar ücretsiz, ayrıntı araç başına (38) | Status free, full details per car (33) |
 
-Ekran görüntülerinde gerçek bir VIN veya plaka görünmesin (demo VIN kullanın). Ekspertiz izlenimi veren mühür/rozet, “onaylı/sertifikalı” ifadesi kullanmayın; görsellerdeki uygulama ekranında “Ekspertiz” kelimesi görünmemeli (L2: görseller yeniden üretilecek, bkz. `docs/magaza/gorseller/BENIOKU.md`).
+- Görsellerde gerçek VIN/plaka yok (demo VIN, "TEST/ÖRNEK" etiketi); ekspertiz izlenimi veren mühür/rozet, "onaylı/sertifikalı" yok; uygulama ekranında "Ekspertiz" ve eski ürün adı ve eski "Kara kutu" sekme adı görünmemeli.
+- #6 ödeme ekranında **rakam görünürse** fiyat deneyi sırasında görsel yanlış kalır → fiyat alanını görselde göstermeyin ya da "Fiyat satın almadan önce gösterilir" yazın.
+- ⬜ Mevcut görseller (`docs/magaza/gorseller/`, `web/site/img/*.webp`, `web/site/og-gorsel.png`) eski adla/eski terimlerle üretildi → yeniden üretilecek (`og-gorsel.png` içinde eski ürün adı ve "ön kontrol raporu" yazıyor).
 
-## 8. “Yenilikler” (Release notes) şablonu — ≤ 500 karakter
+## 9. "Yenilikler" (Release notes) şablonu — ≤ 500 karakter
 
 **TR**
 ```
@@ -198,4 +226,4 @@ Version [X.Y]
 Feedback: [E-MAIL]
 ```
 
-İlk sürüm için: `İlk sürüm: arıza kodu okuma/silme, canlı veri, Ön Kontrol ile Araç Veri Değerlendirmesi (ekspertiz raporu değildir), yakıt tüketimi.` / `First release: read/clear fault codes, live data, Pre-Check with Vehicle Data Assessment (not an appraisal report), fuel consumption.`
+İlk sürüm: `Karakutu ilk sürüm: arıza kodu okuma/silme, canlı veri, Ön Kontrol ile Araç Veri Değerlendirmesi (ekspertiz raporu değildir; araç başına), yakıt tüketimi.` (154) / `Karakutu first release: read/clear fault codes, live data, Pre-Check with Vehicle Data Assessment (not an appraisal report; per vehicle), fuel consumption.`

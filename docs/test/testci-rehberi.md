@@ -1,4 +1,4 @@
-# Testçi rehberi (kapalı test)
+# Testçi rehberi (kapalı test) — Karakutu
 
 **Amaç:** Testçinin uygulamayı 14 gün boyunca doğru ve güvenli şekilde denemesi için tek sayfalık rehber. Sitedeki karşılığı: `web/site/test.html`.
 

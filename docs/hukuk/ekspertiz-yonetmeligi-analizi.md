@@ -2,6 +2,7 @@
 
 > **Taslak — hukuki görüş değildir.** Bu not, ürün ekibinin risk değerlendirmesi ve avukata hazırlık içindir. Karar öncesi bir avukat (tercihen tüketici / ticaret hukuku) görüşü alınmalıdır.
 >
+> Ürün adı: **Karakutu** (karar 12.12.2026; isim notu `docs/strateji/isim-karakutu.md`).
 > Hazırlayan: magaza-hukuk ajanı · Tarih: 12.12.2026 · Kapsam: `web/site/*`, `docs/magaza/*`, uygulama içi terimler
 
 ---
@@ -38,7 +39,7 @@ Kaynak: [taslak metni](https://www.sesob.org.tr/assets/file/genelgeler/1753.pdf)
 
 ## 3. Uygulamamıza etkisi
 
-- **Biz ne yapıyoruz:** OBD-II üzerinden motor beyninin sunduğu verileri okuyor, kısa sürüşteki değerleri kendi kurallarımızla karşılaştırıyor, bölüm puanları ve genel skor üretiyoruz; PDF/HTML/CSV dışa aktarıyoruz. Ücretli tek seferlik rapor (`on_kontrol_raporu`, K4) planlanıyor.
+- **Biz ne yapıyoruz:** OBD-II üzerinden motor beyninin sunduğu verileri okuyor, kısa sürüşteki değerleri kendi kurallarımızla karşılaştırıyor, bölüm puanları ve genel skor üretiyoruz; PDF/HTML/CSV dışa aktarıyoruz. Ücretli kısım **araç başına**: tüketilebilir ürün `arac_raporu`, 149,99 TL; bir ödeme = bir araç (VIN, okunamazsa araç parmak izi + plaka), aynı araçta sonraki testler ek ücretsiz (varsayım, ürün sahibi onaylayacak), hesap başına en çok 50 araç (karar 12.12.2026).
 - **Neden riskli:** md. 4 tanımı "cihaz ve yöntemle ölçüm/test + değerlendirme + raporlama"yı kapsıyor; md. 5/2 karinesi aksini ispatı bize bırakıyor. Eski ad/ekran dili ("Ekspertiz" sekmesi, "ekspertiz raporu", "CepEkspertiz" ad adayı) bu karineyi güçlendirirdi.
 - **Lehimize olanlar:**
   - Hizmeti bir **işletmede, araç başında, teknik personelle** vermiyoruz; kullanıcı kendi aracında kendi cihazıyla veriyi kendisi okuyor (kendi kendine kullanım aracı / yazılım).
@@ -53,7 +54,7 @@ Kaynak: [taslak metni](https://www.sesob.org.tr/assets/file/genelgeler/1753.pdf)
 
 | # | Önlem | Durum |
 |---|---|---|
-| 1 | **İsim:** üründe, mağaza adında, alan adında "ekspertiz/eksper" yok. "CepEkspertiz" **kullanılmasın** | ✅ metinlerde; 👤 K1 ad kararı |
+| 1 | **İsim:** üründe, mağaza adında, alan adında "ekspertiz/eksper" yok. "CepEkspertiz" **kullanılmasın** | ✅ ürün adı **Karakutu** (12.12.2026); site, hukuk ve mağaza metinleri güncellendi · 👤 TÜRKPATENT araması |
 | 2 | **Terimler:** sekme "Ön Kontrol", rapor "Araç Veri Değerlendirmesi", skor "Veri değerlendirme skoru" | ✅ site, mağaza, test belgeleri · ⬜ `web/index.html` (uygulama-gelistirici / PM) |
 | 3 | **Uyarılar:** her site sayfası altbilgisi + tanıtım sayfasında rapordan bahsedilen her yer: "Ekspertiz raporu değildir · OBD verilerinden bilgilendirme amaçlı değerlendirme · Sorumluluk kabul edilmez." | ✅ site · ⬜ uygulama içi rapor ekranı, PDF/HTML/CSV başlık ve altbilgisi |
 | 4 | **Koşullar:** en üstte "Önemli: sorumluluk reddi" kutusu; md. 3 "Ekspertiz raporu değildir"; md. 8 sorumluluk (TBK 115 sınırı açıkça); md. 9 cayma/iade | ✅ `web/site/kosullar.html` |
@@ -65,6 +66,9 @@ Kaynak: [taslak metni](https://www.sesob.org.tr/assets/file/genelgeler/1753.pdf)
 | 10 | **Paylaşım:** paylaşılan dosyada uyarı her sayfada (PDF altbilgisi) — üçüncü kişinin "ekspertiz raporu" sanmasını önler | ⬜ `web/index.html` |
 | 11 | **Mağaza:** kısa/uzun açıklama ve ekran görüntülerinde ekspertiz iddiası yok; uzun açıklamada "ekspertiz raporu değildir" | ✅ `docs/magaza/magaza-metinleri.md` · ⬜ görseller yeniden üretilecek |
 | 12 | **Takip:** RG'de yayım ve nihai md. 4/5 metni çıkınca bu belge güncellenir | 👤 aylık |
+| 13 | **Ticari kullanım yasağı:** galeriler/işletmeler uygulamayı veya değerlendirmeyi üçüncü kişilere ücretli hizmet olarak sunamaz, "ekspertiz/araç kontrol raporu" adıyla veremez; aykırılıkta hak iadesiz sona erdirilebilir | ✅ `web/site/kosullar.html#ticari` (md. 9A), mağaza uzun açıklaması |
+| 14 | **Araç başına model:** satış "bir aracın değerlendirmesi" olarak yapılıyor → md. 4/1-b "raporlama" tanımına "rapor başına ödeme"den daha uzak değil. 50 araç sınırı tek kişide galeri kullanımını sınırlar ama engellemez. Önlem: ürün adı/açıklaması "Araç Veri Değerlendirmesi", "rapor" yok; 10+ araç alan hesaplara uygulama içinde "kişisel kullanım" hatırlatması (öneri) | ✅ metinler · ⬜ uygulama içi hatırlatma (PM kararı) |
+| 15 | **KVKK — VIN/plaka:** plaka kişisel veri kabul ediliyor; VIN araç sahibine bağlanabildiği ölçüde kişisel veri sayılabilir. Şu an cihazda. Üyelik onaylandı (Google ile giriş + Firebase, AB/ABD) → yurt dışı aktarım (KVKK md. 9: yeterlilik kararı yoksa standart sözleşme + 5 iş günü içinde Kurum'a bildirim), veri güvenliği formu güncellenmeli | ✅ `web/site/gizlilik.html` md. 2 + md. 13 (taslak) · 👤 standart sözleşme/Firebase bölgesi |
 
 ### Paywall onay metni (cayma hakkı)
 
@@ -96,4 +100,7 @@ Kaynak: [taslak metni](https://www.sesob.org.tr/assets/file/genelgeler/1753.pdf)
 9. Paywall onay metni ("Raporun hemen oluşturulmasını onaylıyorum; cayma hakkımın sona ereceğini kabul ediyorum.") MSY md. 15/1-ğ için yeterli mi? "Rapor" yerine "Değerlendirme" yazmamız ve ön bilgilendirme formu (md. 5) için Google Play üzerinden satışta ayrıca ne gerekir?
 10. Uygulama araca okuma dışı tek komut olarak kullanıcı onayıyla **arıza kodu silme** gönderiyor. Satıcının bu özelliği arızayı gizlemek için kullanması hâlinde bize yönelebilecek sorumluluk (yardım etme, TBK 61 / TCK) için koşullardaki uyarı yeterli mi, yoksa özelliği kaldırmalı ya da sınırlamalı mıyız?
 
-**Öncelik:** 1, 2, 5.
+11. Kullanım koşullarındaki **ticari kullanım yasağı** (md. 9A) ve hesap başına 50 araç sınırı, bir galerinin uygulamayı müşterilerine "kontrol" olarak sunması hâlinde bizi md. 5/2 karinesine karşı korur mu? Yasağın ihlalini fark edersek ne yapmalıyız (hesabı kapatma, Bakanlığa bildirim)?
+12. VIN ve plakanın (yalnızca cihazda, sunucusuz) işlenmesi için aydınlatma metni yeterli mi? İleride Google ile giriş + bulut kayıt ("Araçlarım") gelince VIN/plaka için açık rıza gerekir mi, yoksa sözleşmenin ifası (md. 5/2-c) yeterli mi? Başkasına ait aracın (satın alınacak araç) VIN/plakası için durum ne?
+
+**Öncelik:** 1, 2, 5, 11.

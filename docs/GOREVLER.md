@@ -53,4 +53,5 @@ Durum: ⬜ bekliyor · 🔄 sürüyor · ✅ bitti · ⛔ engelli (sebep yaz) ·
 | P1-7 (Android) | APK'da PDF paylaşımı `shareFile(name,b64,mime)` (FileProvider + ACTION_SEND), `input type=file` seçici (`onShowFileChooser`, GLB) | android-gelistirici | ✅ 2.2 · ⬜ index.html "Paylaş" düğmesi APK'da `shareFile` (PM) |
 | A3+ | Mod 04 yerel Android onay penceresi (`RO_NATIVE_CONFIRM`, varsayılan kapalı; `armClear` → `"confirm"` + `clear-confirm` olayı) | android-gelistirici | ✅ 2.2 (kapalı) |
 | P2 | Araç başına satın alma (VIN) + Karakutu kimliği | android-gelistirici | ✅ 2.3 (24), `app.karakutu`; `billingBuyForVehicle`/`vehicleEntitlements`/`hasVehicleEntitlement`, `billing-vehicle-unlocked`, Java otomatik consume, 50 araç sınırı; JVM testleri `VehicleBillingTest` · 👤 Play Console `arac_raporu` 149,99 TL · ⬜ index.html bağlantısı (PM, `docs/ANDROID-KOPRU.md` P2) · yeniden kurulumda hak kaybı → üyelik+sunucu |
+| K1 | Ürün adı Karakutu (site, hukuk, mağaza) | magaza-hukuk | ✅ |
 | K1–K8 | Kararlar ve hesaplar | 👤 kullanıcı | 👤 |

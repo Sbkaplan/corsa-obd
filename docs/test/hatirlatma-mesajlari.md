@@ -11,7 +11,7 @@ Kullanım:
 
 ## 1. Davet (Gün 0)
 
-> Selam [AD]! Araç arıza kodlarını okuyan ve kısa bir sürüşle aracın sağlığını ölçen bir Android uygulaması yaptım. Play Store'a çıkabilmem için 14 gün test eden 12 kişiye ihtiyacım var. Bir ELM327 OBD adaptörün varsa (yoksa ödünç verebilirim) bana Play Store'daki Gmail adresini atar mısın? Rehber burada: [REHBER_BAGLANTISI] 🙏
+> Selam [AD]! Karakutu adında, araç arıza kodlarını okuyan ve kısa bir sürüşle aracın sağlığını ölçen bir Android uygulaması yaptım. Play Store'a çıkabilmem için 14 gün test eden 12 kişiye ihtiyacım var. Bir ELM327 OBD adaptörün varsa (yoksa ödünç verebilirim) bana Play Store'daki Gmail adresini atar mısın? Rehber burada: [REHBER_BAGLANTISI] 🙏
 
 ## 2. Gün 3
 

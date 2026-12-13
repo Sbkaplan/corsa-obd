@@ -27,7 +27,7 @@ Anketin soru sırası ve ifadeleri Play Console'da zaman zaman değişir; aşağ
 | **Kullanıcı etkileşimi / kullanıcılar arası iletişim** (sohbet, mesaj) | **Hayır** | Hesap, sohbet, sunucu yok |
 | **Kullanıcı tarafından oluşturulan içerik başkalarıyla paylaşılıyor mu?** | **Hayır** | Raporlar yalnızca kullanıcının kendi paylaş menüsüyle gönderilir; uygulama içinde başkalarına gösterilen içerik yok |
 | **Kullanıcının konumunu başkalarıyla paylaşır mı?** | **Hayır** | Konum hiç işlenmiyor |
-| **Dijital ürün satın alma** | Şu an **Hayır**; ücretli Araç Veri Değerlendirmesi (K4) eklenince **Evet** → anketi yeniden doldurun | “200 TL yakında” notu var, satış henüz yok (`web/index.html:3212`) |
+| **Dijital ürün satın alma** | Şu an **Hayır**; ücretli Araç Veri Değerlendirmesi (K4) eklenince **Evet** → anketi yeniden doldurun | Karar 12.12.2026: `arac_raporu`, araç başına 149,99 TL (tüketilebilir). Satış henüz yok; uygulamadaki eski “200 TL yakında” notu (`web/index.html`) uygulama-gelistirici tarafından güncellenecek |
 | Rastgele ödüller / ganimet kutusu | Hayır | |
 | Uygulama bir web tarayıcısı / arama motoru mu? | Hayır | WebView yalnızca uygulamanın kendi arayüzünü (`file:///android_asset/index.html`) açar; serbest web gezintisi yok |
 | Kısıtlanmamış internet erişimi | Hayır | |

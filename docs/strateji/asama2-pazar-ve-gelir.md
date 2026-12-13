@@ -5,6 +5,14 @@
 > Kurallar: her iddianın yanında kaynak var. Kaynak bulunamayan veya erişilemeyen yerler **"doğrulanamadı"** diye işaretlendi.
 > Mağaza fiyatlarının bir kısmı App Store Türkiye sayfalarından alındı (Google Play sayfaları uygulama içi fiyat listesini göstermiyor). Fiyatlar kur/vergi değişikliğiyle sık değişir.
 
+> **Ürün sahibi kararları (12.12.2026) — bu belgedeki önerilerin yerine geçer:**
+> - Ürün adı **Karakutu** (bu belgedeki §1 adayları yerine). İsim kontrolü: `docs/strateji/isim-karakutu.md`.
+> - Fiyat: **araç başına 149,99 TL**, tek ürün `arac_raporu` (tüketilebilir). §3.4'teki `veri_ozeti_1` / `veri_ozeti_3` ve 299,99 TL paketi **uygulanmıyor**. Bir ödeme = bir araç (VIN; okunamazsa araç parmak izi + plaka), hesap başına en çok 50 araç; aynı araçta sonraki testler ek ücretsiz (varsayım, onay bekliyor).
+> - Rapor adı **Araç Veri Değerlendirmesi** (uygulamadaki ad; bu belgedeki "veri özeti" önerisi yerine). Sekme "Ön Kontrol".
+> - Uygulamadaki eski "Kara kutu" özelliği → **"Olay kaydı"**.
+> - Üyelik **onaylandı** (13.12.2026): Google ile giriş + bulut kayıt (Google Firebase, AB/ABD sunucuları); e-posta, araç listesi/VIN, rapor özetleri bulutta. Gizlilik taslağı: `web/site/gizlilik.html#uyelik`.
+> - Ödeme **yalnızca Android uygulamasında** (Play Faturalandırma); web/iPhone'da ücretli bölüm önizleme.
+
 ---
 
 ## 0. Önce okunacak: Ekspertiz yönetmeliği — son durum
