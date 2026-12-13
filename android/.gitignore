@@ -1,0 +1,2 @@
+# Firebase yapılandırması: CI GOOGLE_SERVICES_JSON_B64 secret'ından yazar; depoya girmez.
+app/google-services.json

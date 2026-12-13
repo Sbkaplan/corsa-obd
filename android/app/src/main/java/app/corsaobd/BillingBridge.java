@@ -123,10 +123,20 @@ final class BillingBridge implements PurchasesUpdatedListener {
             @Override public void consumeFailed(String productId, String token, int code) {
                 error("consume", code, productId, token, null);
             }
-        }, VehicleKeys.sha256Hex(accountId()));
+        }, () -> AuthLogic.accountIdHash(uidSource == null ? null : uidSource.uid(), accountId()));
     }
 
-    /** Cihazda bir kez üretilen rastgele hesap kimliği (ileride üyelik kimliğiyle değişecek). */
+    /** Üyelik: oturum açık kullanıcının Firebase uid'i (yoksa null). */
+    interface UidSource { String uid(); }
+
+    private volatile UidSource uidSource;
+
+    /** Oturum açıksa Play obfuscatedAccountId = sha256(uid); değilse sha256(cihaz kimliği) (eski davranış). */
+    void setUidSource(UidSource s) {
+        this.uidSource = s;
+    }
+
+    /** Cihazda bir kez üretilen rastgele hesap kimliği (oturum yokken Play'e bunun hash'i gider). */
     private String accountId() {
         String id = prefs.getString(KEY_ACCOUNT, null);
         if (id == null || id.isEmpty()) {

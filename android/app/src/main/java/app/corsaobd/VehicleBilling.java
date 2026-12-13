@@ -34,6 +34,9 @@ final class VehicleBilling {
 
     interface ConsumeCb { void done(int code); }
 
+    /** Play obfuscatedAccountId kaynağı; her satın almada yeniden okunur (oturum açılıp kapanabilir). */
+    interface AccountIdSource { String get(); }
+
     interface Events {
         void emit(String type, String json);
         /** Consume Play hatası (BillingBridge Türkçe mesajla billing-error gönderir). */
@@ -58,15 +61,19 @@ final class VehicleBilling {
     private final VehicleEntitlementStore store;
     private final Gateway gw;
     private final Events ev;
-    private final String accountIdHash;
+    private final AccountIdSource accountId;
     /** Tüketme isteği yolda olan token'lar (çift consume olmasın). */
     private final Set<String> consuming = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     VehicleBilling(VehicleEntitlementStore store, Gateway gw, Events ev, String accountIdHash) {
+        this(store, gw, ev, () -> accountIdHash);
+    }
+
+    VehicleBilling(VehicleEntitlementStore store, Gateway gw, Events ev, AccountIdSource accountId) {
         this.store = store;
         this.gw = gw;
         this.ev = ev;
-        this.accountIdHash = accountIdHash;
+        this.accountId = accountId;
     }
 
     VehicleEntitlementStore store() {
@@ -92,7 +99,7 @@ final class VehicleBilling {
             error(VEHICLE_LIMIT, "Bu hesapla en çok " + MAX_VEHICLES + " farklı araç için rapor alınabilir.", pid);
             return VEHICLE_LIMIT;
         }
-        gw.launch(pid, accountIdHash, h);
+        gw.launch(pid, accountId == null ? null : accountId.get(), h);
         return null;
     }
 

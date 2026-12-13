@@ -55,11 +55,24 @@ jobs:
             echo "::notice::İmza secret'ları yok: AAB imzasız üretilecek."
           fi
 
+      - name: Firebase yapılandırması (secret varsa)
+        env:
+          GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          if [ -n "$GS_B64" ]; then
+            echo "$GS_B64" | base64 -d > android/app/google-services.json
+            python3 -c "import json;d=json.load(open('android/app/google-services.json'));print('Firebase projesi:', d['project_info']['project_id'])"
+          else
+            echo "::notice::GOOGLE_SERVICES_JSON_B64 yok: üyelik yapılandırılmadan derlenecek (authSignIn → NOT_CONFIGURED)."
+          fi
+
       - name: Debug APK ve release AAB derle
         working-directory: android
         env:
           # P0-7: Play Console lisans anahtarı (Base64 ortak anahtar). Secret yoksa boş → satın alma imzası "skipped".
           PLAY_LICENSE_KEY: ${{ secrets.PLAY_LICENSE_KEY }}
+          # Üyelik: Google "Web client ID" (boşsa google-services.json'daki default_web_client_id).
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: |
           if [ -z "$PLAY_LICENSE_KEY" ]; then echo "::notice::PLAY_LICENSE_KEY yok: satın alma imza doğrulaması atlanacak (verified:false)."; fi
           gradle --no-daemon testDebugUnitTest assembleDebug bundleRelease
@@ -92,4 +105,6 @@ jobs:
 
       - name: Anahtar dosyasını sil
         if: always()
-        run: shred -u "$RUNNER_TEMP/upload.jks" 2>/dev/null || true
+        run: |
+          shred -u "$RUNNER_TEMP/upload.jks" 2>/dev/null || true
+          shred -u android/app/google-services.json 2>/dev/null || true

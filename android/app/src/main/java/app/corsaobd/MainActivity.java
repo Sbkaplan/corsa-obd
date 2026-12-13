@@ -101,6 +101,8 @@ public class MainActivity extends Activity {
     private UsbManager usb;
     /** Google Play Faturalandırma (P1). */
     private BillingBridge billing;
+    /** Üyelik: Google ile giriş + Firebase Auth (yapılandırma yoksa NOT_CONFIGURED). */
+    private AuthBridge auth;
     /** Salt okunur izin listesi (A3): araca giden her satır yazılmadan önce denetlenir. */
     // RO_NATIVE_CONFIRM açıkken Mod 04 her zaman katı: yerel onay atlanarak "04" yazılamasın.
     private final ReadOnlyGuard guard = new ReadOnlyGuard(BuildConfig.RO_STRICT_CLEAR || BuildConfig.RO_NATIVE_CONFIRM);
@@ -166,7 +168,10 @@ public class MainActivity extends Activity {
             registerReceiver(usbReceiver, f);
         }
 
+        auth = new AuthBridge(this, (type, msg) -> js("AndroidOBD_onEvent", type, msg));
         billing = new BillingBridge(this, (type, msg) -> js("AndroidOBD_onEvent", type, msg));
+        // Oturum açıksa satın almada obfuscatedAccountId = sha256(uid); değilse cihaz kimliği (eski davranış).
+        billing.setUidSource(auth);
         billing.start();
 
         createWebView();
@@ -1144,6 +1149,33 @@ public class MainActivity extends Activity {
         public String billingEntitlements() {
             return billing != null ? billing.entitlements()
                     : "{\"owned\":[],\"unconsumed\":[],\"purchases\":[],\"verifyKey\":false,\"checked\":0,\"ready\":false}";
+        }
+
+        // ------------------------------------------------ Üyelik (auth)
+
+        /** Google ile giriş → auth-signed-in / auth-error (yapılandırma yoksa code:"NOT_CONFIGURED"). */
+        @JavascriptInterface
+        public void authSignIn() {
+            if (auth != null) auth.signIn();
+        }
+
+        /** Oturumu kapat → auth-signed-out. */
+        @JavascriptInterface
+        public void authSignOut() {
+            if (auth != null) auth.signOut();
+        }
+
+        /** {"signedIn","uid","email","displayName","configured"} (eşzamanlı). */
+        @JavascriptInterface
+        public String authState() {
+            return auth != null ? auth.state()
+                    : "{\"signedIn\":false,\"uid\":\"\",\"email\":\"\",\"displayName\":\"\",\"configured\":false}";
+        }
+
+        /** Hesabı sil (Play kuralı) → auth-deleted / auth-error. Gerekirse Google ile yeniden doğrulama ister. */
+        @JavascriptInterface
+        public void authDeleteAccount() {
+            if (auth != null) auth.deleteAccount();
         }
 
         // ------------------------------------------------ P2: araç başına satın alma

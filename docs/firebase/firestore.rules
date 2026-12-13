@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Karakutu — Firestore güvenlik kuralları (TASLAK).
+// Kullanıcı yalnızca kendi users/{uid}/vehicles/{vehicleId} belgelerini okur/yazar. Geri kalan her şey kapalı.
+// Satın alma hakları (entitlements) istemciden YAZILMAZ: sunucu (Cloud Functions, Play Developer API doğrulaması) yazar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Belge boyutu / alan sınırı: kötüye kullanım ve kota taşmasını önler.
+    function validVehicle() {
+      let d = request.resource.data;
+      return d.size() <= 40
+        && (!('plate' in d) || (d.plate is string && d.plate.size() <= 16))
+        && (!('vehKeyHash' in d) || (d.vehKeyHash is string && d.vehKeyHash.matches('^[0-9a-f]{64}$')))
+        && (!('updatedAt' in d) || d.updatedAt is timestamp);
+    }
+
+    match /users/{uid}/vehicles/{vehicleId} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validVehicle();
+      allow delete: if isOwner(uid);
+    }
+
+    // Varsayılan: her şey kapalı (users/{uid} kök belgesi, entitlements, diğer koleksiyonlar).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -35,6 +35,7 @@ Java tarafı `window.AndroidOBD` nesnesini açar. JS'e olaylar `window.AndroidOB
 | `billingBuyForVehicle(productId, vehKey)` | — (async) | (P2, 2.3) Araç başına satın alma. Bkz. "Araç başına satın alma (P2)" |
 | `vehicleEntitlements()` | JSON string | (P2) Araç hakları listesi |
 | `hasVehicleEntitlement(vehKey)` | `"true"` / `"false"` | (P2) Bu araç için hak var mı (Java hash'leyip bakar) |
+| `authSignIn()` / `authSignOut()` / `authState()` / `authDeleteAccount()` | bkz. | (Üyelik) Google ile giriş + Firebase Auth. Bkz. "Üyelik (auth)" |
 
 ## Olaylar (`AndroidOBD_onEvent`)
 
@@ -335,7 +336,7 @@ Raporu açıp consume etmeden uygulama kapanırsa: sonraki açılışta aynı to
 
 | Metot | Dönüş | Açıklama |
 |---|---|---|
-| `billingBuyForVehicle(productId, vehKey)` | — (async) | Önce hak var mı bakar: varsa satın almayı **başlatmaz**, `billing-error` `{op:"buy",code:"ALREADY_UNLOCKED",message:"Bu araç için rapor hakkınız zaten var."}`. Yoksa Play akışı: `setObfuscatedProfileId(vehKeyHash)` + `setObfuscatedAccountId(sha256(cihaz hesap kimliği))` |
+| `billingBuyForVehicle(productId, vehKey)` | — (async) | Önce hak var mı bakar: varsa satın almayı **başlatmaz**, `billing-error` `{op:"buy",code:"ALREADY_UNLOCKED",message:"Bu araç için rapor hakkınız zaten var."}`. Yoksa Play akışı: `setObfuscatedProfileId(vehKeyHash)` + `setObfuscatedAccountId(sha256(uid))` oturum açıksa, değilse `sha256(cihaz hesap kimliği)` (bkz. "Üyelik (auth)") |
 | `vehicleEntitlements()` | JSON string | `[{"vehKeyHash","productId","orderId","purchaseTime","token","consumed","verified"}]` (satın alma zamanına göre) |
 | `hasVehicleEntitlement(vehKey)` | `"true"` / `"false"` | Ham vehKey verilir; Java hash'leyip bakar |
 
@@ -361,7 +362,7 @@ Araç satın alımları için `billing-purchased` / `billing-unconsumed` **gönd
 5. **Sonra** `consumeAsync`. Başarılı (ya da `ITEM_NOT_OWNED` = zaten tüketilmiş) → `consumed:true` + `billing-consumed`. Başarısız → `billing-error op:"consume"`; kayıt `consumed:false` kalır, Play satın alımı bir sonraki açılışta yine döndürür → hak kaydı **zaten var mı** bakılır (çift kayıt/olay yok) → yeniden tüketilir.
 6. Play'in artık döndürmediği `consumed:false` kayıtlar `consumed:true` işaretlenir (başka yerde tüketilmiş / iade). İade edilen hak cihazda **silinmez** (sunucusuz sınır).
 
-- Hesap kimliği: cihazda ilk açılışta bir kez üretilen rastgele 128 bit (prefs `accountId`); Play'e SHA-256'sı gider. **Üyelik gelince üyelik kimliği(nin hash'i) ile değişecek.**
+- Hesap kimliği (üyelik): oturum açıksa Play'e `sha256(Firebase uid)` gider; oturum yoksa cihazda ilk açılışta bir kez üretilen rastgele 128 bit (prefs `accountId`) kimliğinin SHA-256'sı (eski davranış). Her satın almada yeniden okunur. Seçim: `AuthLogic.accountIdHash(uid, cihazKimliği)`.
 - `ITEM_ALREADY_OWNED` (tüketilmemiş eski satın alım varken yeni araç için alma): Java eski satın alımı bulup **kendi aracı** için kaydeder/tüketir ve `billing-vehicle-unlocked` (o aracın hash'iyle) gönderir. JS gelen `vehKey`'i seçili aracın hash'iyle karşılaştırmalı; farklıysa "Önceki satın alma tamamlandı, yeniden deneyin" demeli.
 - Birim testleri: `android/app/src/test/java/app/corsaobd/VehicleBillingTest.java` (hash, hak kaydı, ALREADY_UNLOCKED, 50 sınırı, consume sırası/yeniden deneme). CI `testDebugUnitTest` çalıştırır. Mantık `VehicleBilling.java` + `VehicleEntitlementStore.java` + `VehicleKeys.java` (Play'den bağımsız).
 
@@ -437,3 +438,90 @@ BRIDGE.on('billing-error', m => { const d = JSON.parse(m);
 - İzinler: `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `CHANGE_NETWORK_STATE` (Android 14+ connectedDevice önkoşulu; normal izin — BT izni verilmeden Wi-Fi/USB ile bağlanılsa da hizmet başlar), `POST_NOTIFICATIONS` (Android 13+, çalışma zamanı; `fgStart` ilk çağrıldığında oturum başına bir kez).
 - `fgStart` uygulama **ön plandayken** çağrılmalı (Android 12+ arka plandan başlatma yasağı; aksi halde `fg` olayı `error: …`).
 - Kullanıcı uygulamayı son uygulamalardan kaydırırsa hizmet de durur; `exit()` ve `onDestroy` hizmeti durdurur.
+
+## Üyelik (auth)
+
+Üyelik zorunlu olacak: **Google ile giriş** + **Firebase Auth**. Google, WebView içinde OAuth girişini engeller → giriş **yerel** (Android Credential Manager, "Sign in with Google" penceresi), sonuç köprüyle JS'e gelir.
+Java: `AuthBridge.java` (Credential Manager + Firebase), `AuthLogic.java` (saf mantık, birim testli: `AuthLogicTest.java`). Kütüphaneler: `firebase-bom:33.7.0` › `firebase-auth`, `androidx.credentials:credentials(-play-services-auth):1.3.0`, `googleid:1.1.1`.
+
+### Metotlar
+
+| Metot | Dönüş | Açıklama |
+|---|---|---|
+| `authSignIn()` | — (async) | Google hesap seçme penceresi → Google idToken → `FirebaseAuth.signInWithCredential`. Sonuç `auth-signed-in` ya da `auth-error` |
+| `authSignOut()` | — (async) | Firebase oturumunu kapatır + Credential Manager durumunu temizler (sonraki girişte hesap yeniden sorulur) → `auth-signed-out` |
+| `authState()` | JSON string (eşzamanlı) | `{"signedIn":true,"uid":"…","email":"…","displayName":"…","configured":true}`. Oturum yoksa `signedIn:false`, diğer alanlar `""`. `configured`: derlemede Firebase + Web client ID var mı |
+| `authDeleteAccount()` | — (async) | Firebase kullanıcısını siler (Play kuralı: uygulama içinden hesap silme). Son giriş eskiyse Google penceresi yeniden açılır (yeniden doğrulama) → `auth-deleted` / `auth-error` |
+
+Firebase oturumu kalıcıdır: uygulama yeniden açılınca `authState()` doğrudan `signedIn:true` döner (yeniden giriş gerekmez).
+
+### Olaylar (`AndroidOBD_onEvent(type, msg)`; msg JSON string)
+
+| type | msg |
+|---|---|
+| `auth-signed-in` | `authState()` ile aynı JSON |
+| `auth-signed-out` | `{"uid":"<kapanan uid>"}` |
+| `auth-deleted` | `{"uid":"<silinen uid>"}` — hesap silindi, oturum kapandı |
+| `auth-error` | `{"op","code","message","debug?"}` — `op`: `signIn` \| `signOut` \| `delete`; `message` Türkçe, gösterilebilir |
+
+`auth-error` kodları:
+
+| code | Anlam |
+|---|---|
+| `NOT_CONFIGURED` | Derlemede `google-services.json` ya da Web client ID yok (Firebase projesi kurulmadan önceki her derleme). JS: giriş ekranında "Üyelik yakında" / test modunda girişsiz devam |
+| `CANCELLED` | Kullanıcı pencereyi kapattı (sessizce geçilebilir) |
+| `NO_CREDENTIAL` | Cihazda Google hesabı yok (araç ekranı / Play'siz cihaz olabilir) |
+| `BAD_CREDENTIAL` | Google yanıtı okunamadı |
+| `NETWORK` | İnternet yok |
+| `FIREBASE` | Firebase isteği reddetti (ör. SHA parmak izi eksik, Google sağlayıcısı kapalı, hesap devre dışı) |
+| `NOT_SIGNED_IN` | `authDeleteAccount()` oturum yokken çağrıldı |
+| `BUSY` | Önceki giriş/silme sürüyor |
+| `UNKNOWN` | Diğer (`debug` alanında istisna sınıfı) |
+
+### Satın almaya etkisi
+
+- Oturum açıksa `billingBuyForVehicle` Play'e `setObfuscatedAccountId(sha256(uid))` gönderir; oturum yoksa eskisi gibi cihaz kimliğinin hash'i. Sunucu doğrulaması gelince satın alma → hesap eşlemesi bununla yapılacak.
+- Araç hakları hâlâ **cihazda** tutulur (hesaba bağlı sunucu kaydı ayrı iş: Firestore + Cloud Functions).
+
+### index.html'de yapılacak bağlantı (PM)
+
+`web/index.html`'ye bu ajan dokunmadı.
+
+```js
+const A = window.AndroidOBD;
+const st = A && A.authState ? JSON.parse(A.authState()) : null;
+// 1) Açılış: st && st.configured && !st.signedIn → giriş ekranı (zorunlu üyelik). st.configured false → girişsiz devam (geçiş dönemi).
+// 2) "Google ile giriş yap" düğmesi (Google marka kurallarına uygun düğme): A.authSignIn();
+BRIDGE.on('auth-signed-in', m => { const u = JSON.parse(m); oturumAc(u); });
+BRIDGE.on('auth-signed-out', () => girisEkrani());
+BRIDGE.on('auth-deleted', () => { yerelVeriyiTemizle(); girisEkrani(); toast('Hesabınız silindi.'); });
+BRIDGE.on('auth-error', m => { const d = JSON.parse(m); if (d.code !== 'CANCELLED') bilgi(d.message); });
+// 3) Ayarlar > Hesap: e-posta/ad gösterimi, "Çıkış yap" → A.authSignOut(),
+//    "Hesabı sil" → onay penceresi ("Hesabınız ve buluttaki verileriniz kalıcı olarak silinir") → A.authDeleteAccount()
+// 4) Tarayıcı/iPhone (köprü yok): üyelik yok; mevcut davranış.
+```
+
+### Ürün sahibinin yapacakları (👤 adım adım)
+
+1. **Firebase projesi:** https://console.firebase.google.com › "Proje ekle" › ad: `Karakutu` (Google Analytics isteğe bağlı; kapalı bırakılabilir).
+2. **Android uygulaması ekle:** Proje genel bakış › Android simgesi › paket adı **`app.karakutu`** (tam olarak bu; `app.corsaobd` değil) › takma ad `Karakutu`.
+3. **SHA parmak izleri** (Proje ayarları › Genel › Android uygulaması › "Parmak izi ekle"):
+   - Yükleme (upload) anahtarı SHA-256: `63:75:CD:37:44:F9:73:D0:05:7F:F6:61:B3:94:A3:7D:89:16:5A:70:F3:C1:D2:44:A2:EB:26:2F:BE:A0:E3:1E`
+   - Aynı anahtarın **SHA-1**'i de eklenmeli (Google girişi SHA-1 ister): `keytool -list -v -keystore upload.jks -alias <alias>` çıktısındaki "SHA1" satırı.
+   - **Play App Signing anahtarı:** Play'e ilk AAB yüklendikten sonra Play Console › uygulama › Test ve yayınla › Kurulum › Uygulama imzalama › "Uygulama imzalama anahtarı sertifikası"ndaki **SHA-1 ve SHA-256** Firebase'e eklenmeli. Play'den kurulan uygulama bu anahtarla imzalı olduğundan, eklenmezse Play sürümünde giriş `FIREBASE`/`UNKNOWN` (`DEVELOPER_ERROR`) hatası verir.
+   - Debug APK ile denemek için debug anahtarının SHA-1'i de eklenebilir (CI'daki debug anahtarı her çalıştırmada değişebilir; asıl deneme imzalı AAB / iç test kanalıyla).
+4. **Google girişini etkinleştir:** Firebase › Authentication › "Başlayın" › Sign-in method › **Google** › Etkinleştir › proje destek e-postası seç › Kaydet.
+5. **google-services.json indir:** Proje ayarları › Genel › Android uygulaması › `google-services.json` (parmak izleri eklendikten **sonra** indirin; Web client ID içinde gelir).
+6. **GitHub secret (dosya):** `base64 -w0 google-services.json` (macOS: `base64 -i google-services.json`) çıktısını GitHub › depo › Settings › Secrets and variables › Actions › New repository secret › ad **`GOOGLE_SERVICES_JSON_B64`**. Dosyayı depoya koymayın (`android/.gitignore`).
+7. **GitHub secret (Web client ID):** Firebase › Authentication › Sign-in method › Google › "Web SDK yapılandırması" › **Web istemci kimliği** (`…apps.googleusercontent.com`) → secret **`GOOGLE_WEB_CLIENT_ID`**. (İsteğe bağlı: boşsa `google-services.json` içindeki `default_web_client_id` kullanılır; ama açıkça vermek daha güvenli.)
+8. **OAuth izin ekranı:** Google Cloud Console (aynı proje) › APIs & Services › OAuth consent screen › uygulama adı Karakutu, destek e-postası, gizlilik politikası adresi (`site/gizlilik.html`'in yayındaki adresi), "Production" yayın durumu.
+9. **Firestore (bulut kayıt gelince):** Firestore Database › Oluştur › konum `europe-west` (ör. `eur3`) › kurallar: `docs/firebase/firestore.rules` içeriği yapıştırılır › Yayınla.
+10. **Play Console:** Uygulama içeriği › Veri güvenliği formunda "e-posta adresi, ad, kullanıcı kimliği — hesap yönetimi" beyan edilir; "Hesap silme" bölümüne uygulama içi yol (Ayarlar › Hesap › Hesabı sil) **ve** web'den silme talebi adresi (zorunlu) girilir.
+11. Yeni derleme (v2'ye push) → CI loglarında "Firebase projesi: …" satırı görülmeli; `authState().configured` `true` olmalı.
+
+### Sınırlar / yapılacaklar
+
+- **Hesap silme yalnızca Firebase Auth kullanıcısını siler.** Firestore'a veri yazılmaya başlandığında `users/{uid}` altındaki belgeler de silinmeli: Firebase "Delete User Data" eklentisi ya da `auth.user().onDelete` Cloud Function (önerilen; istemciden silme yarıda kalabilir).
+- Araç ekranı / Play hizmetleri olmayan cihazda giriş çalışmaz (`NO_CREDENTIAL`/`UNKNOWN`) → zorunlu üyelik bu cihazlarda uygulamayı kilitler; JS'te istisna (ör. girişsiz salt okuma modu) kararı ürün sahibinde.
+- Firebase oturumu değişince (başka hesap) cihazdaki araç hakları **aynı kalır** (cihaz kaydı hesaba bağlı değil; sunucu kaydı gelene kadar).
+- Firestore kuralları taslağı: `docs/firebase/firestore.rules` (kullanıcı yalnızca kendi `users/{uid}/vehicles/*` belgelerini okur/yazar; geri kalan her şey kapalı).

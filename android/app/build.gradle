@@ -2,6 +2,15 @@ plugins {
     id 'com.android.application'
 }
 
+// Üyelik (Firebase): google-services.json varsa eklenti uygulanır; yoksa derleme yine çalışır,
+// uygulama içinde authSignIn() → auth-error NOT_CONFIGURED. CI: GOOGLE_SERVICES_JSON_B64 secret'ı dosyayı yazar.
+def hasGoogleServices = file('google-services.json').exists()
+if (hasGoogleServices) {
+    apply plugin: 'com.google.gms.google-services'
+}
+// Google "Web client ID" (OAuth 2.0, tür: Web uygulaması). Boşsa google-services.json'daki default_web_client_id kullanılır.
+def webClientId = (System.getenv('GOOGLE_WEB_CLIENT_ID') ?: (project.findProperty('googleWebClientId') ?: '')).toString().replaceAll('[^A-Za-z0-9._-]', '')
+
 // Release imzası: CI ortam değişkenleri (ANDROID_KEYSTORE_FILE vb.) varsa kullanılır,
 // yoksa release imzasız üretilir.
 def ksFile = System.getenv('ANDROID_KEYSTORE_FILE')
@@ -29,6 +38,8 @@ android {
         // P0-7: Play Console > Para kazanma kurulumu > Lisanslama: Base64 RSA ortak anahtar (gizli değil).
         // Boşsa satın alma imzası doğrulanmaz ("skipped", olayda verified:false). CI: PLAY_LICENSE_KEY ortam değişkeni.
         buildConfigField "String", "PLAY_LICENSE_KEY", "\"" + licenseKey + "\""
+        // Üyelik: Google ile giriş için sunucu (web) istemci kimliği. CI: GOOGLE_WEB_CLIENT_ID secret'ı (yoksa boş).
+        buildConfigField "String", "GOOGLE_WEB_CLIENT_ID", "\"" + webClientId + "\""
     }
 
     buildFeatures {
@@ -72,6 +83,14 @@ dependencies {
     implementation 'androidx.core:core:1.13.1'
     // kotlin-stdlib ile eski kotlin-stdlib-jdk7/jdk8 sınıf çakışmasını önler (aynı sürüme hizalar).
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+
+    // Üyelik: yerel "Google ile giriş" (Credential Manager) + Firebase Auth.
+    // Firebase yapılandırması (google-services.json) yoksa da derlenir; FirebaseApp başlatılmaz → NOT_CONFIGURED.
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'androidx.credentials:credentials:1.3.0'
+    implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
 
     // JVM birim testleri (P2 araç başına satın alma mantığı). org.json: android.jar'daki taslak yerine gerçek uygulama.
     testImplementation 'junit:junit:4.13.2'
