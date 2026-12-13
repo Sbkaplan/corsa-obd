@@ -42,7 +42,7 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---- Ekspertiz ---- */
+/* ---- Ön kontrol ---- */
 .explan{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:s}
 .explan li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--panel2);font-size:14.5px}
 .explan li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel);font:600 14px "Barlow Condensed",sans-serif;color:var(--mute)}
@@ -80,6 +80,28 @@ button{cursor:pointer}
 .excat .tr{grid-column:1/-1;height:9px;border-radius:5px;background:var(--panel2);overflow:hidden}
 .excat .tr i{display:block;height:100%;border-radius:5px}
 .excat em{font-style:normal;font-size:12.5px;color:var(--mute);margin-left:6px}
+/* P0-3: bölüm durumu, güven rozeti, kapsam çubuğu, notlar (sakin, tek vurgu rengi) */
+.excat b{display:flex;align-items:baseline;gap:8px}
+.excat .stc{font:600 13.5px/1 Barlow,sans-serif;font-style:normal;letter-spacing:.02em;padding:4px 8px;border-radius:999px;background:var(--panel2);color:var(--mute)}
+.excat.st-ok .stc{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.excat.st-watch .stc{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.excat.st-na .stc{opacity:.75}
+.excat .pv{font:600 15px/1 "Barlow Condensed",sans-serif;color:var(--mute);min-width:1.6em;text-align:right}
+.exconf{display:grid;gap:10px;margin:2px 6px 8px}
+.cfrow{display:flex;justify-content:center}
+.cfb{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2)}
+.cfd{display:inline-flex;gap:3px}.cfd i{width:6px;height:14px;border-radius:2px;background:var(--line)}
+.cfb.l3 .cfd i.on{background:var(--ok)}.cfb.l2 .cfd i.on{background:var(--acc)}.cfb.l1 .cfd i.on{background:var(--warn)}
+.cov{display:grid;gap:5px}.covl{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mute)}.covl b{color:var(--ink);font:600 16px/1 "Barlow Condensed",sans-serif}
+.covb{position:relative;height:8px;border-radius:4px;background:var(--panel2);overflow:visible}.covb i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.covb s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--mute);border-radius:1px}
+.cov small{font-size:12.5px;color:var(--mute)}
+.exnotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.exnotes:empty{display:none}
+.nb{border-left:3px solid var(--line);padding:4px 0 4px 12px;display:grid;gap:4px}
+.nb b{font-size:15.5px;font-weight:600}.nb>span{font-size:14px;color:var(--mute)}
+.nb.warn{border-color:var(--warn)}.nb.warn b{color:var(--warn)}.nb.bad{border-color:var(--bad)}.nb.bad b{color:var(--bad)}
+.nb ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.nb li{display:grid;font-size:14px}.nb li small{color:var(--mute);font-size:13px}
 .excmp{display:grid;gap:14px}
 .cmpr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14.5px}
 .cmpr .v{font:600 18px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -117,6 +139,25 @@ button{cursor:pointer}
 .exnext{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:12px;padding:10px 12px}
 .exnext span{display:block;font-size:12.5px;color:var(--mute)}.exnext b{font-size:17px;font-weight:600}.exnext p{margin:2px 0 0;font-size:14.5px}
 .exgrid{grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr)!important;align-items:start!important}
+/* P0-1 kopma göstergesi */
+.exlostb{grid-column:1/-1;order:-2;display:flex;flex-direction:column;gap:2px;border:1px solid color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 14%,var(--panel));border-radius:14px;padding:12px 14px}
+.exck li.unread small{color:var(--warn)}
+.errl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}.errl li{display:grid;gap:2px;background:var(--panel2);border-radius:10px;padding:7px 10px;font-size:13.5px;word-break:break-word}.errl small{color:var(--mute);font-size:12px}
+#toast .traw{display:block;margin-top:4px;font-size:12px;opacity:.6;font-weight:400;word-break:break-word}
+.exck li.na{opacity:.55}.exck li.lock small{color:var(--warn)}
+/* P0-4: araç hareket ederken (>5 km/s) dokunmasız görünüm: yalnızca büyük yönerge + büyük İptal */
+body.exdrive #rail,body.exdrive header.top .btn,body.exdrive #exList,body.exdrive #exRun .note,body.exdrive #exRun .disc,body.exdrive #exFin,body.exdrive .exlive,body.exdrive #exRun .card:has(#exList),body.exdrive #exTimer{display:none!important}
+body.exdrive #exRun{display:block}
+body.exdrive #exRun .exside{display:flex;flex-direction:column;gap:22px;min-height:calc(100dvh - 190px);justify-content:center;padding:26px}
+body.exdrive .exnext{padding:26px 22px;text-align:center}
+body.exdrive .exnext span{font-size:18px}
+body.exdrive .exnext b{display:block;font:600 clamp(34px,6.5vw,52px)/1.08 "Barlow Condensed",sans-serif;margin:6px 0 10px}
+body.exdrive .exnext p{font-size:clamp(22px,3.6vw,30px);line-height:1.25}
+body.exdrive #exAbort{width:100%;min-height:76px;font-size:24px;border-radius:18px}
+body.exdrive #exRun .row .sp{display:none}
+body.exdrive .exlostb b{font-size:26px}
+.dtcl li>span:first-child:empty{display:none}.dtcl li>span:first-child:empty+span{grid-column:1/-1}
+.exlostb b{font-size:17px;color:var(--warn)}.exlostb span{font-size:14px;color:var(--mute)}
 @media(max-width:900px){.exgrid{grid-template-columns:minmax(0,1fr)!important}.exside{order:-1;position:static}.exside .note{display:none}}
 @media(max-width:900px){.exgrid,.exrep{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -133,6 +174,7 @@ button{cursor:pointer}
 .brand small{font-size:13px;font-weight:500;color:var(--mute)}
 .pill{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:99px;background:var(--panel2);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px}
 #stxt{overflow:hidden;text-overflow:ellipsis}
+#stxt .ss{display:none}@media(max-width:700px){#stxt .sl{display:none}#stxt .ss{display:inline}}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
 .dot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
 .dot.wait{background:var(--warn);animation:bl 1s infinite}
@@ -294,7 +336,7 @@ select:disabled{opacity:.5}
 .ib2 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .secnav button{background:none!important;border:0!important;color:var(--mute)}
 .secnav button:hover{color:var(--ink)}
-/* Ekspertiz başlangıç */
+/* Ön kontrol başlangıç */
 .disc{margin:0;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--warn) 9%,var(--panel2));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));border-left:4px solid var(--warn)}
 .disc b{color:var(--warn)}
 .disc.l{font-size:12.5px}
@@ -707,7 +749,7 @@ select:disabled{opacity:.5}
 <section class="page" id="p-live">
  <div class="ph"><button class="btn" id="liveBack" aria-label="Kayıt’a dön">‹ Kayıt</button><h2>Canlı veri</h2><input type="search" id="lq" placeholder="Veri ara (ör. sıcaklık, O2, gaz)" aria-label="Veri ara"><button class="btn" id="lreset">Min/maks sıfırla</button></div>
  <p class="note" id="liveSub" style="margin:-4px 0 10px">Araç bağlanınca motor beyninin desteklediği tüm standart OBD-II verileri burada listelenir.</p>
- <div id="liveBox"><div class="empty"><b>Henüz veri yok</b>Üstteki “Bağlan” düğmesine basın. Adaptörünüz yoksa Ayarlar’dan Demo modunu seçin.</div></div>
+ <div id="liveBox"><div class="empty"><b>Henüz veri yok</b>Üstteki “Bağlan” düğmesine basın. Adaptörünüz yoksa Sürüş ekranındaki “Adaptörüm yok — DEMO ile dene” düğmesini kullanın.</div></div>
 </section>
 
 <section class="page" id="p-info">
@@ -737,7 +779,8 @@ select:disabled{opacity:.5}
  <div hidden><span data-k="0C"></span><span data-k="0D"></span><span data-k="05"></span><span data-k="0B"></span><span data-k="06"></span><span data-k="07"></span><span data-k="11"></span><span data-k="04"></span><span data-k="14"></span><span data-k="33"></span><span data-k="42"></span><span data-k="03"></span></div>
  <div id="exStart" class="stack">
   <p class="disc" id="exDisc0">Ekspertiz raporu değildir · OBD verilerinden bilgilendirme amaçlı değerlendirme · Sorumluluk kabul edilmez.</p>
-  <div class="card" id="exCarCard"><div class="ch"><h3><span class="exstepn">1</span>Test edilecek araç</h3></div><div id="exPickBox"></div></div>
+  <div class="card" id="exCarCard"><div class="ch"><h3><span class="exstepn">1</span>Test edilecek araç</h3></div><div id="exPickBox"></div>
+   <div class="vgrid extr"><label class="fld" style="margin:0"><span>Şanzıman</span><select id="exTr"><option value="M">Manuel</option><option value="A">Otomatik</option></select></label><small class="vnote" id="exTrN"></small></div></div>
   <div class="card exhero">
    <div>
     <div class="exey"><span class="exstepn">2</span>DİNAMİK ÖN KONTROL</div>
@@ -750,6 +793,7 @@ select:disabled{opacity:.5}
   <div class="card"><div class="ch"><h3>Geçmiş raporlar</h3></div><div class="exhist" id="exHist"></div></div>
  </div>
  <div id="exRun" class="exgrid" hidden>
+  <div class="exlostb" id="exLost" role="alert" hidden><b id="exLostT">Bağlantı koptu — test duraklatıldı</b><span>Bağlantı geri gelince test kaldığı yerden sürer; süre sayacı durdu. Otomatik bağlanma biterse üstteki “Bağlan”a basın.</span></div>
   <div class="card"><div class="ch"><h3>Testler</h3><span class="sp"></span><span class="tag" id="exCount">0 / 9</span></div><ul class="exck" id="exList"></ul></div>
   <div class="card exside">
    <div class="exlive" id="exLive"></div>
@@ -769,8 +813,9 @@ select:disabled{opacity:.5}
     <div class="exmeta" id="rMeta"></div>
     <div class="excats" id="rCats"></div>
    </div>
-   <div><div class="exgauge"><canvas id="rGauge"></canvas></div><p class="note" id="rDate" style="text-align:center"></p></div>
+   <div><div class="exgauge"><canvas id="rGauge"></canvas></div><div class="exconf" id="rConf"></div><p class="note" id="rDate" style="text-align:center"></p></div>
   </div>
+  <div class="card exnotes" id="rNotes"></div>
   <div class="g2">
    <div class="card"><div class="ch"><h3>Kategori karşılaştırması</h3></div><div class="radarw"><canvas id="rRadar"></canvas></div>
     <div class="leg2"><span><i style="background:var(--acc)"></i>Bu araç</span><span><i style="background:var(--mute)"></i>Yaşına ve km’sine göre beklenen (tahmini)</span></div></div>
@@ -824,6 +869,7 @@ select:disabled{opacity:.5}
    <div class="ch"><h3>Görünüm</h3></div>
    <div class="fld"><span>Tema</span><div class="seg" id="themeSeg"><label><input type="radio" name="theme" value="auto">Otomatik</label><label><input type="radio" name="theme" value="dark">Koyu</label><label><input type="radio" name="theme" value="light">Açık</label></div></div>
    <div class="fld"><span>Sürüş ekranında 3D araç</span><div class="seg" id="carSeg"><label><input type="radio" name="car3d" value="on">Göster</label><label><input type="radio" name="car3d" value="off">Gizle</label></div><small>Gizlenince göstergeler büyür ve ekran daha az güç harcar.</small></div>
+   <div class="fld"><span>Ön kontrolde sesli yönlendirme</span><div class="seg" id="voiceSeg"><label><input type="radio" name="voice" value="on">Açık</label><label><input type="radio" name="voice" value="off">Kapalı</label></div><small id="voiceInfo">Araç hareket ederken sıradaki adım sesli okunur.</small></div>
    <div class="fld"><span>Araç rengi</span><div class="paints" id="paints"></div></div>
    <div class="fld"><span>Araç modeli</span><select class="s" id="mdlSel"><option value="fast72">Kas araba (Pixabay)</option><option value="draw">Yerleşik çizim</option><option value="own" disabled>Kendi modelim</option></select><small id="mdlInfo"></small></div>
    <div class="fld"><span>Kendi 3D modeliniz</span>
@@ -885,6 +931,12 @@ select:disabled{opacity:.5}
    <li><b>Bilgisayarda:</b> USB adaptörü takın ya da Bluetooth adaptörü eşleştirin (bir COM portu oluşur). Bu dosyayı Chrome veya Edge ile açın, “USB / Bluetooth seri”yi seçip Bağlan’a basın.</li>
    <li><b>Bluetooth LE adaptör:</b> “Bluetooth LE”yi seçin; Chrome cihaz listesini açar.</li>
   </ol></div></details>
+ <div class="card" id="c-err">
+  <div class="ch"><h3>Hata raporu</h3><span class="sp"></span><span class="tag" id="errN">0</span></div>
+  <p class="note" style="margin:0 0 10px">Uygulama hataları yalnızca bu cihazda saklanır (son 200 olay); hiçbir yere gönderilmez. Destek isterseniz “Kopyala” ile alıp kendiniz iletebilirsiniz. Şasi numarası, cihaz adresi ve e-posta gibi bilgiler maskelenir.</p>
+  <ul class="errl" id="errL"></ul>
+  <div class="row" style="margin:0"><button class="btn" id="errCopy">Kopyala</button><button class="btn" id="errClr">Temizle</button></div>
+ </div>
  <div class="card" id="c-legal">
   <div class="ch"><h3>Güvenlik ve koşullar</h3></div>
   <p class="note" style="margin:0 0 10px">Uygulama araca yalnızca okuma istekleri gönderir; yazma, sıfırlama ve programlama komutları engellenir. Arıza kodu silme yalnızca onayınızla yapılır.</p>
@@ -975,6 +1027,16 @@ body.demo .app{height:calc(100vh - var(--demoH));height:calc(100dvh - var(--demo
  <p class="note" id="clrCodes" style="margin:0 0 10px"></p>
  <label class="chk"><input type="checkbox" id="clrOk"> Anladım</label>
  <div class="row" style="justify-content:flex-end;margin:0"><button class="btn" id="clrNo">Vazgeç</button><button class="btn" id="clrGo" disabled>Sil</button></div></div></div>
+<div class="modal" id="exSafeM" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="exSafeT"><h3 id="exSafeT">Ön kontrol başlasın mı?</h3>
+ <ul>
+  <li>Yol testlerini yalnızca güvenli, boş ve düz bir yolda, hız sınırlarına uyarak yapın.</li>
+  <li>Sürücü telefonu kullanmaz. Araç hareket edince ekran büyük yazıya geçer; yönergeler sesli okunur (Ayarlar’dan kapatılabilir).</li>
+  <li>Tam gaz, hızlanma ve kökleme testleri motor ısınınca (75 °C) açılır.</li>
+  <li id="exSafeTime">Mod 30 dakika açık kalır. Ücretli kullanım (200 TL) yakında; şimdilik ücretsiz.</li>
+ </ul>
+ <p class="disc">Ekspertiz raporu değildir · OBD verilerinden bilgilendirme amaçlı değerlendirme · Sorumluluk kabul edilmez.</p>
+ <label class="chk"><input type="checkbox" id="exSafeCk"> Güvenli, boş ve yasal bir yoldayım; sürücü telefonu kullanmayacak.</label>
+ <div class="row" style="justify-content:flex-end;margin:0"><button class="btn" id="exSafeNo">Vazgeç</button><button class="btn pri" id="exSafeGo" disabled>Başlat</button></div></div></div>
 <div class="terms" id="terms" hidden role="dialog" aria-modal="true" aria-labelledby="tmT"><div class="tmIn">
  <div style="display:flex;justify-content:flex-end"><button class="btn" id="tmLang" lang="en">EN · English</button></div>
  <h2 id="tmT"><span class="brandN">Corsa OBD</span> · başlamadan önce</h2>
@@ -1005,6 +1067,44 @@ body.demo .app{height:calc(100vh - var(--demoH));height:calc(100dvh - var(--demo
 <div class="modal" id="pick" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="pT"><h3 id="pT">Adaptörü seçin</h3><p>Listede yoksa önce ekranın Bluetooth ayarlarından OBD adaptörüyle eşleştirin (PIN genelde 1234 veya 0000).</p><div id="pList" style="display:grid;gap:8px;max-height:50vh;overflow:auto"></div><div class="row" style="justify-content:flex-end;margin:14px 0 0"><button class="btn" id="pNo">Vazgeç</button></div></div></div>
 <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT"></h3><p id="mP"></p><p class="disc" id="mDisc" hidden>Ekspertiz raporu değildir · OBD verilerinden bilgilendirme amaçlı değerlendirme · Sorumluluk kabul edilmez.</p><div class="row" style="justify-content:flex-end;margin:0"><button class="btn" id="mNo">Vazgeç</button><button class="btn pri" id="mOk">Tamam</button></div></div></div>
 
+<script id="errlog">
+/* ===== P0-14: hata kaydı (yalnızca bu cihazda; sunucuya GÖNDERİLMEZ) =====
+   Son 200 olay halka tamponda (localStorage 'corsaobd.err'). Kişisel veri maskelenir: şasi no (VIN), BT/MAC adresi, e-posta, IP, dosya yolu, uzun sayılar. */
+const ERR_KEY='corsaobd.err',ERR_MAX=200;
+function errMask(x){return String(x==null?'':x)
+ .replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi,'«VIN»')
+ .replace(/\b([0-9A-F]{2}[:-]){5}[0-9A-F]{2}\b/gi,'«MAC»')
+ .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'«e-posta»')
+ .replace(/\b\d{1,3}(\.\d{1,3}){3}\b/g,'«IP»')
+ .replace(/(file|content|https?):\/\/[^\s)'"]+/gi,(m)=>{const f=m.split(/[\/?#]/).filter(Boolean);return'«'+(f[f.length-1]||'url').slice(0,40)+'»'})
+ .replace(/\b\d{9,}\b/g,'«sayı»').slice(0,400)}
+function errRead(){try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function errLog(kind,e,extra){try{const a=errRead();const m=e&&e.message!=null?e.message:e;
+  const st=e&&e.stack?String(e.stack).split('\n').slice(1,4).map(l=>l.trim()).join(' | '):'';
+  const pg=(location.hash||'').slice(1,20);
+  a.push({t:new Date().toISOString(),k:String(kind||'?').slice(0,20),m:errMask(m),s:st?errMask(st):undefined,p:pg||undefined,x:extra?errMask(extra):undefined});
+  while(a.length>ERR_MAX)a.shift();localStorage.setItem(ERR_KEY,JSON.stringify(a));window.dispatchEvent(new Event('errlog'))}catch(_){}}
+function errClear(){try{localStorage.removeItem(ERR_KEY)}catch(e){}window.dispatchEvent(new Event('errlog'))}
+window.addEventListener('error',ev=>{if(ev&&ev.target&&ev.target!==window&&ev.target.tagName)return;errLog('js',ev.error||ev.message,ev.filename?(String(ev.filename).split('/').pop()+':'+ev.lineno+':'+ev.colno):'')});
+window.addEventListener('unhandledrejection',ev=>errLog('promise',ev.reason));
+window.__err={read:errRead,clear:errClear,log:errLog,mask:errMask};
+/* ===== P0-6: Android köprüsü için TEK olay dağıtıcısı =====
+   window.AndroidOBD_onEvent / AndroidOBD_onData bir kez tanımlanır ve ezilemez. Modüller BRIDGE.on(tür, fn) ile dinler, dönen işlevle (ya da off) bırakır.
+   tür: 'open' 'error' 'closed' 'perm' 'usb-attached' 'blocked' 'billing-*' (ör. 'billing-purchased') ya da '*' (hepsi).
+   Eski kod window.AndroidOBD_onEvent = f yazarsa f silinmez, '*' dinleyicisi olarak eklenir (geriye uyum). */
+const BRIDGE=(()=>{const H=new Map();let dataFn=null;
+ const on=(t,f)=>{if(typeof f!=='function')return()=>{};if(!H.has(t))H.set(t,new Set());H.get(t).add(f);return()=>off(t,f)};
+ const off=(t,f)=>{const s=H.get(t);if(s)s.delete(f)};
+ const once=(t,f)=>{const u=on(t,(m,ty)=>{u();f(m,ty)});return u};
+ function emit(t,m){t=String(t||'');const run=s=>{if(s)for(const f of[...s]){try{f(m,t)}catch(e){errLog('bridge',e,t)}}};
+  run(H.get(t));if(t.startsWith('billing-'))run(H.get('billing-*'));run(H.get('*'));
+  if(t==='error'||t==='blocked'||t==='billing-error')errLog('android-'+t,typeof m==='string'?m:JSON.stringify(m))}
+ const evFn=function(t,m){emit(t,m)},dFn=function(d){if(dataFn)try{dataFn(d)}catch(e){errLog('bridge',e,'data')}};
+ try{Object.defineProperty(window,'AndroidOBD_onEvent',{configurable:false,enumerable:true,get:()=>evFn,set:f=>{if(typeof f==='function'&&f!==evFn){console.warn('[köprü] AndroidOBD_onEvent ezilmedi; dinleyici olarak eklendi');on('*',(m,t)=>f(t,m))}}});
+  Object.defineProperty(window,'AndroidOBD_onData',{configurable:false,enumerable:true,get:()=>dFn,set:f=>{dataFn=typeof f==='function'&&f!==dFn?f:dataFn}})}catch(e){window.AndroidOBD_onEvent=evFn;window.AndroidOBD_onData=dFn}
+ return{on,off,once,emit,setData:f=>{dataFn=f},count:t=>(H.get(t)||{size:0}).size}})();
+window.BRIDGE=BRIDGE;
+</script>
 <script id="core">
 /* ===== ÇEKİRDEK: ELM327 + OBD-II (DOM'suz, test edilebilir) ===== */
 const hex2=n=>n.toString(16).toUpperCase().padStart(2,'0');
@@ -1229,7 +1329,12 @@ class OBD{
  async query01(pid,tag='poll'){const r=parseResponse(await this.elm.send('01'+pid,2500,tag));const n=parseInt(pid,16);
   const m=r.msgs.find(b=>b[0]===0x41&&b[1]===n);if(!m)return null;const d=m.slice(2);const def=PIDS[pid];return def?def.f(...d):d}
  async monitor(){const r=parseResponse(await this.elm.send('0101',3000,'ui'));const m=r.msgs.find(b=>b[0]===0x41&&b[1]===1);return m?parseMonitor(m.slice(2)):null}
- async dtcs(mode){const r=parseResponse(await this.elm.send(mode,5000,'ui'));return r.msgs.length?parseDTCs(r.msgs,parseInt(mode,16)+0x40):[]}
+ /* P0-2: yalnızca gerçek yanıt "kod yok" sayılır. NO DATA (bazı K-line araçlar kod yokken böyle yanıtlar) → [];
+    zaman aşımı, CAN/BUS hatası, olumsuz yanıt (7F) vb. → hata (e.unread): "okunamadı", kod yok DEĞİL */
+ async dtcs(mode){const rm=parseInt(mode,16)+0x40;const r=parseResponse(await this.elm.send(mode,5000,'ui'));
+  if(r.msgs.some(b=>b[0]===rm))return parseDTCs(r.msgs,rm);
+  if(!r.msgs.length&&/NO DATA/i.test(r.err||''))return[];
+  const e=new Error('Okunamadı ('+mode+'): '+(r.msgs.length?'olumsuz yanıt':(r.err||'yanıt yok')));e.unread=true;throw e}
  async clear(tok){const r=parseResponse(await this.elm.send('04',6000,'ui',tok));return r.msgs.some(b=>b[0]===0x44)}/* tok: RO.grantClear'den (onay penceresi) */
  async freeze(){const out={};const r=parseResponse(await this.elm.send('020200',3000,'ui'));const m=r.msgs.find(b=>b[0]===0x42&&b[1]===2);
   if(m&&m.length>=5&&(m[3]||m[4]))out.dtc=decodeDTC(m[3],m[4]);else return out;
@@ -1257,6 +1362,8 @@ class DemoTx{
  async close(){this.dead=true}
  drop(){this.dead=true;this.onClose&&this.onClose()}/* yalnızca test: bağlantı kopması */
  write(s){if(this.dead)return;const c=s.trim().toUpperCase().replace(/\s/g,'');const M=this.mode;
+  /* yalnızca test: globalThis.__demoFail={'03':'CAN ERROR'} → o komuta hata yanıtı; değer '' → hiç yanıt yok (zaman aşımı) */
+  const FL=globalThis.__demoFail;if(FL&&c in FL){if(FL[c])setTimeout(()=>{if(!this.dead)this.onData&&this.onData((this.echo?s.trim()+'\r':'')+FL[c]+'\r\r>')},15);return}
   if(M==='bad'&&c==='ATZ'&&this.z++===0)return;/* ilk ATZ yanıtsız */
   const ec=this.echo?s.trim()+'\r':'';
   if(c==='0100'&&this.q0++===0&&(M==='bad'||M==='v21')){this.onData&&this.onData(ec+'SEARCHING...\r');setTimeout(()=>this.onData&&this.onData(M==='bad'?'STOPPED\r\r>':this.reply(c)+'\r\r>'),1500);return}
@@ -1283,9 +1390,9 @@ class DemoTx{
   '0B':b1(s.map),'0C':b2(s.rpm*4),'0D':b1(s.spd),'0E':b1((s.adv+64)*2),'0F':b1(24+40),'11':b1(14+s.thr*2.2),'13':[3],'14':[Math.round(s.o2*200),0xFF],'15':[140,0xFF],
   '1C':[6],'1F':b2(s.t),'21':[0,0],'2E':b1(s.state==='cruise'?30:0),'2F':b1(58*2.55),'30':[12],'31':b2(1234),'33':[99],'3C':b2((Math.min(650,200+s.t*8)+40)*10),
   '42':b2(s.volt*1000),'43':b2(s.load*0.9*2.55),'44':b2(s.lam*32768),'45':b1(s.thr*2.55),'46':b1(12+40),'47':b1(14+s.thr*2.2),'49':b1(15+s.thr*1.9),'4A':b1(7+s.thr),
-  '4C':b1(s.thr*2.55),'4D':[0,0],'4E':b2(420),'51':[1]})[pid]}
- bitmap(base){const sup=['01','03','04','05','06','07','0B','0C','0D','0E','0F','11','13','14','15','1C','1F','20','21','2E','2F','30','31','33','3C','40','42','43','44','45','46','47','49','4A','4C','4D','4E','51'];
-  const b=[0,0,0,0];for(let i=0;i<32;i++)if(sup.includes(hex2(base+i+1)))b[i>>3]|=0x80>>(i&7);return b}
+  '4C':b1(s.thr*2.55),'4D':[0,0],'4E':b2(420),'51':[globalThis.__demoId&&globalThis.__demoId.f51!=null?globalThis.__demoId.f51:1]})[pid]}/* __demoId: yalnızca test (P0-5) */
+bitmap(base){const drop=(globalThis.__demoId&&globalThis.__demoId.drop)||[];const sup=['01','03','04','05','06','07','0B','0C','0D','0E','0F','11','13','14','15','1C','1F','20','21','2E','2F','30','31','33','3C','40','42','43','44','45','46','47','49','4A','4C','4D','4E','51'];
+  const b=[0,0,0,0];for(let i=0;i<32;i++)if(sup.includes(hex2(base+i+1))&&!drop.includes(hex2(base+i+1)))b[i>>3]|=0x80>>(i&7);return b}
  mf(bytes){const h=bytes.map(hex2);const len=bytes.length.toString(16).toUpperCase().padStart(3,'0');const out=[len,'0:'+h.slice(0,6).join('')];
   for(let i=6,n=1;i<h.length;i+=7,n++)out.push((n%16).toString(16).toUpperCase()+':'+h.slice(i,i+7).join('').padEnd(14,'0'));return out.join('\r')}
  reply(c){const s=this.sim();const H=a=>a.map(hex2).join('');
@@ -1298,7 +1405,7 @@ class DemoTx{
   if(c==='04'){this.codes=[];this.pend=[];return'44'}
   if(c==='020200')return this.codes.length?H([0x42,2,0,0x01,0x33]):H([0x42,2,0,0,0]);
   if(c.startsWith('02')&&c.length===6){if(!this.codes.length)return'NO DATA';const pid=c.slice(2,4),d=this.enc(pid,{...s,coolant:84,rpm:2140,spd:63,load:41,map:52,adv:21,thr:12,state:'cruise'});return d?H([0x42,parseInt(pid,16),0,...d]):'NO DATA'}
-  if(c==='0902')return this.mf([0x49,2,1,...[...'W0L0SDL68B4000001'].map(x=>x.charCodeAt(0))]);
+  if(c==='0902')return this.mf([0x49,2,1,...[...((globalThis.__demoId&&globalThis.__demoId.vin)||'W0L0SDL68B4000001')].map(x=>x.charCodeAt(0))]);
   if(c==='0904')return this.mf([0x49,4,1,...[...'DEMO-CAL-0001'.padEnd(16,'\0')].map(x=>x.charCodeAt(0))]);
   if(c==='090A')return this.mf([0x49,0x0A,1,...[...'ECM-EngineControl'.padEnd(20,'\0')].map(x=>x.charCodeAt(0))]);
   if(c.startsWith('06')&&c.length===4&&parseInt(c.slice(2),16)%32===0){const b=parseInt(c.slice(2),16),Mb={0:[0xC0,0,0,1],0x20:[0x80,0,0,1],0x40:[0,0,0,1],0x60:[0,0,0,1],0x80:[0,0,0,1],0xA0:[0xF8,0,0,0]};return Mb[b]?H([0x46,b,...Mb[b]]):'NO DATA'}
@@ -1886,10 +1993,15 @@ const A_USB=()=>{try{const r=JSON.parse(window.AndroidOBD.usbDevices());return A
 class AndroidTx{
  /* this.auto=true: otomatik yeniden bağlanma; seçim penceresi açılmaz, kayıtlı adaptör silinmez */
  kind(){const t=A_TR();const k=set.atx||'bt';return t&&t[k]?k:'bt'}
- _wait(ms,start){const A=window.AndroidOBD;return new Promise((res,rej)=>{const to=setTimeout(()=>{rej(new Error('Adaptöre bağlanılamadı (zaman aşımı).'))},ms);
-   window.AndroidOBD_onData=s=>this.onData&&this.onData(s);
-   window.AndroidOBD_onEvent=(t,m)=>{if(t==='open'){clearTimeout(to);res()}else if(t==='error'){clearTimeout(to);rej(new Error('Adaptöre bağlanılamadı: '+m))}else if(t==='closed'){this.onClose&&this.onClose()}else if(t==='usb-attached'&&window.__usbAtt)window.__usbAtt();else if(t==='blocked'){console.warn('Engellendi (Android):',m);try{window.__roLog&&window.__roLog('Android engelledi: '+m)}catch(e){}}};
-   start(A)})}
+ /* P0-6: olaylar BRIDGE üzerinden; window.AndroidOBD_onEvent artık ezilmez (billing-* olayları bağlantıdan sonra da gelir) */
+ _wait(ms,start){const A=window.AndroidOBD;return new Promise((res,rej)=>{
+   BRIDGE.setData(s=>this.onData&&this.onData(s));
+   const fin=()=>{clearTimeout(to);uo();ue()};
+   const to=setTimeout(()=>{fin();rej(new Error('Adaptöre bağlanılamadı (zaman aşımı).'))},ms);
+   const uo=BRIDGE.on('open',()=>{fin();this._watch();res()});
+   const ue=BRIDGE.on('error',m=>{fin();rej(btErr(m))});
+   try{start(A)}catch(e){fin();rej(e)}})}
+ _watch(){if(this._uc)this._uc();this._uc=BRIDGE.on('closed',()=>{if(this._uc){this._uc();this._uc=null}this.onClose&&this.onClose()})}
  async open(){const A=window.AndroidOBD;this.k=this.kind();
   if(this.k==='wifi'){const host=(set.wHost||'192.168.0.10').trim(),port=+set.wPort||35000;
    await this._wait(12000,A=>A.connectWifi(host,port));set.wOk=1;saveSet();return}
@@ -1900,7 +2012,7 @@ class AndroidTx{
    /* izin penceresi + baud denemesi sürebilir */
    await this._wait(30000,A=>A.connectUsb(id,0));set.usbId=id;saveSet();return}
   let r=JSON.parse(A.devices());
-  if(r.perm){await new Promise(res=>{window.AndroidOBD_onEvent=t=>{if(t==='perm')res()};setTimeout(res,20000)});r=JSON.parse(A.devices());if(r.perm)throw new Error('Bluetooth izni verilmedi.')}
+  if(r.perm){await new Promise(res=>{const u=BRIDGE.once('perm',()=>{clearTimeout(tt);res()});const tt=setTimeout(()=>{u();res()},20000)});r=JSON.parse(A.devices());if(r.perm)throw new Error('Bluetooth izni verilmedi.')}
   if(r.error)throw new Error(r.error);
   const devs=r.devices||r.list||[];
   let addr=set.btAddr&&devs.some(d=>d.address===set.btAddr)?set.btAddr:null;
@@ -1910,8 +2022,20 @@ class AndroidTx{
   try{await this._wait(15000,A=>A.connect(addr))}catch(e){if(!this.auto&&!/zaman aşımı/.test(e.message)){set.btAddr=null;saveSet()}throw e}
   set.btAddr=addr;saveSet()}
  write(s){const A=window.AndroidOBD;if(/^\s*04\s*\r?$/.test(s)&&typeof A.clearDtcToken==='function'&&typeof A.armClear==='function'){try{A.armClear(A.clearDtcToken())}catch(e){}}A.write(s)}
- async close(){try{window.AndroidOBD.disconnect()}catch(e){}}
+ async close(){if(this._uc){this._uc();this._uc=null}try{window.AndroidOBD.disconnect()}catch(e){}}
 }
+/* uygulama boyunca kalıcı köprü dinleyicileri (bağlantıdan bağımsız) */
+BRIDGE.on('usb-attached',()=>{if(window.__usbAtt)window.__usbAtt()});
+BRIDGE.on('blocked',m=>{console.warn('Engellendi (Android):',m);try{window.__roLog&&window.__roLog('Android engelledi: '+m)}catch(e){}});
+/* P0-11: Java'nın ham (İngilizce) bağlantı hatası → Türkçe açıklama; aslı e.raw'da (küçük gri satır) */
+function btErr(m){const raw=String(m==null?'':m);const tr=/[çğıöşüÇĞİÖŞÜ]/.test(raw)&&!/read failed|socket|timeout|refused|exception/i.test(raw);
+ let t;if(tr)t=raw;else if(/read failed|socket might closed|read ret/i.test(raw))t='Adaptör bağlantıyı kabul etmedi ya da yanıt vermedi. Adaptör takılı ve kontak açık mı? Başka bir uygulama adaptöre bağlıysa kapatın, sonra tekrar deneyin.';
+ else if(/timeout|timed out/i.test(raw))t='Adaptöre bağlanılamadı (zaman aşımı). Adaptörü çıkarıp takın ve tekrar deneyin.';
+ else if(/refused|host is down|unreachable|ECONNREFUSED|ENETUNREACH/i.test(raw))t='Adaptör bağlantıyı reddetti. Telefonun adaptörün Wi-Fi ağına bağlı olduğundan ve adresin doğru olduğundan emin olun.';
+ else if(/permission|denied/i.test(raw))t='Bağlantı izni verilmedi. Uygulamaya Bluetooth/USB izni verip tekrar deneyin.';
+ else if(/discovery|not found|no such|null/i.test(raw))t='Adaptör bulunamadı. Eşleştirmeyi ve adaptörün açık olduğunu kontrol edin.';
+ else t='Adaptöre bağlanılamadı. Adaptörü çıkarıp takın, kontağı kapatıp açın ve tekrar deneyin.';
+ const e=new Error(t);if(!tr&&raw)e.raw=raw;return e}
 
 /* ===== DURUM ===== */
 const $=id=>document.getElementById(id);
@@ -1974,10 +2098,15 @@ $('termsOpen').onclick=()=>showTerms(true);
 if(DEMO)window.__elm=()=>S.elm;/* yalnızca demo/test: Playwright izin listesi testleri */
 
 /* ===== UI yardımcıları ===== */
-let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,Math.max(3800,String(m).length*75))}
+let tt;function toast(m,raw){const t=$('toast');t.textContent=m;if(raw){const r=document.createElement('small');r.className='traw';r.textContent=raw;t.appendChild(r)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,Math.max(3800,String(m).length*75))}/* raw: hatanın özgün metni, küçük gri satır */
 function ask(title,text,ok,disc){return new Promise(res=>{$('mT').textContent=title;$('mP').textContent=text;$('mDisc').hidden=!disc;$('mOk').textContent=ok||'Tamam';$('modal').hidden=false;$('mOk').focus();
  const done=v=>{$('modal').hidden=true;$('mOk').onclick=$('mNo').onclick=null;res(v)};$('mOk').onclick=()=>done(true);$('mNo').onclick=()=>done(false)})}
-function setStatus(st,txt){if(DEMO)txt='DEMO · '+txt;offCardUpd(st);$('sdot').className='dot '+(st||'');$('stxt').textContent=txt;$('cbtn').textContent=st==='off'?'Bağlan':'Kes';$('cbtn').classList.toggle('pri',st==='off')}
+/* P0-9: durum çubuğu kısa ve tek: DEMO zaten kırmızı şeritte ve marka alanında yazar (çift "DEMO" yok); dar ekranda kısa metin, tam metin title'da */
+let lastStat=['off','Bağlı değil'];addEventListener('langchange',()=>{try{setStatus(...lastStat)}catch(e){}});
+function setStatus(st,txt){lastStat=[st,txt];offCardUpd(st);$('sdot').className='dot '+(st||'');const full=String(txt||'');const rc=full.match(/\((\d)\/3\)/);
+ const short=st==='on'?LG('Bağlı','Connected'):st==='off'?LG('Bağlı değil','Not connected'):rc?LG('Bağlanıyor ','Reconnecting ')+rc[1]+'/3':LG('Bağlanıyor…','Connecting…');
+ const long=st==='on'?(DEMO?LG('Bağlı','Connected'):full):full;$('stat').dataset.full=full;$('stat').title=(DEMO?'DEMO · ':'')+full;
+ $('stxt').innerHTML='<span class="sl"></span><span class="ss"></span>';$('stxt').firstChild.textContent=long;$('stxt').lastChild.textContent=short;$('cbtn').textContent=st==='off'?'Bağlan':'Kes';$('cbtn').classList.toggle('pri',st==='off')}
 let XP=null;
 function exportText(name,text,mime){name=demoName(name);if(DEMO&&/^text\/plain/.test(mime||'')&&!/^DEMO/.test(text))text=demoStamp()+'\n\n'+text;
  if(IN_APP&&window.AndroidOBD.saveFile){const r=window.AndroidOBD.saveFile(name,text);toast(r.startsWith('HATA')?r:'Kaydedildi: '+r);return}
@@ -2058,18 +2187,23 @@ function recordPages(G,meta,r){const T=G.T,dur=T.length?T[T.length-1]:0;const pa
   pages.push(p)}
  pages.forEach((pg,i)=>footer(pg,i+1,pages.length,'Sürüş veri raporu · '+meta.veh));
  return pages.map(q=>q.c)}
-/* --- ekspertiz raporu --- */
-function exPages(rep,ctx){const{CATS,STEPS,cmpRows,carName,carMeta}=ctx;const pages=[];let p=page();const x=p.x;x0=x;
+/* --- Araç Veri Değerlendirmesi (ön kontrol raporu) --- */
+function exPages(rep,ctx){const{CATS,STEPS,cmpRows,carName,carMeta,catSt,ST_LBL}=ctx;const pages=[];let p=page();const x=p.x;x0=x;
  const Y0=M+HB;text(x,'ARAÇ VERİ DEĞERLENDİRMESİ',M,Y0+20,18,C.mute,700);text(x,'OBD verilerinden bilgilendirme amaçlı değerlendirme',M,Y0+170,17,C.mute,400);text(x,carName(rep.car),M,Y0+70,44,C.ink,700);
  text(x,carMeta(rep.car)||'',M,Y0+108,21,C.mute);text(x,new Date(rep.date).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'})+' · '+rep.status.filter(q=>q==='done').length+'/'+STEPS.length+' test',M,Y0+138,19,C.mute);
  /* genel skor göstergesi */
  const gx=PW-M-180,gy=Y0+150,R0=150,v=rep.overall;x.lineCap='round';x.lineWidth=26;x.strokeStyle=C.soft;x.beginPath();x.arc(gx,gy,R0,Math.PI,2*Math.PI);x.stroke();
  if(v!=null){const g=x.createLinearGradient(gx-R0,0,gx+R0,0);g.addColorStop(0,C.bad);g.addColorStop(.5,C.warn);g.addColorStop(1,C.ok);x.strokeStyle=g;x.beginPath();x.arc(gx,gy,R0,Math.PI,Math.PI+Math.PI*v/100);x.stroke()}
- text(x,v==null?'—':String(v),gx,gy-20,96,C.ink,700,'center');text(x,'VERİ DEĞERLENDİRME SKORU',gx,gy+30,17,C.mute,700,'center');
+ text(x,v==null?'—':String(v),gx,gy-20,96,rep.insuff?C.mute:C.ink,700,'center');text(x,'VERİ DEĞERLENDİRME SKORU',gx,gy+30,17,C.mute,700,'center');
+ if(rep.insuff)text(x,'Yetersiz veri — skor hesaplanmadı',gx,gy-130,18,C.warn,700,'center');
+ if(rep.conf){text(x,'Güven: '+rep.conf.t+' · ölçülen kapsam %'+Math.round((rep.cov||0)*100)+' ('+rep.nMeas+'/'+rep.nApp+' bölüm)',gx,gy+60,16,C.ink,600,'center');rr(x,gx-150,gy+74,300,10,5,C.soft);rr(x,gx-150,gy+74,300*Math.min(1,rep.cov||0),10,5,C.acc||C.ink)}
  let y=Y0+230;const sc=q=>q==null?C.mute:q>=80?C.ok:q>=60?C.warn:C.bad;
- text(x,'Kategori puanları',M,y,26,C.ink,700);y+=24;
- for(const[id,n,,est]of CATS){const q=rep.score[id];y+=58;text(x,n+(est?'  (tahmini)':''),M,y,21,C.ink,500);text(x,q==null?'ölçülmedi':'%'+q,PW-M,y,24,q==null?C.mute:C.ink,700,'right');
-  rr(x,M,y+12,PW-2*M,14,7,C.soft);if(q!=null)rr(x,M,y+12,(PW-2*M)*q/100,14,7,sc(q))}
+ text(x,'Bölümler',M,y,26,C.ink,700);y+=24;
+ for(const[id,n,,est]of CATS){const q=rep.score[id],st=catSt?catSt(rep,id):(q==null?'none':q>=70?'ok':'watch');y+=58;text(x,n+(est?'  (tahmini)':''),M,y,21,C.ink,500);text(x,(ST_LBL?ST_LBL[st]:'')+(q==null?'':'  · '+q),PW-M,y,22,st==='ok'?C.ok:st==='watch'?C.warn:C.mute,700,'right');
+  rr(x,M,y+12,PW-2*M,14,7,C.soft);if(q!=null)rr(x,M,y+12,(PW-2*M)*q/100,14,7,st==='ok'?C.ok:C.warn)}
+ {const nt=[];if(rep.insuff)nt.push(['w','Yetersiz veri — skor hesaplanmadı: '+(rep.insuffWhy||'')]);(rep.caps||[]).forEach(c=>nt.push(['b','Genel skor sınırı (en fazla '+c.max+'): '+c.t]));const cd=rep.cond||{};if(cd.lostS>0)nt.push(['','Test sırasında '+(cd.lostN>1?cd.lostN+' kez, toplam ':'')+cd.lostS+' sn bağlantı koptu; bu süre ölçüme katılmadı.']);if(cd.mismatch)nt.push(['w',cd.mismatch]);
+  if(rep.missing&&rep.missing.length)nt.push(['','Ölçülmeyenler: '+rep.missing.map(m=>m.n+' ('+m.why+')').join('; ')]);if(rep.naList&&rep.naList.length)nt.push(['','Bu araçta uygulanmaz: '+rep.naList.map(m=>m.n+' ('+m.why+')').join('; ')]);
+  if(nt.length){y+=40;for(const[c,t]of nt){const hgt=wrap(x,t,M+22,y+20,PW-2*M-30,18,C.ink,26);x.fillStyle=c==='b'?C.bad:c==='w'?C.warn:C.soft;x.fillRect(M,y,5,hgt+2);y+=hgt+10}}}
  y+=70;text(x,'Öncelikli kontrol önerileri',M,y,26,C.ink,700);y+=20;
  for(const[c,t]of rep.recs){y+=16;const col=c==='bad'?C.bad:c==='ok'?C.ok:C.warn;const hgt=wrap(x,'• '+t,M+22,y+24,PW-2*M-30,20,C.ink,30);x.fillStyle=col;x.fillRect(M,y,6,hgt+4);y+=hgt+6;if(y>PH-140)break}
  pages.push(p);
@@ -2081,7 +2215,7 @@ function exPages(rep,ctx){const{CATS,STEPS,cmpRows,carName,carMeta}=ctx;const pa
   x0.fillStyle=C.mute;x0.fillRect(bx+bw*P(r.e)-1.5,by-6,3,28);x0.fillStyle=C.ink;x0.fillRect(bx+bw*P(r.v)-3,by-5,6,26);
   text(x0,'Beklenen ≈ '+nf(r.e,r.d)+' '+r.u+(r.n?' · '+r.n:''),M,by+44,16,C.mute);y+=106;if(y>PH-400)break}
  y+=10;text(x0,'Ölçüm ayrıntıları',M,y+30,28,C.ink,700);y+=50;
- STEPS.forEach((s,i)=>{if(y>PH-150){pages.push(p);p=page();x0=p.x;y=p.y}const d=rep.data[s.id];y+=8;text(x0,s.t,M,y+22,19,C.ink,600);const h=wrap(x0,d?d.sum:rep.status[i]==='skip'?'Atlandı':'Yapılmadı',M+360,y+22,PW-2*M-360,18,d?C.ink:C.mute,26);y+=Math.max(30,h)+4});
+ STEPS.forEach((s,i)=>{if(y>PH-150){pages.push(p);p=page();x0=p.x;y=p.y}const d=rep.data[s.id];y+=8;text(x0,s.t,M,y+22,19,C.ink,600);const h=wrap(x0,d?d.sum:rep.status[i]==='skip'?'Atlandı':rep.status[i]==='na'?'Bu araçta uygulanmaz':'Yapılmadı',M+360,y+22,PW-2*M-360,18,d?C.ink:C.mute,26);y+=Math.max(30,h)+4});
  if(y+60>PH-100){pages.push(p);p=page();x0=p.x;y=p.y}y+=20;wrap(x0,'Fren ve süspansiyon puanları dolaylı ölçümden tahmin edilir.',M,y+16,PW-2*M,16,C.mute,24);y+=40;
  /* son sayfa: uyarının uzun hali; sığmazsa yeni sayfa */
  const dh=discH(x0);if(y+dh>PH-100){pages.push(p);p=page();x0=p.x;y=p.y}discBox(x0,Math.max(y+10,PH-100-dh));
@@ -2494,7 +2628,7 @@ function friendly(e){const m=String(e&&e.message||e);
  if(e&&e.name==='NotFoundError')return'Cihaz seçilmedi.';
  if(m==='NOSERIAL')return'Bu tarayıcı seri porta erişemiyor. Dosyayı bilgisayarda Chrome veya Edge ile açın.';
  if(m==='NOBLE')return'Bu tarayıcı Bluetooth LE desteklemiyor. Chrome (Windows, Android) kullanın.';
- if(e&&e.name==='SecurityError'||/permissions policy|disallowed|not allowed/i.test(m))return'Bu önizlemede USB/Bluetooth erişimi kapalı. Dosyayı indirip Chrome ile açın veya Demo modunu kullanın.';
+ if(e&&e.name==='SecurityError'||/permissions policy|disallowed|not allowed/i.test(m))return'Bu önizlemede USB/Bluetooth erişimi kapalı. Dosyayı indirip Chrome ile açın veya “Adaptörüm yok — DEMO ile dene”yi kullanın.';
  if(e&&e.name==='NetworkError')return'Cihaza bağlanılamadı. Adaptör takılı ve açık mı?';
  return m}
 async function connect(){if(!termsOk()){showTerms();return}/* S2: koşullar kabul edilmeden bağlantı yok */
@@ -2502,21 +2636,26 @@ async function connect(){if(!termsOk()){showTerms();return}/* S2: koşullar kabu
  const tx=DEMO&&set.tx==='demo'?new DemoTx():set.tx==='android'&&IN_APP?new AndroidTx():set.tx==='serial'?new SerialTx():new BleTx();
  if(RC){RC.cancel=true;RC=null}
  setStatus('wait','Bağlanıyor…');
- try{await tx.open(+set.baud)}catch(e){setStatus('off','Bağlı değil');toast(friendly(e));return}
- try{await linkInit(tx,false)}catch(e){toast(friendly(e));try{await tx.close()}catch(_){}S.tx=null;setStatus('off','Bağlı değil');return}
+ try{await tx.open(+set.baud)}catch(e){setStatus('off','Bağlı değil');errLog('connect',e,e&&e.raw);toast(friendly(e),e&&e.raw);return}
+ try{await linkInit(tx,false)}catch(e){/* P0-5: adaptör yanıt verdi ama araç 0100'e yanıt vermedi → OBD-II yok / kontak kapalı olabilir */S.noObd=/Araç yanıt vermedi|UNABLE TO CONNECT|BUS INIT|CAN hatası|NO DATA/i.test(String(e&&e.message))?{at:Date.now(),msg:String(e.message)}:null;errLog('connect',e,e&&e.raw);toast(friendly(e),e&&e.raw);try{await tx.close()}catch(_){}S.tx=null;setStatus('off','Bağlı değil');return}
  online(true)}
 async function linkInit(tx,auto){S.tx=tx;S.elm=new ELM(tx,logFn);S.obd=new OBD(S.elm);
  tx.onClose=()=>{if(S.on)lost('Bağlantı koptu')};
  await S.obd.init(set.proto,m=>setStatus('wait',auto&&RC?rcTxt():m))}
-function online(fresh){S.on=true;S.gen=(S.gen||0)+1;S.lastSpdT=0;if(fresh){txReset();SESS=null}S.dtcCount=null;
+/* P0-5: bağlanınca araç kimliği (şasi no 09 02 + yakıt türü PID 51) arka planda okunur; ön kontrol seçimle karşılaştırır */
+async function readIdent(){const g=S.gen,o={at:Date.now()};
+ try{const v=await S.obd.text09('02');const c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length>=17)o.vin=c.slice(-17)}catch(e){}
+ if(S.obd&&S.obd.supported.has('51')){try{const r=parseResponse(await S.elm.send('0151',2500,'ui'));const m=r.msgs.find(b=>b[0]===0x41&&b[1]===0x51);if(m&&m.length>2)o.f51=m[2]}catch(e){}}
+ if(S.gen===g)S.idf=o;return o}
+function online(fresh){S.on=true;S.gen=(S.gen||0)+1;S.lastSpdT=0;S.noObd=null;if(fresh){txReset();SESS=null;S.idf=null}S.dtcCount=null;
  setStatus('on',DEMO?'Demo araç':(S.obd.info.protocol||'Bağlı'));
- buildLive();fillChart();renderChips();renderInfo();poll()}
+ buildLive();fillChart();renderChips();renderInfo();poll();if(!S.idf)readIdent().catch(()=>{})}
 /* T4: beklenmedik kopmada 2 s, 5 s, 10 s arayla 3 deneme. Kullanıcı "Kes" derse (disconnect) denenmez/iptal edilir.
    Kayıt sürüyorsa duraklar (REC.paused), bağlanınca kalan süreyle sürer; başarısızsa o ana kadarki kayıt kaydedilir. */
 let RC=null;const RC_WAIT=[2000,5000,10000];
 const rcTxt=()=>LG('Yeniden bağlanıyor ('+RC.n+'/3)…','Reconnecting ('+RC.n+'/3)…');
 async function lost(why){if(RC||!S.on)return;const tx=S.tx;const me=RC={n:0,cancel:false,t0:performance.now()};
- S.on=false;if(SCAN)SCAN.stop=true;S.mil=null;sessSave();pxSave();if(REC){REC.paused=true;if(!REC.gap0)REC.gap0=performance.now()}
+ S.on=false;try{EX.pause()}catch(e){}if(SCAN)SCAN.stop=true;S.mil=null;sessSave();pxSave();if(REC){REC.paused=true;if(!REC.gap0)REC.gap0=performance.now()}
  try{tx&&await tx.close()}catch(e){}S.tx=null;logFn('!',why+' · otomatik yeniden bağlanma');
  for(let i=0;i<RC_WAIT.length;i++){me.n=i+1;setStatus('wait',rcTxt());
   const end=performance.now()+RC_WAIT[i];while(performance.now()<end){if(me.cancel)return;await sleep(150)}
@@ -2525,10 +2664,10 @@ async function lost(why){if(RC||!S.on)return;const tx=S.tx;const me=RC={n:0,canc
    const paused=(performance.now()-me.t0)/1000;RC=null;
    if(REC&&!REC.done){REC.dur+=paused;REC.paused=false;/* B2: kopma aralığı süreye sayılmaz, raporda not edilir */if(REC.gap0){(REC.gaps=REC.gaps||[]).push([(REC.gap0-recT)/1000,(performance.now()-recT)/1000]);REC.gap0=0}}
    online(false);logFn('!','Yeniden bağlandı ('+me.n+'/3)');toast(LG('Yeniden bağlandı','Reconnected'));return}
-  catch(e){logFn('!','Yeniden bağlanma '+me.n+'/3: '+(e&&e.message||e));if(me.cancel)return;try{await tx.close()}catch(_){}S.tx=null}}
+  catch(e){logFn('!','Yeniden bağlanma '+me.n+'/3: '+(e&&e.message||e));errLog('reconnect',e);if(me.cancel)return;try{await tx.close()}catch(_){}S.tx=null}}
  RC=null;if(REC&&!REC.done)stopRec();setStatus('off','Bağlı değil');$('hhz').textContent='—';
  toast(LG(why+'. Yeniden bağlanılamadı; Bağlan’a basarak tekrar deneyin.',(why==='Bağlantı koptu'?'Connection lost':'Adapter not responding')+'. Couldn’t reconnect; tap Connect to try again.'))}
-async function disconnect(why){if(RC){RC.cancel=true;RC=null}sessSave();pxSave();S.on=false;S.pausePoll=false;if(SCAN)SCAN.stop=true;S.mil=null;if(S.rec)stopRec();const tx=S.tx;S.tx=null;try{tx&&await tx.close()}catch(e){}
+async function disconnect(why){if(RC){RC.cancel=true;RC=null}sessSave();pxSave();S.on=false;try{EX.pause()}catch(e){}S.pausePoll=false;if(SCAN)SCAN.stop=true;S.mil=null;if(S.rec)stopRec();const tx=S.tx;S.tx=null;try{tx&&await tx.close()}catch(e){}
  setStatus('off','Bağlı değil');$('hhz').textContent='—';if(why)toast(why)}
 $('cbtn').onclick=()=>S.on||S.tx||RC?disconnect():connect();
 function needConn(){if(!S.on){toast('Önce araca bağlanın.');return false}return true}
@@ -2625,13 +2764,15 @@ P0480:'Fan rölesi devresi 1',P0500:'Araç hız sensörü',P0506:'Rölanti devri
 P0641:'Sensör referans voltajı A',P0651:'Sensör referans voltajı B',P1101:'Hava sistemi (üreticiye özel)',P2135:'Gaz kelebeği sensörleri A/B uyumsuz',P2138:'Gaz pedalı sensörleri D/E uyumsuz',P2096:'Katalizör sonrası karışım fakir',P2097:'Katalizör sonrası karışım zengin',P2187:'Rölantide karışım fakir',P2188:'Rölantide karışım zengin',
 U0001:'CAN veri yolu hatası',U0073:'CAN veri yolu kapalı',U0100:'Motor beyniyle iletişim yok',U0121:'ABS beyniyle iletişim yok',U0140:'Gövde beyniyle (BCM) iletişim yok',U0155:'Gösterge paneliyle iletişim yok'};
 function dtcDesc(c){return DTC_TR[c]||(c[1]==='0'?'Standart kod — tanım listede yok':'Üreticiye özel kod (Opel)')}
-function dtcList(el,codes){el.innerHTML=codes.length?codes.map(c=>'<li><b>'+esc(c)+'</b><span>'+esc(dtcDesc(c))+'</span></li>').join(''):'<li><span></span><span style="color:var(--ok)">Kod yok</span></li>'}
+const UNREAD_LI=()=>'<li class="unread"><span></span><span style="color:var(--warn)">'+LG('Okunamadı — tekrar deneyin','Could not read — try again')+'</span></li>';
+function dtcList(el,codes){el.innerHTML=codes==null?UNREAD_LI():codes.length?codes.map(c=>'<li><b>'+esc(c)+'</b><span>'+esc(dtcDesc(c))+'</span></li>').join(''):'<li><span></span><span style="color:var(--ok)">Kod yok</span></li>'}
 const LG=(tr,en)=>window.__lang==='en'?en:tr;
 function clrLog(){try{return JSON.parse(localStorage.getItem('corsaobd.clr')||'[]')}catch(e){return[]}}
 const DTCK={};
 function renderCodes(){const all=[];const add=(c,t,cl)=>{if(!all.some(x=>x.c===c&&x.t===t))all.push({c,t,cl})};
  (DTCK['03']||[]).forEach(c=>add(c,'Kayıtlı','bad'));(DTCK['07']||[]).forEach(c=>add(c,'Bekleyen','no'));(DTCK['0A']||[]).forEach(c=>add(c,'Kalıcı','no'));
- $('dAll').innerHTML=!DTCK.read?'<li><span></span><span style="color:var(--mute)">Okunmadı</span></li>':all.length?all.map(x=>'<li><b>'+esc(x.c)+'</b><span>'+esc(dtcDesc(x.c))+'</span><span class="tag '+x.cl+'">'+x.t+'</span></li>').join(''):'<li><span></span><span style="color:var(--ok)">Kayıtlı, bekleyen veya kalıcı kod yok</span></li>'}
+ const un=['03','07','0A'].filter(md=>DTCK.read&&DTCK[md]==null);
+ $('dAll').innerHTML=!DTCK.read?'<li><span></span><span style="color:var(--mute)">Okunmadı</span></li>':un.length===3?UNREAD_LI():(un.length?'<li class="unread"><span></span><span style="color:var(--warn)">'+LG('Bir kısmı okunamadı ('+un.map(m=>({'03':'kayıtlı','07':'bekleyen','0A':'kalıcı'})[m]).join(', ')+') — tekrar deneyin','Partly unreadable ('+un.map(m=>({'03':'stored','07':'pending','0A':'permanent'})[m]).join(', ')+') — try again')+'</span></li>':'')+(all.length?all.map(x=>'<li><b>'+esc(x.c)+'</b><span>'+esc(dtcDesc(x.c))+'</span><span class="tag '+x.cl+'">'+x.t+'</span></li>').join(''):un.length?'':'<li><span></span><span style="color:var(--ok)">Kayıtlı, bekleyen veya kalıcı kod yok</span></li>')}
 function renderClr(){const g=k=>S.vals[k]?.v,km=g('31'),mn=g('4E'),w=g('30');
  $('clrKm').textContent=km==null?'—':fmtN(km,0);$('clrT').textContent=mn==null?'—':mn<60?mn+' dk':fmtN(mn/60,mn<600?1:0)+' sa';$('clrW').textContent=w==null?'—':w;
  const L=[];const s03=DTCK['03']||[],s0A=DTCK['0A']||[];
@@ -2647,21 +2788,23 @@ const MON={};
 $('dRead').onclick=async()=>{if(!needConn())return;const bt=$('dRead');bt.disabled=true;bt.textContent='Okunuyor…';
  try{const m=await S.obd.monitor();if(m){S.mil=m.mil;S.dtcCount=m.count;MON.tests=m.tests;$('milBox').innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 26V15h4l3-4h10l3 4h4v11z" fill="none" stroke="'+(m.mil?'var(--warn)':'var(--mute)')+'" stroke-width="2.4" stroke-linejoin="round"/></svg>'+(m.mil?'<b style="color:var(--warn)">Motor arıza lambası YANIYOR</b>':'Arıza lambası sönük')+' · '+m.count+' kayıtlı kod';
    $('mons').innerHTML='<div class="mon">'+m.tests.map(t=>'<span>'+esc(t.n)+'</span><span class="tag '+(t.ok?'ok':'no')+'">'+(t.ok?'Tamam':'Tamamlanmadı')+'</span>').join('')+'</div>'}
-  for(const md of['03','07','0A']){try{DTCK[md]=await S.obd.dtcs(md)}catch(e){DTCK[md]=[]}}DTCK.read=true;
+  for(const md of['03','07','0A']){try{DTCK[md]=await S.obd.dtcs(md)}catch(e){DTCK[md]=null;errLog('dtc',e)}}DTCK.read=true;
+  /* P0-2: 0101 kayıtlı kod sayısı > 0 ama Mod 03 boş döndüyse liste okunamamış say (kod yok DEĞİL) */
+  if(m&&m.count>0&&Array.isArray(DTCK['03'])&&!DTCK['03'].length){DTCK['03']=null;errLog('dtc','0101 '+m.count+' kod diyor, Mod 03 boş')}
   dtcList($('d03'),DTCK['03']);dtcList($('d07'),DTCK['07']);dtcList($('d0A'),DTCK['0A']);renderCodes();
   for(const p of['31','4E','30']){try{const v=await S.obd.query01(p,'ui');if(v!=null)setVal(p,v)}catch(e){}}
   try{const f=await S.obd.freeze();$('ffBox').hidden=!f.dtc;$('ff').innerHTML=f.dtc?'<p style="margin:0 0 8px;color:var(--ink)">Tetikleyen kod: <b>'+esc(f.dtc)+'</b></p><table><tbody>'+f.vals.map(v=>'<tr><td>'+esc(PIDS[v.pid].n)+'</td><td class="r">'+esc(typeof v.v==='number'?fmtN(v.v,PIDS[v.pid].d):v.v)+' '+esc(PIDS[v.pid].u)+'</td></tr>').join('')+'</tbody></table>':''}catch(e){}
   renderClr()}
- catch(e){toast('Okuma hatası: '+e.message)}bt.disabled=false;bt.textContent='Kodları oku'};
+ catch(e){errLog('dtc',e);toast('Okuma hatası: '+e.message)}bt.disabled=false;bt.textContent='Kodları oku'};
 $('dClear').onclick=async()=>{if(!needConn())return;
- let codes=[];try{for(const md of['03','07']){const c=await S.obd.dtcs(md);c.forEach(x=>{if(!codes.includes(x))codes.push(x)})}}catch(e){}
+ let codes=[];try{for(const md of['03','07']){const c=await S.obd.dtcs(md);c.forEach(x=>{if(!codes.includes(x))codes.push(x)})}}catch(e){codes=null;errLog('dtc',e)}
  const tok=await clearDialog(codes);if(!tok)return;/* S1: belirteç yalnızca kullanıcı "Anladım"ı işaretleyip Sil'e dokununca verilir */
  const km=S.vals['31']?.v??null;
  try{const ok=await S.obd.clear(tok);toast(ok?'Kodlar silindi.':'Motor beyni silmeyi reddetti.');
-  if(ok){const lg=clrLog();lg.unshift({d:Date.now(),codes,km});try{localStorage.setItem('corsaobd.clr',JSON.stringify(lg.slice(0,20)))}catch(e){}$('dRead').click()}}catch(e){toast('Silinemedi: '+e.message)}};
+  if(ok){const lg=clrLog();lg.unshift({d:Date.now(),codes:codes||[],km});try{localStorage.setItem('corsaobd.clr',JSON.stringify(lg.slice(0,20)))}catch(e){}$('dRead').click()}}catch(e){toast('Silinemedi: '+e.message)}};
 /* S2: kod silme onayı — "Anladım" işaretlenmeden Sil etkin olmaz; Sil'e gerçek dokunuş RO.grantClear ile tek kullanımlık belirteç üretir */
 function clearDialog(codes){return new Promise(res=>{const m=$('clrM'),ck=$('clrOk'),go=$('clrGo');ck.checked=false;go.disabled=true;
- $('clrCodes').textContent=codes&&codes.length?LG('Silinecek kodlar: ','Codes to clear: ')+codes.join(', '):LG('Okunan kayıtlı veya bekleyen kod yok.','No stored or pending codes were read.');
+ $('clrCodes').textContent=codes==null?LG('Kodlar okunamadı; silinecek kodlar listelenemiyor.','Codes could not be read; the codes to clear cannot be listed.'):codes.length?LG('Silinecek kodlar: ','Codes to clear: ')+codes.join(', '):LG('Okunan kayıtlı veya bekleyen kod yok.','No stored or pending codes were read.');
  m.hidden=false;ck.focus();
  const done=v=>{m.hidden=true;ck.onchange=go.onclick=$('clrNo').onclick=null;res(v)};
  ck.onchange=()=>{go.disabled=!ck.checked};
@@ -2782,7 +2925,7 @@ async function stopRec(){if(!REC||REC.done)return;REC.done=true;REC.stop=true;S.
  let t1=performance.now();const gaps=(REC.gaps||[]).slice();if(REC.paused&&REC.gap0)t1=REC.gap0;/* yeniden bağlanamadıysa veri kopmada biter */REC=null;
  const gapS=gaps.reduce((a,g)=>a+Math.max(0,Math.min(g[1],(t1-recT)/1000)-g[0]),0);
  if(raw.length<5){$('recInfo').textContent='Kayıt çok kısa; dosya oluşturulmadı.';$('recTime').textContent=pad2(Math.floor(recDur()/60))+':'+pad2(recDur()%60);return}
- const meta={veh:vehName(),ad:$('stxt').textContent,dtc:S.recDtc||'',gaps,health:(AN.health||[]).filter(h=>h[1]!=='wait').map(h=>h.slice(0,4))};const G=buildCSV(raw,recT,t1,recWall,meta);
+ const meta={veh:vehName(),ad:$('stat').dataset.full||$('stxt').textContent,dtc:S.recDtc||'',gaps,health:(AN.health||[]).filter(h=>h[1]!=='wait').map(h=>h.slice(0,4))};const G=buildCSV(raw,recT,t1,recWall,meta);
  const r={id:Date.now().toString(36),demo:DEMO||undefined,wall:recWall,dur:Math.max(0,(t1-recT)/1000-gapS),gap:gapS,rows:G.T.length,cols:G.cols.length,veh:meta.veh};const html=reportHTML(G,meta,r);let pdf=null;try{pdf=PDF.build(PDF.recordPages(G,meta,r))}catch(e){console.warn(e)}
  try{await idb('readwrite',st=>st.put(G.csv,'rec:'+r.id));await idb('readwrite',st=>st.put(html,'rep:'+r.id));if(pdf)await idb('readwrite',st=>st.put(pdf,'pdf:'+r.id));RECS.unshift(r);const old=RECS.splice(20);for(const o of old){for(const p of['rec:','rep:','pdf:'])await idb('readwrite',st=>st.delete(p+o.id))}await idb('readwrite',st=>st.put(RECS,'rec:list'))}catch(e){}
  renderRecs();$('recTime').textContent='✓';$('recInfo').textContent='Kayıt tamamlandı: '+fmtN(r.cols,0)+' veri, '+fmtN(r.rows,0)+' satır. Rapor kaydediliyor…';
@@ -2853,7 +2996,7 @@ $('tdl').onclick=()=>exportText('corsa-konsol.txt',S.log.map(([d,x])=>(d==='<'?'
 
 /* ===== Ayarlar ===== */
 if(IN_APP){$('txAnd').hidden=false;document.querySelectorAll('[name=tx]').forEach(r=>{if(r.value==='serial'||r.value==='ble')r.parentElement.hidden=true})}
-const TXH={android:'Klasik Bluetooth OBD adaptörü. Önce ekranın Android Bluetooth ayarlarından eşleştirin; uygulama son seçilen adaptöre açılışta kendiliğinden bağlanır.',serial:'USB kablolu adaptör veya bilgisayarla eşleşmiş Bluetooth (klasik) adaptör. Bilgisayarda Chrome/Edge gerekir.',ble:'Bluetooth 4.0/LE adaptör. iPhone’da bu sayfayı Bluefy’da açın; bilgisayar ve Android’de Chrome yeterli. Sağ üstteki Bağlan’a basın ve listeden adaptörü seçin (adı genelde OBDII, OBD, V-LINK veya IOS-Vlink).',demo:'Adaptör olmadan denemek için sahte bir araç.'};
+const TXH={android:'Klasik Bluetooth OBD adaptörü. Önce ekranın Android Bluetooth ayarlarından eşleştirin; uygulama son seçilen adaptöre açılışta kendiliğinden bağlanır.',serial:'USB kablolu adaptör veya bilgisayarla eşleşmiş Bluetooth (klasik) adaptör. Bilgisayarda Chrome/Edge gerekir.',ble:'Bluetooth 4.0/LE adaptör. iPhone’da bu sayfayı Bluefy’da açın; bilgisayar ve Android’de Chrome yeterli. Sağ üstteki Bağlan’a basın ve listeden adaptörü seçin (adı genelde OBDII, OBD, V-LINK veya IOS-Vlink).',demo:'DEMO açık: gösterilen veriler sahte araca aittir. Gerçek araca bağlanmak için üstteki kırmızı şeritten “Demodan çık”a dokunun.'};
 Object.assign(TXH,{android_wifi:'Wi-Fi OBD adaptörü (çoğu iPhone uyumlu v1.5 Wi-Fi adaptör). Varsayılan adres 192.168.0.10, port 35000.',android_usb:'USB kablolu OBD adaptörü (CH340, FTDI, PL2303, CP210x). Hız kendiliğinden bulunur.'});
 /* T5: Android uygulamasında (yeni APK) Bluetooth / Wi-Fi / USB seçimi; eski APK'da yalnızca klasik BT */
 const ATR=IN_APP?A_TR():null;
@@ -2877,7 +3020,7 @@ $('txSeg').onchange=e=>{set.tx=e.target.value;saveSet();loadSet()};
 $('atxSeg').onchange=e=>{if(e.target.name!=='atx')return;set.atx=e.target.value;if(!TEST)set.tx='android';saveSet();loadSet()};
 $('sHost').onchange=e=>{const v=e.target.value.trim();if(/^[\w.-]+$/.test(v)){set.wHost=v;set.wOk=0;saveSet()}else{toast('Geçerli bir adres girin (ör. 192.168.0.10)');loadSet()}};
 $('sPort').onchange=e=>{const v=+e.target.value;if(v>=1&&v<=65535&&Number.isInteger(v)){set.wPort=v;set.wOk=0;saveSet()}else{toast('Port 1 ile 65535 arasında olmalı');loadSet()}};
-window.__usbAtt=()=>{if(!$('usbBox').hidden)renderUsb()};if(IN_APP&&!window.AndroidOBD_onEvent)window.AndroidOBD_onEvent=t=>{if(t==='usb-attached')window.__usbAtt()};
+window.__usbAtt=()=>{if(!$('usbBox').hidden)renderUsb()};/* P0-6: 'usb-attached' BRIDGE ile dinleniyor */
 $('sBaud').onchange=e=>{set.baud=+e.target.value;saveSet()};$('sProto').onchange=e=>{set.proto=e.target.value;saveSet()};
 for(const[id,k,lo,hi]of[['sInt','interval',0,2000],['sCc','cc',500,5000],['sVe','ve',40,110],['sTank','tank',20,90],['sPrice','price',0,500],['sMass','mass',700,2500]])$(id).onchange=e=>{const v=+e.target.value;if(v>=lo&&v<=hi){set[k]=v;saveSet()}else{toast(lo+' ile '+hi+' arasında olmalı');loadSet()}};
 /* ===== T6: Adaptör testi (gerçek sürüm, sahte klon tespiti, komut desteği, hız) ===== */
@@ -3419,7 +3562,7 @@ function makePicker(p,init,onChange,showKm){const $p=s=>document.getElementById(
   catch(e){$p('VinN').textContent='Şasi numarası okunamadı. Ruhsattan yazabilir veya listeden seçebilirsiniz.'}
   finally{b.disabled=false;b.textContent='Araçtan oku'}};
  fill();return{get:val,set:v=>{cur={...(v||{})};fill()},spec:()=>spec(val())}}
-/* --- etkin araç: kendi aracı veya ekspertizdeki araç --- */
+/* --- etkin araç: kendi aracı veya ön kontroldeki araç --- */
 let active=null,tempOn=false;
 function apply(s,temp){active=s;if(!s)return;
  if(s.cc)set.cc=s.cc;if(s.kg)set.mass=s.kg+75;if(s.tank)set.tank=s.tank;set.coolMax=s.c||105;set.fuelType=s.fuel||'B';
@@ -3484,6 +3627,7 @@ function tourAt(t){const f=window.__exDemo.f,r=Math.random,o={};let T=t;
   [2,idle],
   [16,u=>{drive(Math.min(30,7.5*u),13.6,15);window.__exBump=u>4?u-4:-1}],
  ];
+ /* motor rölantide ısınır (P0-4: tam gaz testleri 75 °C'de açılır) */{const ie=2.7+60*f+4;o.coolant=t<ie?58+32*t/ie:Math.min(92,90+(t-ie)*.02)}
  window.__exBump=-1;for(const[d,fn]of S_){if(T<d){fn(T);return o}T-=d}idle();return o}
 window.__exSim=s=>{const d=window.__exDemo;if(!d)return s;const o=tourAt((Date.now()-d.t0)/1000);const x={...s,...o};if(o.volt==null&&x.rpm>500)x.volt=14.1+Math.random()*.1;const cut=x.state==='dec'&&x.rpm>1250&&x.spd>15;x.lam=cut?1.99:1;x.o2=cut?.05:.45+.4*Math.sin(x.t*7);return x};
 
@@ -3491,8 +3635,8 @@ window.__exSim=s=>{const d=window.__exDemo;if(!d)return s;const o=tourAt((Date.n
 const STEPS=[
 {id:'kayit',t:'Kayıt kontrolü',auto:'Test başlarken kendiliğinden okunur.',i:'Bir şey yapmanıza gerek yok. Arıza kodları, kodların ne zaman silindiği ve emisyon hazırlık testleri test başında okunur.'},
 {id:'mars',t:'Marş ve akü testi',i:'Motoru kapatın (kontak açık kalsın), birkaç saniye bekleyin ve motoru yeniden çalıştırın. Marş anındaki voltaj düşüşü ve ardından şarj voltajı ölçülür.',next:'Motoru kapatıp yeniden çalıştırın'},
-{id:'rolanti',t:'Rölanti kararlılığı',i:'Araç dururken, vites boşta ve ayağınız pedallardayken toplam 20 saniye rölantide bekleyin. Trafik ışıklarındaki beklemeler de sayılır. Klima kapalıysa sonuç daha net olur.',next:'Araç dururken 20 sn rölantide bekleyin'},
-{id:'gaz',t:'Gaz tepkisi',i:'Araç dururken ve vites boştayken gaza 3 kez hızlıca basıp bırakın (yaklaşık 3000 dev/dk). Her basıştan sonra devrin düşmesini bekleyin.',next:'Dururken gaza 3 kez hızlıca basıp bırakın'},
+{id:'rolanti',t:'Rölanti kararlılığı',ia:'Araç dururken, vites P veya N konumunda (ya da frene basılıyken) toplam 20 saniye rölantide bekleyin. Trafik ışıklarındaki beklemeler de sayılır. Klima kapalıysa sonuç daha net olur.',nexta:'Araç dururken (P/N) 20 sn rölantide bekleyin',i:'Araç dururken, vites boşta ve ayağınız pedallardayken toplam 20 saniye rölantide bekleyin. Trafik ışıklarındaki beklemeler de sayılır. Klima kapalıysa sonuç daha net olur.',next:'Araç dururken 20 sn rölantide bekleyin'},
+{id:'gaz',t:'Gaz tepkisi',ia:'Araç dururken ve vites P veya N konumundayken gaza 3 kez hızlıca basıp bırakın (yaklaşık 3000 dev/dk). Bazı otomatik şanzımanlı araçlar P/N’de devri sınırlar; o zaman bu test ölçülemez.',nexta:'P/N’de dururken gaza 3 kez hızlıca basıp bırakın',i:'Araç dururken ve vites boştayken gaza 3 kez hızlıca basıp bırakın (yaklaşık 3000 dev/dk). Her basıştan sonra devrin düşmesini bekleyin.',next:'Dururken gaza 3 kez hızlıca basıp bırakın'},
 {id:'h050',t:'0–50 km/s hızlanma',i:'Güvenli, boş ve düz bir yolda tamamen durduktan sonra kararlı şekilde hızlanın. Kalkıştan 50 km/s’ye kadar geçen süre kendiliğinden tutulur; 0–60 testiyle aynı kalkışta ölçülür.',next:'Durduktan sonra kararlı şekilde hızlanın',road:1},
 {id:'h060',t:'0–60 km/s hızlanma',i:'Güvenli, boş ve düz bir yolda tamamen durduktan sonra kararlı şekilde 60 km/s’ye hızlanın. Kalkıştan 60’a kadar süre kendiliğinden tutulur; arada yavaşlamayın.',next:'Durduktan sonra kararlı şekilde 60 km/s’ye hızlanın',road:1},
 {id:'cekis',t:'Vites sonrası kökleme',i:'Yaklaşık 40 km/s’de 3. vitese geçin ve hemen gaza sonuna kadar basın; vites değiştirmeden 75 km/s’yi geçin. Debriyaj kayması ve çekiş gücü ölçülür.',next:'40 km/s’de 3. viteste gaza sonuna kadar basın, 75’e çıkın',road:1},
@@ -3507,14 +3651,17 @@ const SI=Object.fromEntries(STEPS.map((s,i)=>[s.id,i]));
 /* --- veri okuma --- */
 async function q(k,row){if(k==='RV'){try{const m=(await S.elm.send('ATRV',2000,'ex')).match(/([\d.]+)\s*V/i);if(m){row.RV=+m[1];setVal('RV',+m[1])}}catch(e){}return}
  if(!S.obd.supported.has(k))return;try{const v=await S.obd.query01(k,'ex');if(v!=null){setVal(k,v);row[k]=v}}catch(e){}}
+/* P0-2: okunamayan kayıt null kalır ("kod yok" değil); puanlamada "ölçülmedi" sayılır */
 async function readMem(){const d={};
- try{d.dtc=await S.obd.dtcs('03')}catch(e){d.dtc=null}try{d.pend=await S.obd.dtcs('07')}catch(e){d.pend=null}try{d.perm=await S.obd.dtcs('0A')}catch(e){d.perm=null}
- try{const m=await S.obd.monitor();if(m){d.mil=m.mil;d.tests=m.tests.length;d.notReady=m.tests.filter(x=>!x.ok).map(x=>x.n)}}catch(e){}
+ for(const[k,md]of[['dtc','03'],['pend','07'],['perm','0A']]){try{d[k]=await S.obd.dtcs(md)}catch(e){d[k]=null;errLog('dtc',e)}}
+ try{const m=await S.obd.monitor();if(m){d.mil=m.mil;d.cnt=m.count;d.tests=m.tests.length;d.notReady=m.tests.filter(x=>!x.ok).map(x=>x.n)}else d.monErr=true}catch(e){d.monErr=true;errLog('dtc',e)}
+ if(d.cnt>0&&Array.isArray(d.dtc)&&!d.dtc.length){d.dtc=null;errLog('dtc','0101 '+d.cnt+' kod diyor, Mod 03 boş')}
  const row={};for(const k of['31','30','21','05'])await q(k,row);for(const k in row)d['p'+k]=row[k];
- const n=(d.dtc||[]).length,p=(d.pend||[]).length;
- return{d,sum:(n?n+' kayıtlı arıza kodu':'Kayıtlı arıza kodu yok')+(p?' · '+p+' bekleyen':'')+(d.p31!=null?' · kodlar silineli '+fmtN(d.p31,0)+' km':'')}}
+ if(d.dtc==null)return{d,unread:true,sum:'Arıza kodları okunamadı — tekrar deneyin'};
+ const n=d.dtc.length,p=(d.pend||[]).length;
+ return{d,sum:(n?n+' kayıtlı arıza kodu':'Kayıtlı arıza kodu yok')+(p?' · '+p+' bekleyen':'')+(d.pend==null?' · bekleyen kodlar okunamadı':'')+(d.monErr?' · arıza lambası durumu okunamadı':'')+(d.p31!=null?' · kodlar silineli '+fmtN(d.p31,0)+' km':'')}}
 function done(id,res){if(!R||R.data[id]&&!res.better)return;delete res.better;const first=!R.data[id];R.data[id]=res;R.st[id].p=1;
- if(first){R.flash=id;toast('✓ '+(window.__tr?window.__tr(STEPS[SI[id]].t):STEPS[SI[id]].t))}R.dirty=true}
+ if(first){R.flash=id;const nm=window.__tr?window.__tr(STEPS[SI[id]].t):STEPS[SI[id]].t;toast('✓ '+nm);if(document.body.classList.contains('exdrive'))say(nm+LG(' tamamlandı',' done'),true)}R.dirty=true}
 const prog=(id,p,txt)=>{const s=R.st[id];if(R.data[id])return;s.p=Math.max(0,Math.min(.99,p));if(txt!=null)s.txt=txt;R.dirty=true};
 
 /* --- algılayıcılar: her yeni okumada çalışır --- */
@@ -3523,17 +3670,18 @@ const at=(t0,a,t1,b,th)=>t0+(th-a)/((b-a)||1e-9)*(t1-t0);
 function feed(r){const L=R.L,P=R.P,dt=Math.min(1,Math.max(0,r.t-(P.t??r.t)));const st=R.st;
  const v=r['0D'],n=r['0C'];const spd=L['0D'],rpm=L['0C'];
  /* marş */
- if(!R.data.mars){const m=st.mars;if(r.RV!=null){
+ if(!R.data.mars&&!isNA('mars')){const m=st.mars;if(r.RV!=null){
    if(R.off){m.rv=(m.rv||[]).slice(-20);if(!m.dip)m.rv.push(r.RV);const rest=med(m.rv.slice(0,Math.max(1,m.rv.length-2)));
     if(rest!=null&&r.RV<rest-.8){m.dip=true;m.rest=m.rest??rest;m.min=Math.min(m.min??99,r.RV)}prog('mars',m.dip?.5:.25,m.dip?'Marş algılandı…':'Motor kapalı: şimdi çalıştırın')}
    if(m.dip&&r.RV>13.2){m.chg=(m.chg||[]);m.chg.push(r.RV);if(m.chg.length>=3)done('mars',{d:{rest:m.rest,crank:m.min,chg:med(m.chg)},sum:'Dinlenme '+fmtN(m.rest,2)+' V · marşta en düşük '+fmtN(m.min,2)+' V · şarj '+fmtN(med(m.chg),2)+' V'})}}}
  /* rölanti + gaz (araç dururken) */
  if(spd!=null&&spd<1&&!R.off){
-  const g=st.gaz;if(!R.data.gaz&&n!=null){if(!g.s&&n<1400)g.s={t0:r.t};else if(g.s&&!g.s.up&&n>=2500){g.s.up=r.t;g.s.pk=n;R.lastBlip=r.t}
+  const g=st.gaz;if(!R.warm)g.s=null;/* P0-4: soğuk motorda gaz testi yok */
+  if(!R.data.gaz&&n!=null&&R.warm&&!isNA('gaz')){if(!g.s&&n<1400)g.s={t0:r.t};else if(g.s&&!g.s.up&&n>=2500){g.s.up=r.t;g.s.pk=n;R.lastBlip=r.t}
    else if(g.s&&g.s.up&&!g.s.dn){R.lastBlip=r.t;if(n>g.s.pk)g.s.pk=n;else if(n<1400){g.b=g.b||[];g.b.push({rise:g.s.up-g.s.t0,fall:r.t-g.s.up,pk:g.s.pk});g.s={t0:r.t};prog('gaz',g.b.length/3,g.b.length+' / 3 basış')}}
    else if(g.s&&!g.s.up&&n<1400)g.s.t0=r.t;
    if(g.b&&g.b.length>=3){const d={rise:med(g.b.map(b=>b.rise)),fall:med(g.b.map(b=>b.fall)),n:g.b.length,peak:Math.max(...g.b.map(b=>b.pk))};done('gaz',{d,sum:d.n+' basış · yükselme '+fmtN(d.rise,2)+' sn · düşüş '+fmtN(d.fall,2)+' sn'})}}
-  const i=st.rolanti,ctw=L['05'];if(!R.data.rolanti&&rpm>400&&rpm<1300&&ctw!=null&&ctw<75){prog('rolanti',(i.acc||0)/(20*F()),'Motor ısınıyor: '+fmtN(ctw,0)+' / 75 °C')}
+  const i=st.rolanti,ctw=L['05'];if(isNA('rolanti')){}else if(!R.data.rolanti&&rpm>400&&rpm<1300&&ctw!=null&&ctw<75){prog('rolanti',(i.acc||0)/(20*F()),'Motor ısınıyor: '+fmtN(ctw,0)+' / 75 °C')}
   else if(!R.data.rolanti&&rpm>400&&rpm<1300&&r.t-(R.lastBlip??-99)>3){i.acc=(i.acc||0)+dt;
    for(const k of['0C','06','07','0B','05','RV'])if(r[k]!=null)(i[k]=i[k]||[]).push(r[k]);
    if(r['14']!=null){if(i.o2l!=null&&(i.o2l-.45)*(r['14']-.45)<0)i.sw=(i.sw||0)+1;i.o2l=r['14'];i.o2n=(i.o2n||0)+1}
@@ -3542,7 +3690,7 @@ function feed(r){const L=R.L,P=R.P,dt=Math.min(1,Math.max(0,r.t-(P.t??r.t)));con
     done('rolanti',{d,sum:'Ortalama '+fmtN(d.rpm,0)+' dev/dk · dalgalanma ±'+fmtN(d.rpmSd,0)+' · trim '+fmtN((d.stft||0)+(d.ltft||0),1)+' %'})}}}
  if(v!=null){const pv=P.v,pt=P.vt;
   /* 0–60 */
-  const h=st.h060;if(v<1){h.arm=r.t;h.go=null;h.max=0}
+  const h=st.h060;if(!R.warm){h.arm=h.go=null}else if(v<1){h.arm=r.t;h.go=null;h.max=0}
   if(h.arm!=null&&h.go==null&&cross(pv,v,1,true))h.go=at(pt,pv,r.t,v,1);
   if(h.go!=null){h.max=Math.max(h.max,v);if(v<h.max-4||r.t-h.go>25){h.go=null;h.arm=null}else{if(!R.data.h060)prog('h060',v/60,fmtN(r.t-h.go,1)+' sn');if(!R.data.h050)prog('h050',v/50,fmtN(r.t-h.go,1)+' sn');
    if(cross(pv,v,50,true)){const t050=at(pt,pv,r.t,v,50)-h.go,o5=R.data.h050?.d.t050;if(o5==null||t050<o5)done('h050',{d:{t050},sum:'0–50 km/s: '+fmtN(t050,1)+' sn',better:o5!=null})}
@@ -3550,7 +3698,7 @@ function feed(r){const L=R.L,P=R.P,dt=Math.min(1,Math.max(0,r.t-(P.t??r.t)));con
     if(old==null||t060<old)done('h060',{d:{t060,rpmMax:rpm},sum:'0–60 km/s: '+fmtN(t060,1)+' sn',better:old!=null})}}}
   /* vites sonrası kökleme 45→75 */
   const c=st.cekis;if(n!=null&&v>25&&v<56){c.k=(c.k||[]).filter(x=>r.t-x[0]<3);c.k.push([r.t,v/n*1000])}
-  if(!c.on&&cross(pv,v,45,true)&&c.k&&c.k.length>=2){c.on={t0:at(pt,pv,r.t,v,45),k0:med(c.k.map(x=>x[1])),slip:0,rpm:[],thr:[],ld:[]}}
+  if(!c.on&&R.warm&&!isNA('cekis')&&cross(pv,v,45,true)&&c.k&&c.k.length>=2){c.on={t0:at(pt,pv,r.t,v,45),k0:med(c.k.map(x=>x[1])),slip:0,rpm:[],thr:[],ld:[]}}
   if(c.on){const o=c.on;if(n!=null){const k=v/n*1000,s=(o.k0/k-1)*100;if(Math.abs(s)>14||v<40){c.on=null}else{o.slip=Math.max(o.slip,s);o.rpm.push(n)}}
    if(r['11']!=null&&c.on)o.thr.push(r['11']);if(r['04']!=null&&c.on)o.ld.push(r['04']);
    if(c.on&&r.t-o.t0>14)c.on=null;
@@ -3567,7 +3715,7 @@ function feed(r){const L=R.L,P=R.P,dt=Math.min(1,Math.max(0,r.t-(P.t??r.t)));con
     if(el>=need){const x=cr.x,d={tg:Math.round(avg(cr.v)/10)*10,spd:avg(cr.v),spdSd:sdv(cr.v),rpm:avg(x['0C']||[]),stft:avg(x['06']||[]),ltft:avg(x['07']||[]),cool:Math.max(...(x['05']||[]),-99),load:avg(x['04']||[]),rv:med(x.RV||[])};
      done('sabit',{d,sum:fmtN(d.spd,0)+' km/s · '+fmtN(d.rpm,0)+' dev/dk · sıcaklık en çok '+(d.cool>-40?fmtN(d.cool,0)+' °C':'—')+' · şarj '+(d.rv?fmtN(d.rv,1)+' V':'—')})}}}
   /* serbest yavaşlama (boşta) */
-  const co=st.serbest;if(!R.data.serbest&&rpm!=null){const neut=rpm<1300&&!R.off;
+  const co=st.serbest;if(!R.data.serbest&&rpm!=null&&!isNA('serbest')){const neut=rpm<1300&&!R.off;
    if(neut&&v>=50&&(pv==null||v<=pv+.5)){if(!co.s){if(v>=60)co.s={t0:r.t,v0:v}}else{const drop=co.s.v0-v;prog('serbest',drop/12,'−'+fmtN(Math.max(0,drop),0)+' km/s');
      if(drop>=12&&r.t-co.s.t0>=5){const dec=drop/(r.t-co.s.t0),vm=(co.s.v0+v)/2/3.6,m=(R.car.kg||1100)+90,exp=(9.81*.012+.5*1.2*.7*vm*vm/m)*3.6;
       done('serbest',{d:{dec,exp,ratio:dec/exp,neutral:true},sum:'Yavaşlama '+fmtN(dec,2)+' km/s/sn (beklenen ≈'+fmtN(exp,2)+')'})}}}
@@ -3589,18 +3737,35 @@ function feed(r){const L=R.L,P=R.P,dt=Math.min(1,Math.max(0,r.t-(P.t??r.t)));con
  P.t=r.t}
 
 /* --- örnekleme döngüsü --- */
-async function loop(){const rot=['11','06','07','0B','05','14','04','RV','11','06','0B','RV'];let n=0,ri=0,miss=0;S.pausePoll=true;S.exRun=true;
- try{const m=await readMem();if(R){R.data.kayit=m;R.st.kayit.p=1;R.dirty=true}
-  while(R&&!R.stop&&S.on){const row={};
-   if(R.off){await q('RV',row);if(n%4===0)await q('0C',row)}
+/* P0-1: bağlantı koparsa döngü bitmez, duraklar; bağlantı ne zaman gelirse (otomatik ya da elle "Bağlan") kaldığı yerden sürer.
+   Duraklamada: 30 dk sayaç durur, ölçüm zamanı kaymaz, yarım kalan ölçümler (ör. 0–60) sıfırlanır; kopma süresi rapora yazılır. */
+function pauseBegin(){if(!R||R.pause0)return;R.pause0=Date.now();R.pp0=performance.now();R.lostN=(R.lostN||0)+1;R.lost=true;R.dirty=true;errLog('ex','Ön kontrol duraklatıldı: bağlantı koptu')}
+function pauseEnd(){if(!R||!R.pause0)return;const ms=Date.now()-R.pause0,pms=performance.now()-R.pp0;R.pause0=0;
+ if(ST.until)ST.until+=ms;saveST();R.lostMs=(R.lostMs||0)+ms;R.tp+=pms;/* ölçüm zamanı: kopma aralığı yok sayılır */
+ R.P={};R.off=false;const st=R.st;st.h060.arm=st.h060.go=null;st.cekis.on=null;st.cekis.k=[];st.sabit.t0=null;st.sabit.a=null;st.serbest.s=null;st.fren.t40=null;st.gaz.s=null;
+ S.pausePoll=true;R.dirty=true;toast(LG('Bağlantı geri geldi — ön kontrol sürüyor','Connection restored — pre-check continues'))}
+async function loop(){const rot=['11','06','07','0B','05','14','04','RV','11','06','0B','RV'];let n=0,ri=0,miss=0,memTry=0,memT=0;S.pausePoll=true;S.exRun=true;
+ try{
+  while(R&&!R.stop){
+   if(!S.on||!S.obd){pauseBegin();await sleep(200);continue}
+   if(R.pause0){pauseEnd();miss=0}
+   S.pausePoll=true;
+   /* kayıt kontrolü: okunamazsa (P0-2) 15 sn arayla 3 kez daha denenir */
+   if((!R.data.kayit||R.data.kayit.unread)&&memTry<4&&performance.now()-memT>(memTry?15000:0)){memTry++;memT=performance.now();const m=await readMem();if(!R||R.stop)break;if(!S.on)continue;if(m.unread)m.sum=memTry<4?'Arıza kodları okunamadı — tekrar deneniyor…':'Arıza kodları okunamadı — tekrar deneyin (rapor oluşturulurken yeniden okunur)';R.data.kayit=m;R.st.kayit.p=m.unread?0:1;R.dirty=true}
+   const row={};
+   if(R.off&&!R.car.hybrid){await q('RV',row);if(n%4===0)await q('0C',row)}
    else{await q('0D',row);await q('0C',row);if(R.L['0D']<1&&!R.data.rolanti)await q('14',row);if(R.L['0D']>25&&n%2===1)await q('04',row);if(n%2===0)await q(rot[ri++%rot.length],row)}
-   if(row['0C']!=null){miss=0;R.off=row['0C']<300}else if(!R.off&&++miss>=4)R.off=true;
-   row.t=(performance.now()-R.tp)/1000;Object.assign(R.L,row);n++;feed(row);
+   if(R.car.hybrid)R.off=false;/* hibrit: motor durması normaldir, "motoru çalıştırın" denmez */else if(row['0C']!=null){miss=0;R.off=row['0C']<300}else if(!R.off&&++miss>=4)R.off=true;
+   if(!S.on)continue;/* sorgu sırasında koptu: bu satır eksik, işlenmez */
+   row.t=(performance.now()-R.tp)/1000;Object.assign(R.L,row);n++;{const w=warmState().warm;if(w!==R.warm||(!w&&row['05']!=null))R.dirty=true;R.warm=w}feed(row);
    await sleep(set.tx==='demo'?30:0)}}
- catch(e){console.warn(e)}finally{S.pausePoll=false;S.exRun=false}}
+ catch(e){console.warn(e);errLog('ex',e)}finally{S.pausePoll=false;S.exRun=false}}
 function motion(e){if(!R)return;const a=e.accelerationIncludingGravity;if(!a||a.z==null)return;const g=Math.hypot(a.x||0,a.y||0,a.z);R.gm=R.gm==null?g:R.gm*.98+g*.02;R.mot.push([performance.now(),g-R.gm]);if(R.mot.length>2000)R.mot.splice(0,500)}
 function fakeMotion(){if(!R)return;const u=window.__exBump;let v=(Math.random()-.5)*.25;if(u!=null&&u>=0){const k=(u*1000)%4000;if(k<1800)v+=3.2*Math.exp(-k/1000)*Math.sin(k/1000*2*Math.PI*1.6)}R.mot.push([performance.now(),v]);if(R.mot.length>2000)R.mot.splice(0,500)}
 /* --- puanlama --- */
+const SCORE_MIN_COV=.6;/* P0-3: ağırlıklı ölçülen kapsam bunun altındaysa genel skor hesaplanmaz */
+const ST_LBL={ok:'Normal',watch:'İzlenmeli',none:'Veri yok',na:'Uygulanmaz'};
+const catSt=(rep,id)=>rep.na&&rep.na[id]?'na':rep.score[id]==null?'none':rep.score[id]>=70?'ok':'watch';
 const CATS=[['motor','Motor performansı',1.3,0,'Motor'],['debriyaj','Debriyaj ve güç aktarımı',1.1,0,'Debriyaj'],['fren','Frenleme',1.3,1,'Fren'],['susp','Süspansiyon',.7,1,'Süspansiyon'],['aku','Akü ve şarj',.8,0,'Akü'],['rolanti','Rölanti kararlılığı',.8,0,'Rölanti'],['yakit','Yakıt ve emisyon',.9,0,'Yakıt'],['sogutma','Soğutma',.9,0,'Soğutma'],['ariza','Arıza kaydı',1.2,0,'Arıza kaydı']];
 function scoreAll(rep){const D=id=>rep.data[id]?.d,car=rep.car,hp=car.hp||null,kg=car.kg||null;const s={},why={};
  const mean=a=>{a=a.filter(x=>x!=null);return a.length?Math.round(avg(a)):null};
@@ -3617,10 +3782,33 @@ function scoreAll(rep){const D=id=>rep.data[id]?.d,car=rep.car,hp=car.hp||null,k
  s.yakit=mean([tr.length?lin(Math.max(...tr),16,3):null,i&&i.o2sw!=null?lin(i.o2sw,4,14):null,k&&k.notReady?Math.max(40,100-k.notReady.length*15):null]);
  const cool=Math.max(i?.cool??-99,cr?.cool??-99,en?.cool??-99,k?.p05??-99);
  const CM=car.c||110;s.sogutma=cool<0?null:cool>=80&&cool<=CM+2?100:cool<80?lin(cool,60,82):lin(cool,CM+12,CM+2);
- if(k){let a=100;const n=(k.dtc||[]).length,pd=(k.pend||[]).length,pm=(k.perm||[]).length;a-=n*16+pd*9+pm*8;if(k.mil)a-=10;
-  if(k.p31!=null){if(k.p31<150)a-=30;else if(k.p31<600)a-=14}if(k.p30!=null&&k.p30<5)a-=8;if(en&&en.newCodes&&en.newCodes.length)a-=12*en.newCodes.length;s.ariza=Math.max(0,Math.min(100,a))}else s.ariza=null;
- let tw=0,ts=0;for(const[id,,w]of CATS)if(s[id]!=null){tw+=w;ts+=s[id]*w}
- rep.score=s;rep.overall=tw?Math.round(ts/tw):null;
+ /* temkinli: kısa testte motor ısınmadıysa (termostat arızası sanılmasın) soğutma ölçülmedi sayılır */
+ rep.cold=cool>=0&&cool<75&&((rep.cond&&rep.cond.runS)||0)<900;if(rep.cold)s.sogutma=null;
+ /* P0-2: kod listesi okunamadıysa arıza kaydı "ölçülmedi" (temiz sonuç gibi puanlanmaz); son okuma başarılıysa o kullanılır */
+ const kd=k&&k.dtc!=null?k:en&&en.dtc!=null?{...(k||{}),dtc:en.dtc,pend:en.pend,fromEnd:true}:null;rep.unread=!kd;
+ if(kd){let a=100;const n=kd.dtc.length,pd=(kd.pend||[]).length,pm=(kd.perm||[]).length;a-=n*16+pd*9+pm*8;if(kd.mil)a-=10;
+  if(kd.p31!=null){if(kd.p31<150)a-=30;else if(kd.p31<600)a-=14}if(kd.p30!=null&&kd.p30<5)a-=8;if(en&&en.newCodes&&en.newCodes.length)a-=12*en.newCodes.length;s.ariza=Math.max(0,Math.min(100,a))}else s.ariza=null;
+ /* P0-3: genel skor kuralları — kapsam eşiği, arıza lambası / kayıtlı kod üst sınırı, ölçülmeyenler, güven etiketi */
+ const NA=rep.na||{};for(const id in NA)if(NA[id]&&!id.startsWith('s:'))s[id]=null;
+ let tw=0,ts=0,aw=0;for(const[id,,w]of CATS){if(NA[id])continue;aw+=w;if(s[id]!=null){tw+=w;ts+=s[id]*w}}
+ rep.score=s;const cov=aw?tw/aw:0;rep.cov=cov;rep.nApp=CATS.filter(([id])=>!NA[id]).length;rep.nMeas=CATS.filter(([id])=>!NA[id]&&s[id]!=null).length;
+ let ov=tw?Math.round(ts/tw):null;rep.caps=[];
+ const milOn=k&&k.mil===true,stored=kd?kd.dtc.length+(kd.perm||[]).length:0;
+ if(ov!=null&&milOn){rep.caps.push({max:59,t:'Motor arıza lambası yanıyor: genel skor en fazla 59 olabilir.',hit:ov>59});ov=Math.min(ov,59)}
+ else if(ov!=null&&stored){rep.caps.push({max:69,t:'Kayıtlı arıza kodu var ('+stored+'): genel skor en fazla 69 olabilir.',hit:ov>69});ov=Math.min(ov,69)}
+ rep.insuff=cov<SCORE_MIN_COV||s.ariza==null;rep.overall=rep.insuff?null:ov;
+ rep.insuffWhy=!rep.insuff?'':s.ariza==null?(rep.unread?'Arıza kodları okunamadı.':'Kayıt kontrolü yapılamadı.'):'Ölçülen kapsam %'+Math.round(cov*100)+' (en az %'+Math.round(SCORE_MIN_COV*100)+' gerekir).';
+ const SRC={motor:['h050','h060','cekis','gaz'],debriyaj:['cekis'],fren:['fren','serbest'],susp:['susp'],aku:['mars','rolanti','sabit'],rolanti:['rolanti'],yakit:['rolanti','sabit'],sogutma:['rolanti','sabit'],ariza:['kayit']};
+ const stepN=id=>(STEPS[SI[id]]||{}).t||id;
+ rep.missing=CATS.filter(([id])=>!NA[id]&&s[id]==null).map(([id,n])=>({id,n,why:id==='ariza'?(rep.unread?'Arıza kodları okunamadı (kod yok anlamına gelmez)':'Kayıt kontrolü yapılmadı'):id==='susp'?'Telefon hareket sensörüyle kasis testi yapılmadı':id==='sogutma'&&rep.cold?'Motor test süresince çalışma sıcaklığına ulaşmadı':'Tamamlanmayan test: '+SRC[id].filter(x=>!(rep.na&&rep.na['s:'+x])).map(stepN).join(', ')}));
+ rep.naList=CATS.filter(([id])=>NA[id]).map(([id,n])=>({id,n,why:NA[id]}));
+ /* güven: ölçülen kapsam + test koşulları */
+ let lvl=cov>=.85?3:cov>=SCORE_MIN_COV?2:1;const cw=[];const cd=rep.cond||{};
+ cw.push('Ölçülen kapsam %'+Math.round(cov*100)+' ('+rep.nMeas+'/'+rep.nApp+' bölüm)');
+ if(cd.lostS>=10){lvl--;cw.push('Test sırasında '+cd.lostS+' sn bağlantı koptu')}
+ if(cd.mismatch){lvl--;cw.push('Seçilen araç ile araçtan okunan bilgi uyuşmuyor')}
+ if(k&&k.monErr){lvl--;cw.push('Arıza lambası durumu okunamadı')}
+ if(rep.insuff)lvl=1;lvl=Math.max(1,Math.min(3,lvl));rep.conf={lvl,t:['','Düşük','Orta','Yüksek'][lvl],why:cw};
  const age=car.year?Math.max(0,new Date().getFullYear()-car.year):10,km=car.km||age*15000;
  const base=Math.max(52,Math.min(92,95-age*1.25-km/10000*.85));const off={motor:0,debriyaj:-2,fren:-1,susp:-5,aku:2,rolanti:2,yakit:0,sogutma:3,ariza:4};
  rep.expect=Object.fromEntries(CATS.map(([id])=>[id,Math.round(Math.max(45,Math.min(95,base+off[id])))]));
@@ -3641,6 +3829,7 @@ function recs(rep){const s=rep.score,D=id=>rep.data[id]?.d,out=[];const k=D('kay
   if(id==='fren'&&D('serbest')&&D('serbest').ratio>1.5)t+=' Serbest yavaşlama beklenenden hızlı; fren veya rulman sürtünmesi olabilir.';
   out.push([s[id]<50?'bad':'',t])});
  if(k&&(k.dtc||[]).length&&!out.some(o=>o[1].startsWith('Arıza')))out.push(['','Kayıtlı arıza kodları: '+k.dtc.map(c=>c+(DTC_TR[c]?' ('+DTC_TR[c]+')':'')).join(', ')]);
+ if(rep.unread)out.unshift(['bad','Arıza kodları okunamadı: kayıt kontrolü yapılamadı. Bu sonuç “kod yok” anlamına gelmez; Arızalar sayfasından tekrar okuyun.']);
  if(!out.length)out.push(['ok','Ölçülen kategorilerde belirgin bir sorun bulunmadı. Yine de bir ustaya mekanik kontrol yaptırmanız önerilir.']);
  return out}
 function cmpRows(rep){const D=id=>rep.data[id]?.d,o=[],hp=rep.car.hp;
@@ -3661,60 +3850,127 @@ function cmpRows(rep){const D=id=>rep.data[id]?.d,o=[],hp=rep.car.hp;
 const $$=id=>document.getElementById(id);
 const plan=el=>{el.innerHTML=STEPS.map(s=>'<li><span>'+esc(s.t)+(s.opt?' <small>isteğe bağlı</small>':'')+'</span><small>'+(s.auto?'otomatik':s.road?'yolda':'dururken')+'</small></li>').join('')};
 function view(v){$$('exStart').hidden=v!=='start';$$('exRun').hidden=v!=='run';$$('exRep').hidden=v!=='rep';$$('main').scrollTop=0}
-function left(){return Math.max(0,ST.until-Date.now())}
+function left(){return Math.max(0,ST.until-(R&&R.pause0?R.pause0:Date.now()))}/* P0-1: kopukken sayaç durur */
 const mmss=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function startBtn(){const l=left();const t=l>0?'kalan '+mmss(l):ACT_MIN+' dk';if($$('exGoS').textContent!==t)$$('exGoS').textContent=t}
-function readCar(){const sp=EXP.spec(),v=EXP.get();if(sp)return{brand:sp.b,model:sp.m,gen:sp.g||'',eng:sp.e,year:sp.year,km:sp.km,hp:sp.hp,kg:sp.kg,z:sp.z,c:sp.c,fuel:sp.fuel,cc:sp.cc,vin:sp.vin,db:sp.db,v};
+function readCar(){const sp=EXP.spec(),v=EXP.get();const tr=$$('exTr').value;if(sp)return{brand:sp.b,model:sp.m,gen:sp.g||'',eng:sp.e,year:sp.year,years:sp.years||null,km:sp.km,hp:sp.hp,kg:sp.kg,z:sp.z,c:sp.c,fuel:sp.fuel,cc:sp.cc,vin:sp.vin,db:sp.db,trans:tr,auto:tr==='A',v};
  return null}
 function carName(c){return[c.brand,c.model,c.gen&&c.gen!==c.model?c.gen.replace(c.model,'').trim():''].filter(Boolean).join(' ')||'Araç'}
 function carMeta(c){return[c.eng,c.fuel?VFUEL[c.fuel]:'',c.year,c.km!=null?fmtN(c.km,0)+' km':''].filter(Boolean).join(' · ')}
+/* P0-5: PID 51 yakıt türü → B benzin(+alkol) · L gaz (LPG/CNG) · D dizel · H hibrit · HD dizel hibrit · E elektrik */
+const FUEL51=c=>c==null?null:c===8?'E':[1,2,3,9,10,11].includes(c)?'B':[5,6,7,12,13,14].includes(c)?'L':[4,0x17].includes(c)?'D':c===0x13?'HD':c>=0x0F&&c<=0x16?'H':null;
+const F51_TR={B:'benzin',L:'LPG/CNG',D:'dizel',H:'hibrit',HD:'dizel hibrit',E:'elektrik'};
+/* temkinli: yalnızca açık çelişki uyarılır (ör. dizel ↔ benzin). Bazı hibritler 1 (benzin) bildirir; LPG'li araç benzin bildirebilir */
+function fuelClash(sel,rd){if(!sel||!rd)return false;const g=x=>x==='L'?'B':x==='HD'?'D':x,a=g(sel),b=g(rd);if(a===b)return false;if(sel==='H'&&(b==='B'||rd==='HD'))return false;return true}
+/* model yılını 10. hanede kesin kodladığı bilinen markalar (Avrupa'da bazı markalar bu haneyi yıl için kullanmaz) */
+const VIN_YEAR_OK=new Set(['Opel','Volkswagen','Skoda','Seat','Audi','Hyundai','Kia','Honda','Toyota']);
+function idMismatch(car,idf){const out=[];const vin=idf&&idf.vin;
+ if(vin){const d=VEH.decodeVin(vin)||{};
+  if(car.vin&&car.vin.length===17&&car.vin!==vin)out.push('Girdiğiniz şasi numarası araçtan okunanla aynı değil.');
+  if(d.brand&&car.brand&&car.db&&d.brand!==car.brand)out.push('Şasi numarasına göre marka '+d.brand+', seçilen '+car.brand+'.');
+  else if(d.year&&VIN_YEAR_OK.has(d.brand)){const yr=car.year?[car.year-1,car.year+1]:car.years?[car.years[0]-1,car.years[1]+1]:null;
+   if(yr&&(d.year<yr[0]||d.year>yr[1]))out.push('Şasi numarasının 10. hanesine göre model yılı '+d.year+', seçilen '+(car.year||car.years.join('–'))+'.')}}
+ const f=FUEL51(idf&&idf.f51);if(fuelClash(car.fuel,f))out.push('Araç yakıt türünü '+F51_TR[f]+' bildiriyor, seçilen '+(VFUEL[car.fuel]||car.fuel).toLowerCase()+'.');
+ return out}
+function safeAsk(active){return new Promise(res=>{const m=$$('exSafeM'),ck=$$('exSafeCk'),go=$$('exSafeGo');ck.checked=false;go.disabled=true;
+ $$('exSafeTime').textContent=active?LG('Mod açık: kalan '+mmss(left())+'.','Mode active: '+mmss(left())+' left.'):LG('Mod '+ACT_MIN+' dakika açık kalır. Ücretli kullanım (200 TL) yakında; şimdilik ücretsiz.','The mode stays on for '+ACT_MIN+' minutes. Paid use (200 TL) coming soon; free for now.');
+ m.hidden=false;ck.focus();ck.onchange=()=>{go.disabled=!ck.checked};
+ const done=v=>{m.hidden=true;go.onclick=$$('exSafeNo').onclick=ck.onchange=null;res(v)};go.onclick=()=>done(ck.checked);$$('exSafeNo').onclick=()=>done(false)})}
+/* P0-4: soğuk motorda tam gaz testleri kilitli */
+const WARM_C=75,LOCK=new Set(['gaz','h050','h060','cekis']);
+function warmState(){if(!R)return{warm:false};const c=R.L['05'];if(c!=null)return{warm:c>=WARM_C,c};
+ if(S.obd&&!S.obd.supported.has('05'))return{warm:(R.L.t||0)>600,c:null,noSensor:true};return{warm:false,c:null}}
+/* P0-4: sürüşte dokunmasız görünüm + sesli yönlendirme */
+let lastSay='',sayT=0;
+function say(t,force){if(set.voice==='off'||!t||!('speechSynthesis' in window))return;const now=Date.now();if(!force&&(t===lastSay||now-sayT<2500))return;lastSay=t;sayT=now;
+ try{const u=new SpeechSynthesisUtterance(t);u.lang=window.__lang==='en'?'en-GB':'tr-TR';u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){errLog('voice',e)}}
+function driveMode(){const v=S.vals['0D']?.v,mv=R&&!R.fin&&S.on&&v!=null&&v>5;if(mv)R.mvT=Date.now();
+ const on=!!(R&&!R.fin&&S.on&&R.mvT&&Date.now()-R.mvT<3000);/* durduktan 3 sn sonra normale döner */
+ if(document.body.classList.contains('exdrive')!==(on&&S.page==='exp')){document.body.classList.toggle('exdrive',on&&S.page==='exp');if(R)R.dirty=true}}
 async function begin(){const car=readCar();
  if(!car||!car.hp||!car.kg){toast(car&&!car.db?'Listede olmayan araç için motor gücü ve ağırlığı girin.':'Önce test edilecek aracı seçin.');$$('exCarCard').scrollIntoView({behavior:'smooth'});return}
+ if(!S.on&&S.noObd){/* P0-5: 0100 yanıtsız → OBD-II desteklenmiyor olabilir */const y=car.year,old=y&&(car.fuel==='D'?y<2004:y<2001);
+  await ask('Ön kontrol yapılamıyor','Araç OBD-II isteklerine yanıt vermedi. Kontağın açık olduğundan emin olup tekrar bağlanın.'+(old?' Seçilen model yılı ('+y+') için araçta OBD-II/EOBD hiç olmayabilir.':' Araçta OBD-II/EOBD yoksa (ör. 2001 öncesi benzinli, 2004 öncesi dizel) ön kontrol yapılamaz.'),'Tamam');return}
  if(!needConn())return;set.exVeh=car.v;saveSet();
+ /* P0-5: araç uyumu */
+ const idf=S.idf||(await readIdent().catch(()=>null))||{},sup=S.obd.supported,f51=FUEL51(idf.f51);
+ if(f51==='E'){await ask('Elektrikli araç: ön kontrol desteklenmiyor','Araç kendini elektrikli olarak bildiriyor (yakıt türü, PID 51). Ön kontrol motor devri, yakıt karışımı ve soğutma gibi içten yanmalı motor verilerine dayanır; elektrikli araçta sonuç anlamsız olur.','Tamam');return}
+ if(!sup.has('0C')||!sup.has('0D')){await ask('Ön kontrol bu araçta yapılamaz','Araç '+[!sup.has('0C')?'motor devrini (PID 0C)':'',!sup.has('0D')?'araç hızını (PID 0D)':''].filter(Boolean).join(' ve ')+' bildirmiyor; sürüş testleri ölçülemez. Arıza kodlarını Arızalar sayfasından okuyabilirsiniz.','Tamam');return}
+ const mm=idMismatch(car,idf);
+ if(mm.length&&!(await ask('Seçtiğiniz araç ile araçtan okunan bilgi uyuşmuyor',mm.join(' ')+' Aracı yeniden seçmeniz önerilir. Yine de başlatırsanız bu durum rapora yazılır ve güven düşer.','Yine de başlat')))return;
  /* iPhone hareket sensörü izni bu dokunuşla istenmeli */
  let motOk=false;try{if(typeof DeviceMotionEvent!=='undefined'){if(typeof DeviceMotionEvent.requestPermission==='function'&&set.tx!=='demo')motOk=(await DeviceMotionEvent.requestPermission())==='granted';else motOk='ondevicemotion' in window}}catch(e){}
  /* TODO(ödeme/paywall): ödeme ekranı eklendiğinde 'ekspertiz raporu değildir' uyarısı (DISC_S/DISC_L) ödeme onayında da gösterilmeli ve kabul ettirilmeli. */
- if(left()<=0){const ok=await ask('Ön kontrol başlasın mı?','Yol testlerini yalnızca boş ve güvenli yolda, hız sınırlarına uyarak yapın. Mod '+ACT_MIN+' dakika açık kalır. Ücretli kullanım (200 TL) yakında; şimdilik ücretsiz.','Başlat',true);if(!ok)return;ST.until=Date.now()+ACT_MIN*60000;saveST()}
- R={car,data:{},st:Object.fromEntries(STEPS.map(s=>[s.id,{p:0,txt:''}])),L:{},P:{},mot:[],tp:performance.now(),t0:Date.now(),dirty:true,motOk};
+ /* P0-4: her başlatmada güvenli yol onayı (kutucuk işaretlenmeden Başlat etkin olmaz) */
+ if(!(await safeAsk(left()>0)))return;if(left()<=0){ST.until=Date.now()+ACT_MIN*60000;saveST()}
+ const hyb=car.fuel==='H'||f51==='H'||f51==='HD',na={};
+ if(car.auto){const w='Otomatik şanzımanda yapılmaz';na['s:cekis']=w;na['s:serbest']=w;na.debriyaj='Otomatik şanzıman: debriyaj kayması ölçülmez'}
+ if(hyb){const w='Hibrit: motor kendiliğinden durup çalışır';na['s:mars']=w;na['s:rolanti']=w;na['s:gaz']=w;na.rolanti=w}
+ car.hybrid=hyb;
+ R={car,data:{},st:Object.fromEntries(STEPS.map(s=>[s.id,{p:0,txt:''}])),L:{},P:{},mot:[],tp:performance.now(),t0:Date.now(),dirty:true,motOk,na,idf,mismatch:mm.join(' ')};
  if(set.tx==='demo'){window.__exDemo={t0:Date.now(),f:F()};R.fk=setInterval(fakeMotion,16)}else if(motOk)addEventListener('devicemotion',motion);
  VEH.useTemp(VEH.spec(car.v));view('run');list();loop()}
-function stopRun(){if(!R)return;R.stop=true;VEH.restore();window.__exDemo=null;window.__exBump=-1;if(R.fk)clearInterval(R.fk);removeEventListener('devicemotion',motion)}
+function stopRun(){if(!R)return;R.stop=true;document.body.classList.remove('exdrive');try{speechSynthesis.cancel()}catch(e){}VEH.restore();window.__exDemo=null;window.__exBump=-1;if(R.fk)clearInterval(R.fk);removeEventListener('devicemotion',motion)}
 const COUNTED=STEPS.filter(s=>!s.opt&&s.id!=='son');
-function list(){const ul=$$('exList');ul.innerHTML=STEPS.map(s=>{const st=R.st[s.id],d=R.data[s.id],on=OPEN.has(s.id);
-  const p=d?1:st.p,sub=d?d.sum:(s.id==='susp'&&!R.motOk&&set.tx!=='demo')?'Bu cihazda hareket sensörü yok':st.txt||s.auto||'';
-  return'<li class="'+(d?'ok':'')+(R.flash===s.id?' fl':'')+'" data-id="'+s.id+'"><span class="ck'+(d?' ok':p>0?' pr':'')+'" style="--p:'+p.toFixed(3)+'"></span><span class="nm"><b>'+esc(s.t)+(s.opt?' <small>isteğe bağlı</small>':'')+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+
-  (d?'':'<button class="ib" aria-label="Nasıl yapılır" aria-expanded="'+on+'"></button>')+(on&&!d?'<p class="exhow">'+esc(s.i)+'</p>':'')+'</li>'}).join('');
- const n=COUNTED.filter(s=>R.data[s.id]).length;$$('exCount').textContent=n+' / '+COUNTED.length;$$('exFin').disabled=!Object.keys(R.data).some(k=>k!=='kayit');
- const nx=STEPS.find(s=>s.next&&!R.data[s.id]&&!(s.id==='susp'&&!R.motOk&&set.tx!=='demo'));$$('exNextT').textContent=nx?nx.t:'Tüm sürüş testleri tamam';$$('exNextI').textContent=nx?nx.next:'Raporu oluşturabilirsiniz.';
- if(!nx&&!R.allDone){R.allDone=true;toast('Tüm testler tamamlandı. Raporu oluşturabilirsiniz.')}
+const isNA=id=>!!(R&&R.na&&R.na['s:'+id]);
+const stepI=s=>R&&R.car&&R.car.auto&&s.ia?s.ia:s.i,stepNx=s=>R&&R.car&&R.car.auto&&s.nexta?s.nexta:s.next;
+function list(){const ws=warmState();const cold=!ws.warm;const coldTxt=ws.c!=null?LG('Motor ısınınca açılır ('+fmtN(ws.c,0)+' / '+WARM_C+' °C)','Unlocks when the engine is warm ('+fmtN(ws.c,0)+' / '+WARM_C+' °C)'):LG('Motor ısınınca açılır','Unlocks when the engine is warm');
+ const ul=$$('exList');ul.innerHTML=STEPS.map(s=>{const st=R.st[s.id],dd=R.data[s.id],d=dd&&!dd.unread?dd:null,on=OPEN.has(s.id),na=isNA(s.id),lk=!d&&!na&&cold&&LOCK.has(s.id);
+  const p=d?1:na?0:st.p,sub=na?R.na['s:'+s.id]:d?d.sum:dd&&dd.unread?dd.sum:lk?coldTxt:(s.id==='susp'&&!R.motOk&&set.tx!=='demo')?'Bu cihazda hareket sensörü yok':st.txt||s.auto||'';
+  return'<li class="'+(d?'ok':'')+(dd&&dd.unread?' unread':'')+(na?' na':'')+(lk?' lock':'')+(R.flash===s.id?' fl':'')+'" data-id="'+s.id+'"><span class="ck'+(d?' ok':p>0?' pr':'')+'" style="--p:'+p.toFixed(3)+'"></span><span class="nm"><b>'+esc(s.t)+(s.opt?' <small>isteğe bağlı</small>':'')+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+
+  (d||na?'':'<button class="ib" aria-label="Nasıl yapılır" aria-expanded="'+on+'"></button>')+(on&&!d&&!na?'<p class="exhow">'+esc(stepI(s))+'</p>':'')+'</li>'}).join('');
+ const cnt=COUNTED.filter(s=>!isNA(s.id)),n=cnt.filter(s=>R.data[s.id]&&!R.data[s.id].unread).length;$$('exCount').textContent=n+' / '+cnt.length;$$('exFin').disabled=!Object.keys(R.data).some(k=>k!=='kayit');
+ const avail=s=>s.next&&!R.data[s.id]&&!isNA(s.id)&&!(s.id==='susp'&&!R.motOk&&set.tx!=='demo');
+ const mv=document.body.classList.contains('exdrive'),ok_=s=>avail(s)&&!(cold&&LOCK.has(s.id));/* sürüşte önce yol testleri önerilir */
+ const nx=(mv&&STEPS.find(s=>ok_(s)&&s.road))||STEPS.find(ok_),nxCold=cold&&STEPS.find(s=>avail(s)&&LOCK.has(s.id));
+ let T,I;if(nx){T=nx.t;I=stepNx(nx)}else if(nxCold){T=LG('Motor ısınıyor','Engine warming up');I=(ws.c!=null?fmtN(ws.c,0)+' / '+WARM_C+' °C · ':'')+LG('Isınana kadar tam gaz yapmayın; normal sürün.','Don’t use full throttle until warm; drive normally.')}else{T='Tüm sürüş testleri tamam';I='Raporu oluşturabilirsiniz.'}
+ if(cold&&nx&&nxCold)I+=LG(' · Hızlanma testleri motor ısınınca açılır.',' · Acceleration tests unlock when warm.');
+ $$('exNextT').textContent=T;$$('exNextI').textContent=I;
+ if(document.body.classList.contains('exdrive'))say((window.__tr?window.__tr(T):T)+'. '+(nx?(window.__tr?window.__tr(stepNx(nx)):stepNx(nx)):''));
+ if(!nx&&!nxCold&&!R.allDone){R.allDone=true;toast('Tüm testler tamamlandı. Raporu oluşturabilirsiniz.')}
  R.flash=null}
 async function abort(){const n=Object.keys(R.data).filter(k=>k!=='kayit').length;
  if(!n){if(await ask('Testi bitir','Henüz tamamlanan test yok. Test kapatılsın mı?','Kapat')){stopRun();R=null;view('start');renderHist()}return}
  if(await ask('Testi bitir',n+' test tamamlandı. Eldeki verilerle rapor oluşturulsun mu?','Raporu oluştur'))finish()}
 async function finish(){if(!R||R.fin)return;R.fin=true;const r0=R;stopRun();$$('exFin').disabled=true;$$('exFin').textContent='Son okuma…';
- await sleep(400);try{if(S.on){const d={};try{d.dtc=await S.obd.dtcs('03')}catch(e){}try{d.pend=await S.obd.dtcs('07')}catch(e){}const row={};await q('05',row);d.cool=row['05'];
-  const k0=r0.data.kayit?.d,old=new Set([...(k0?.dtc||[]),...(k0?.pend||[])]),nw=[...(d.dtc||[]),...(d.pend||[])].filter(x=>!old.has(x));d.newCodes=nw;
-  r0.data.son={d,sum:nw.length?'Test sırasında yeni kod: '+nw.join(', '):'Test sırasında yeni arıza kodu oluşmadı'}}}catch(e){}
+ await sleep(400);try{if(S.on){const d={};try{d.dtc=await S.obd.dtcs('03')}catch(e){d.dtc=null;errLog('dtc',e)}try{d.pend=await S.obd.dtcs('07')}catch(e){d.pend=null}const row={};await q('05',row);d.cool=row['05'];
+  const k0=r0.data.kayit?.d,k0ok=k0&&k0.dtc!=null,old=new Set([...(k0?.dtc||[]),...(k0?.pend||[])]),nw=d.dtc==null||!k0ok?null:[...d.dtc,...(d.pend||[])].filter(x=>!old.has(x));d.newCodes=nw;
+  r0.data.son={d,unread:d.dtc==null,sum:d.dtc==null?'Son okuma yapılamadı: arıza kodları okunamadı':!k0ok?'Son okuma: '+(d.dtc.length?d.dtc.length+' kayıtlı arıza kodu':'kayıtlı arıza kodu yok'):nw.length?'Test sırasında yeni kod: '+nw.join(', '):'Test sırasında yeni arıza kodu oluşmadı'}}}catch(e){errLog('ex',e)}
  $$('exFin').textContent='Raporu oluştur';
- const status=STEPS.map(s=>r0.data[s.id]?'done':null);const rep=scoreAll({id:Date.now().toString(36),date:Date.now(),car:r0.car,data:r0.data,status});rep.recs=recs(rep);if(DEMO)rep.demo=true;
+ const status=STEPS.map(s=>r0.data[s.id]?(r0.data[s.id].unread?'unread':'done'):r0.na&&r0.na['s:'+s.id]?'na':null);const lostMs=(r0.lostMs||0)+(r0.pause0?Date.now()-r0.pause0:0);
+ const rep=scoreAll({id:Date.now().toString(36),date:Date.now(),car:r0.car,data:r0.data,status,cond:{runS:Math.round((Date.now()-r0.t0-lostMs)/1000),lostS:Math.round(lostMs/1000),lostN:r0.lostN||0,mismatch:r0.mismatch||'',vin:r0.idf&&r0.idf.vin?'obd':'',fuel51:r0.idf?r0.idf.f51:null},na:r0.na||{}});rep.recs=recs(rep);if(DEMO)rep.demo=true;
  R=null;REP=rep;renderRep(rep);view('rep');
- try{await idb('readwrite',s=>s.put(rep,'ex:'+rep.id));HIST.unshift({id:rep.id,date:rep.date,car:carName(rep.car),meta:carMeta(rep.car),overall:rep.overall,demo:rep.demo});HIST=HIST.slice(0,30);await idb('readwrite',s=>s.put(HIST,'ex:list'))}catch(e){}}
+ try{await idb('readwrite',s=>s.put(rep,'ex:'+rep.id));HIST.unshift({id:rep.id,date:rep.date,car:carName(rep.car),meta:carMeta(rep.car),overall:rep.overall,demo:rep.demo});HIST=HIST.slice(0,30);await idb('readwrite',s=>s.put(HIST,'ex:list'))}catch(e){errLog('idb',e,'ön kontrol raporu kaydedilemedi');toast('Rapor cihaza kaydedilemedi; PDF olarak kaydedin.')}}
 let HIST=[];
 function renderHist(){const h=$$('exHist');h.innerHTML=HIST.length?HIST.map(x=>'<button data-id="'+esc(x.id)+'"><span style="color:var(--ink);font-size:15px">'+(x.demo||DEMO?'<span class="tag dtag">DEMO</span> ':'')+esc(x.car)+'</span><b style="color:'+sc(x.overall)+'">'+(x.overall??'—')+'</b><span>'+esc(new Date(x.date).toLocaleString(window.__lang==='en'?'en-GB':'tr-TR',{dateStyle:'medium',timeStyle:'short'}))+(x.meta?' · '+esc(x.meta):'')+'</span></button>').join(''):'<p class="empty" style="margin:0">Henüz rapor yok.</p>'}
 const sc=v=>v==null?css('--mute'):v>=80?css('--ok'):v>=60?css('--warn'):css('--bad');
 function renderRep(rep){$$('rDemo').hidden=!(rep.demo||DEMO);$$('rCar').textContent=carName(rep.car);$$('rMeta').textContent=carMeta(rep.car)||'Araç bilgisi girilmedi';
  $$('rDate').textContent=new Date(rep.date).toLocaleString(window.__lang==='en'?'en-GB':'tr-TR',{dateStyle:'long',timeStyle:'short'})+' · '+rep.status.filter(x=>x==='done').length+'/'+STEPS.length+' adım';
- $$('rCats').innerHTML=CATS.map(([id,n,,est])=>{const v=rep.score[id];return'<div class="excat"><span>'+esc(n)+(est?'<em>tahmini</em>':'')+'</span><b>'+(v==null?'<small>ölçülmedi</small>':v+'<small>%</small>')+'</b><span class="tr"><i style="width:'+(v||0)+'%;background:'+sc(v)+'"></i></span></div>'}).join('');
+ /* P0-3: bölüm durumu Normal / İzlenmeli / Veri yok (pazar raporu: "alınır/alınmaz" hükmü yok); puan küçük ve ikincil */
+ $$('rCats').innerHTML=CATS.map(([id,n,,est])=>{const v=rep.score[id],st=catSt(rep,id);return'<div class="excat st-'+st+'"><span>'+esc(n)+(est?'<em>tahmini</em>':'')+'</span><b><i class="stc">'+esc(ST_LBL[st])+'</i>'+(v==null?'':'<small class="pv">'+v+'</small>')+'</b><span class="tr"><i style="width:'+(v||0)+'%;background:'+(st==='ok'?css('--ok'):st==='watch'?css('--warn'):'transparent')+'"></i></span></div>'}).join('');
+ const cf=rep.conf||{lvl:1,t:'Düşük',why:[]},cov=Math.round((rep.cov||0)*100);
+ $$('rConf').innerHTML='<div class="cfrow"><span class="cfb l'+cf.lvl+'"><span class="cfd">'+[1,2,3].map(i=>'<i'+(i<=cf.lvl?' class="on"':'')+'></i>').join('')+'</span>'+esc('Güven: '+cf.t)+'</span></div>'+
+  '<div class="cov"><div class="covl"><span>Ölçülen kapsam</span><b>%'+cov+'</b></div><div class="covb"><i style="width:'+cov+'%"></i><s style="left:'+Math.round(SCORE_MIN_COV*100)+'%"></s></div><small>'+(rep.nMeas??'—')+' / '+(rep.nApp??CATS.length)+' bölüm ölçüldü · genel skor için en az %'+Math.round(SCORE_MIN_COV*100)+'</small></div>';
+ const NB=[];
+ if(rep.insuff)NB.push('<div class="nb warn"><b>Yetersiz veri — skor hesaplanmadı</b><span>'+esc(rep.insuffWhy||'')+' Ölçülen bölümlerin durumu yukarıda.</span></div>');
+ (rep.caps||[]).forEach(c=>NB.push(rep.insuff?'<div class="nb bad"><b>'+esc(c.max===59?'Motor arıza lambası yanıyor':'Kayıtlı arıza kodu var')+'</b><span>'+esc('Skor hesaplansaydı en fazla '+c.max+' olabilirdi.')+'</span></div>':'<div class="nb bad"><b>Genel skor sınırlandı (en fazla '+c.max+')</b><span>'+esc(c.t)+(c.hit?'':' Hesaplanan skor zaten bu sınırın altında.')+'</span></div>'));
+ const cd=rep.cond||{};if(cd.lostS>0)NB.push('<div class="nb"><b>Bağlantı kopması</b><span>'+esc('Test sırasında '+(cd.lostN>1?cd.lostN+' kez, toplam ':'')+cd.lostS+' sn bağlantı koptu; bu süre ölçüme katılmadı.')+'</span></div>');
+ if(cd.mismatch)NB.push('<div class="nb warn"><b>Araç bilgisi uyuşmuyor</b><span>'+esc(cd.mismatch)+'</span></div>');
+ if(rep.missing&&rep.missing.length)NB.push('<div class="nb"><b>Ölçülmeyenler ('+rep.missing.length+')</b><ul>'+rep.missing.map(m=>'<li><span>'+esc(m.n)+'</span><small>'+esc(m.why)+'</small></li>').join('')+'</ul></div>');
+ if(rep.naList&&rep.naList.length)NB.push('<div class="nb"><b>Bu araçta uygulanmaz</b><ul>'+rep.naList.map(m=>'<li><span>'+esc(m.n)+'</span><small>'+esc(m.why)+'</small></li>').join('')+'</ul></div>');
+ NB.push('<div class="nb"><b>Güven: '+esc(cf.t)+'</b><ul>'+cf.why.map(w=>'<li><small>'+esc(w)+'</small></li>').join('')+'</ul></div>');
+ $$('rNotes').innerHTML=NB.join('');
  $$('rRec').innerHTML=rep.recs.map(([c,t])=>'<li class="'+c+'">'+esc(t)+'</li>').join('');
  const rows=cmpRows(rep);$$('rCmp').innerHTML=rows.length?rows.map(r=>{const P=x=>Math.max(0,Math.min(100,(x-r.a)/(r.b-r.a)*100));const ok=r.v>=r.lo&&r.v<=r.hi;
   return'<div class="cmpr"><span>'+esc(r.l)+'</span><span class="v" style="color:'+(ok?'var(--ok)':'var(--warn)')+'">'+fmtN(r.v,r.d)+' <small style="color:var(--mute)">'+esc(r.u)+'</small></span><span class="tk"><span class="bd" style="left:'+P(r.lo)+'%;width:'+(P(r.hi)-P(r.lo))+'%"></span><span class="rf" style="left:'+P(r.e)+'%"></span><span class="mk" style="left:'+P(r.v)+'%"></span></span><small>Beklenen ≈ '+fmtN(r.e,r.d)+' '+esc(r.u)+(r.n?' · '+esc(r.n):'')+'</small></div>'}).join(''):'<p class="empty">Karşılaştırılacak ölçüm yok.</p>';
- const raw=[];STEPS.forEach((s,i)=>{const r=rep.data[s.id];raw.push('<tr><th>'+esc(s.t)+'</th><td>'+(r?esc(r.sum):rep.status[i]==='skip'?'Atlandı':'Yapılmadı')+'</td></tr>')});$$('rRaw').innerHTML=raw.join('');
- requestAnimationFrame(()=>{drawGauge(rep.overall);drawRadar(rep)})}
+ const raw=[];STEPS.forEach((s,i)=>{const r=rep.data[s.id];raw.push('<tr><th>'+esc(s.t)+'</th><td>'+(r?esc(r.sum):rep.status[i]==='skip'?'Atlandı':rep.status[i]==='na'?'Bu araçta uygulanmaz':'Yapılmadı')+'</td></tr>')});$$('rRaw').innerHTML=raw.join('');
+ requestAnimationFrame(()=>{drawGauge(rep.overall,rep.insuff);drawRadar(rep)})}
 function cv(id){const c=$$(id),r=c.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);c.width=Math.max(1,r.width*dp);c.height=Math.max(1,r.height*dp);const x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);return[x,r.width,r.height]}
-function drawGauge(v){const[x,w,h]=cv('rGauge');const cx=w/2,cy=h-26,R0=Math.min(w/2-14,h-40);x.lineCap='round';
+function drawGauge(v,insuff){const[x,w,h]=cv('rGauge');const cx=w/2,cy=h-26,R0=Math.min(w/2-14,h-40);x.lineCap='round';
  x.lineWidth=16;x.strokeStyle=css('--panel2');x.beginPath();x.arc(cx,cy,R0,Math.PI,2*Math.PI);x.stroke();
  if(v!=null){const g=x.createLinearGradient(cx-R0,0,cx+R0,0);g.addColorStop(0,css('--bad'));g.addColorStop(.5,css('--warn'));g.addColorStop(1,css('--ok'));x.strokeStyle=g;x.beginPath();x.arc(cx,cy,R0,Math.PI,Math.PI+Math.PI*v/100);x.stroke()}
- x.fillStyle=css('--ink');x.textAlign='center';x.font='600 64px "Barlow Condensed",sans-serif';x.fillText(v==null?'—':String(v),cx,cy-14);
+ x.fillStyle=insuff?css('--mute'):css('--ink');x.textAlign='center';x.font='600 64px "Barlow Condensed",sans-serif';x.fillText(v==null?'—':String(v),cx,cy-14);
+ if(insuff){x.fillStyle=css('--warn');x.font='600 14px Barlow,sans-serif';x.fillText(window.__lang==='en'?'Insufficient data — no score':'Yetersiz veri — skor hesaplanmadı',cx,cy-74)}
  x.fillStyle=css('--mute');x.font='600 12px Barlow,sans-serif';x.fillText(window.__lang==='en'?'DATA ASSESSMENT SCORE':'VERİ DEĞERLENDİRME SKORU',cx,cy+18)}
 function drawRadar(rep){const[x,w,h]=cv('rRadar');const ids=CATS.filter(([id])=>rep.score[id]!=null);const n=ids.length;if(n<3){x.fillStyle=css('--mute');x.font='14px Barlow';x.textAlign='center';x.fillText(window.__lang==='en'?'At least 3 categories needed':'En az 3 kategori gerekli',w/2,h/2);return}
  const cx=w/2,cy=h/2+4,r=Math.min(w/2-70,h/2-30);const ang=i=>-Math.PI/2+i*2*Math.PI/n;const pt=(i,v)=>[cx+Math.cos(ang(i))*r*v/100,cy+Math.sin(ang(i))*r*v/100];
@@ -3730,39 +3986,47 @@ function repText(rep){const s=rep.score,em=v=>v==null?'⚪':v>=80?'🟢':v>=60?'
  if(rep.demo||DEMO)L.push('⚠️ '+demoStamp());L.push('⚠️ '+DISC_S,'','🚗 ARAÇ VERİ DEĞERLENDİRMESİ','OBD verilerinden bilgilendirme amaçlı değerlendirme','━━━━━━━━━━━━━━━━━━━━');
  L.push('▪️ Araç: '+carName(rep.car));if(carMeta(rep.car))L.push('▪️ Bilgi: '+carMeta(rep.car));
  L.push('▪️ Tarih: '+new Date(rep.date).toLocaleString('tr-TR',{dateStyle:'medium',timeStyle:'short'}));
- L.push('','⭐ VERİ DEĞERLENDİRME SKORU: '+(rep.overall??'—')+' / 100','');
- L.push('📊 KATEGORİ PUANLARI');CATS.forEach(([id,n,,e])=>L.push(em(s[id])+' '+n+(e?' (tahmini)':'')+': '+(s[id]==null?'ölçülmedi':'%'+s[id])));
+ L.push('','⭐ VERİ DEĞERLENDİRME SKORU: '+(rep.insuff?'Yetersiz veri — skor hesaplanmadı':(rep.overall??'—')+' / 100'));
+ if(rep.conf)L.push('▪️ Güven: '+rep.conf.t+' · ölçülen kapsam %'+Math.round((rep.cov||0)*100)+' ('+rep.nMeas+'/'+rep.nApp+' bölüm)');
+ (rep.caps||[]).forEach(c=>L.push('▪️ '+c.t));if(rep.cond&&rep.cond.lostS>0)L.push('▪️ Test sırasında '+rep.cond.lostS+' sn bağlantı koptu');if(rep.cond&&rep.cond.mismatch)L.push('▪️ '+rep.cond.mismatch);L.push('');
+ L.push('📊 BÖLÜMLER');CATS.forEach(([id,n,,e])=>{const st=catSt(rep,id);L.push((st==='ok'?'🟢':st==='watch'?'🟠':'⚪')+' '+n+(e?' (tahmini)':'')+': '+ST_LBL[st]+(s[id]==null?'':' (%'+s[id]+')'))});
+ if(rep.missing&&rep.missing.length){L.push('','❔ ÖLÇÜLMEYENLER');rep.missing.forEach(m=>L.push('• '+m.n+': '+m.why))}
  L.push('','🔧 ÖNCELİKLİ KONTROLLER');rep.recs.forEach(([,t])=>L.push('• '+t));
  L.push('','📋 ÖLÇÜMLER');STEPS.forEach(st=>{const r=rep.data[st.id];if(r)L.push('– '+st.t+': '+r.sum)});
  L.push('','⚠️ YASAL UYARI',DISC_L,'','CorsaOBD '+APPV);return L.join('\n')}
 let lastList=0;
 function tick(){const tm=$$('exTimer');const l=left();tm.hidden=!(l>0);if(l>0){const t=mmss(l);if(tm.textContent!==t)tm.textContent=t;tm.className='tag extimer '+(l<300000?'bad':'')}
  if(R&&l<=0&&ST.until&&!R.fin){ST.until=0;saveST();toast('Ön kontrol süresi doldu; eldeki verilerle rapor oluşturuldu.');finish();return}
- if(R&&!S.on&&!R.fin&&!R.stop){/* bağlantı koptu: döngü durdu */R.lost=true}
+ const lostNow=!!(R&&!R.fin&&!R.stop&&(R.pause0||!S.on));const lb=$$('exLost');if(lb.hidden===lostNow){lb.hidden=!lostNow;$$('p-exp').classList.toggle('exlost',lostNow)}
+ if(lostNow&&R.pause0){const t=LG('Bağlantı koptu — test duraklatıldı · ','Connection lost — test paused · ')+Math.round((Date.now()-R.pause0)/1000)+LG(' sn',' s');if($$('exLostT').textContent!==t)$$('exLostT').textContent=t}
+ driveMode();
  if(S.page!=='exp')return;if(!R){if(!$$('exStart').hidden)startBtn();return}
  const now=performance.now();if(R.dirty&&now-lastList>250){R.dirty=false;lastList=now;list()}
- const V=k=>S.vals[k]?.v;const el=(Date.now()-R.t0)/1000;
+ const V=k=>S.vals[k]?.v;const el=((R.pause0||Date.now())-R.t0-(R.lostMs||0))/1000;
  const h=[['Araç hızı',V('0D'),'km/s',0],['Devir',R.off?0:V('0C'),'dev/dk',0],['Akü',V('RV'),'V',1],['Süre',mmss(el*1000),'',0]].map(([n,v,u,d])=>'<div><span>'+esc(n)+'</span><b>'+(v==null||!S.on?'—':typeof v==='string'?v:fmtN(v,d))+'</b><small>'+esc(u)+'</small></div>').join('');
  if(h!==lastL){lastL=h;$$('exLive').innerHTML=h}}
 /* bağlama */
 
 $$('exPickBox').innerHTML=VEH.pickerHTML('ex',true);
-const EXP=VEH.makePicker('ex',set.exVeh||null,()=>{},true);
+const EXP=VEH.makePicker('ex',set.exVeh||null,()=>trSync(),true);
+/* P0-5: şanzıman — araç veritabanında varsa ondan, yoksa kullanıcı seçer */
+function trSync(){const sp=EXP.spec(),n=$$('exTrN');if(sp&&sp.tr&&sp.tr.includes('/')){n.textContent=LG('Araç bilgisinde: '+sp.tr+' — doğru olanı seçin.','Vehicle data: '+sp.tr+' — choose the right one.')}else if(sp&&sp.tr){$$('exTr').value=/^M\d/.test(sp.tr)?'M':'A';n.textContent=LG('Araç bilgisinden: ','From vehicle data: ')+sp.tr}else n.textContent=LG('Araç bilgisinde yok; doğru olanı seçin.','Not in vehicle data; choose the right one.')}
+trSync();
 $$('exGo').onclick=begin;$$('exAbort').onclick=abort;$$('exFin').onclick=finish;
 $$('exList').onclick=e=>{const b=e.target.closest('.ib');if(!b||!R)return;const id=b.closest('li').dataset.id;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);list()};
 $$('rNew').onclick=()=>{view('start');renderHist()};$$('rBack').onclick=()=>{view('start');renderHist()};
 const repPdfName=r=>(r.demo||DEMO?'DEMO_':'')+BRAND_FILE+'_veri-degerlendirmesi_'+fileSafe(carName(r.car))+'_'+new Date(r.date).toISOString().slice(0,10)+'.pdf';
-const repPdf=r=>PDF.build(PDF.exPages(r,{CATS,STEPS,cmpRows,carName,carMeta}));
-$$('rSave').onclick=()=>{if(!REP)return;try{exportBlob(repPdfName(REP),repPdf(REP))}catch(e){toast('PDF oluşturulamadı.')}};
+const repPdf=r=>PDF.build(PDF.exPages(r,{CATS,STEPS,cmpRows,carName,carMeta,catSt,ST_LBL}));
+$$('rSave').onclick=()=>{if(!REP)return;try{exportBlob(repPdfName(REP),repPdf(REP))}catch(e){errLog('pdf',e);toast('PDF oluşturulamadı.')}};
 $$('rShare').onclick=async()=>{if(!REP)return;const t=repText(REP);
  try{const f=new File([repPdf(REP)],repPdfName(REP),{type:'application/pdf'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[f]}))){await navigator.share({files:[f],title:'Araç Veri Değerlendirmesi',text:t});return}}catch(e){if(e.name==='AbortError')return}
  if(navigator.share){try{await navigator.share({title:'Araç Veri Değerlendirmesi',text:t});return}catch(e){if(e.name==='AbortError')return}}
  navigator.clipboard.writeText(t).then(()=>toast('Rapor panoya kopyalandı.'),()=>exportText('veri-degerlendirmesi.txt',t,'text/plain'))};
-$$('exHist').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;try{const r=await idb('readonly',s=>s.get('ex:'+b.dataset.id));if(r){REP=r;renderRep(r);view('rep')}}catch(err){toast('Rapor açılamadı.')}};
+$$('exHist').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;try{const r=await idb('readonly',s=>s.get('ex:'+b.dataset.id));if(r){if(!r.conf){scoreAll(r);r.recs=recs(r)}/* eski rapor: yeni kurallarla yeniden değerlendirilir */REP=r;renderRep(r);view('rep')}}catch(err){errLog('idb',err);toast('Rapor açılamadı.')}};
 idb('readonly',s=>s.get('ex:list')).then(v=>{if(Array.isArray(v))HIST=v;renderHist()}).catch(()=>renderHist());
 addEventListener('langchange',()=>{if(REP&&!$$('exRep').hidden)renderRep(REP);renderHist();if(R)list()});
-addEventListener('resize',()=>{if(REP&&!$$('exRep').hidden){drawGauge(REP.overall);drawRadar(REP)}});
-return{tick,redraw(){if(REP&&!$$('exRep').hidden){renderRep(REP)}},_steps:STEPS,_state:()=>({R,REP})};
+addEventListener('resize',()=>{if(REP&&!$$('exRep').hidden){drawGauge(REP.overall,REP.insuff);drawRadar(REP)}});
+return{pause:pauseBegin,tick,redraw(){if(REP&&!$$('exRep').hidden){renderRep(REP)}},_steps:STEPS,_state:()=>({R,REP})};
 })();
 window.__EX=EX;
 
@@ -3772,6 +4036,15 @@ idb('readonly',s=>s.get('trends')).then(v=>{if(Array.isArray(v))TRENDS=v}).catch
 renderTanks();
 function applyCar(){$('dash2').classList.toggle('nocar',set.car3d==='off');document.querySelectorAll('[name=car3d]').forEach(r=>r.checked=r.value===(set.car3d||'on'))}
 applyCar();$('carSeg').onchange=e=>{set.car3d=e.target.value;saveSet();applyCar()};
+/* P0-14: Ayarlar › Hata raporu (kopyala / temizle; sunucuya gönderim yok) */
+function errText(){const a=errRead();return[BRAND+' '+APPV+' hata raporu · '+new Date().toISOString(),(IN_APP?'Android uygulaması':'Tarayıcı')+' · '+(navigator.platform||'')+' · dil '+(window.__lang||'tr'),'Olay sayısı: '+a.length,'',...a.map(e=>e.t+' ['+e.k+']'+(e.p?' #'+e.p:'')+' '+e.m+(e.x?' · '+e.x:'')+(e.s?'\n    '+e.s:''))].join('\n')}
+function renderErr(){const a=errRead();$('errN').textContent=a.length;$('errL').innerHTML=a.length?a.slice(-5).reverse().map(e=>'<li><small>'+esc(new Date(e.t).toLocaleString(LG('tr-TR','en-GB'),{dateStyle:'short',timeStyle:'medium'}))+' · '+esc(e.k)+'</small><span>'+esc(e.m)+'</span></li>').join(''):'<li><span style="color:var(--mute)">'+LG('Kayıtlı hata yok.','No errors recorded.')+'</span></li>';$('errCopy').disabled=$('errClr').disabled=!a.length}
+$('errCopy').onclick=()=>{const t=errText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(LG('Hata raporu panoya kopyalandı.','Error report copied.')),()=>exportText('hata-raporu.txt',t,'text/plain'))};
+$('errClr').onclick=async()=>{if(await ask(LG('Hata raporu temizlensin mi?','Clear the error report?'),LG('Bu cihazdaki hata kayıtları silinir.','Error records on this device will be deleted.'),LG('Temizle','Clear'))){errClear();toast(LG('Hata raporu temizlendi.','Error report cleared.'))}};
+addEventListener('errlog',()=>{clearTimeout(renderErr.t);renderErr.t=setTimeout(renderErr,300)});addEventListener('langchange',renderErr);renderErr();
+window.__errText=errText;
+document.querySelectorAll('[name=voice]').forEach(r=>r.checked=r.value===(set.voice||'on'));$('voiceSeg').onchange=e=>{set.voice=e.target.value;saveSet();if(set.voice==='off')try{speechSynthesis.cancel()}catch(_){}};
+if(!('speechSynthesis' in window))$('voiceInfo').textContent='Bu cihazda sesli okuma yok; yönergeler büyük yazıyla gösterilir.';
 document.querySelectorAll('.secnav').forEach(n=>n.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=$(b.dataset.t);if(t.tagName==='DETAILS')t.open=true;t.scrollIntoView({behavior:'smooth',block:'start'})});
 document.addEventListener('click',e=>{const b=e.target.closest('.ib');if(!b||b.closest('#exList')||!b.closest('.card'))return;const h=b.closest('.card').querySelector('.hint');if(!h)return;h.hidden=!h.hidden;b.setAttribute('aria-expanded',String(!h.hidden))});
 $('inspGo').onclick=()=>{$('c-insp').scrollIntoView({behavior:'smooth',block:'start'});runInspection()};
@@ -3807,7 +4080,7 @@ const EN=new Map(Object.entries({
 'Bağlan':'Connect','Kes':'Disconnect','Bağlı değil':'Not connected','Bağlanıyor…':'Connecting…','Akü':'Battery','Hız':'Rate','sorgu/sn':'queries/s',
 'Tahmini vites':'Estimated gear','vites tahmini':'estimated gear','Motor sıcaklığı':'Engine temp','Anlık tüketim':'Instant consumption','Menzil':'Range','Yakıt':'Fuel','Ortalama':'Average','Bu yolculuk':'This trip','Gaz':'Throttle','Motor yükü':'Engine load','Sürükleyip çevirin':'Drag to rotate',
 'Demo modu: değerler araçtan değil, sahte bir sürüş döngüsünden geliyor.':'Demo mode: values come from a simulated drive, not the car.',
-'Henüz veri yok':'No data yet','Üstteki “Bağlan” düğmesine basın. Adaptörünüz yoksa Ayarlar’dan Demo modunu seçin.':'Press “Connect” at the top. No adapter? Choose Demo mode in Settings.',
+'Henüz veri yok':'No data yet','Üstteki “Bağlan” düğmesine basın. Adaptörünüz yoksa Sürüş ekranındaki “Adaptörüm yok — DEMO ile dene” düğmesini kullanın.':'Press “Connect” at the top. No adapter? Use the “No adapter — try the DEMO” button on the Drive screen.',
 'Araç bağlanınca motor beyninin desteklediği tüm standart OBD-II verileri burada listelenir.':'Once connected, every standard OBD-II value the engine ECU supports is listed here.',
 'Veri ara':'Search data','Veri ara (ör. sıcaklık, O2, gaz)':'Search (e.g. temperature, O2, throttle)','Min/maks sıfırla':'Reset min/max',
 'Motor':'Engine','Hava ve basınç':'Air & pressure','Sıcaklık':'Temperature','Emisyon ve O2':'Emissions & O2','Gaz ve pedal':'Throttle & pedal','Sayaç ve durum':'Counters & status',
@@ -3894,12 +4167,12 @@ const EN=new Map(Object.entries({
 'Bluetooth LE adaptör:':'Bluetooth LE adapter:','“Bluetooth LE”yi seçin; Chrome cihaz listesini açar. Android multimedya ekranında Chrome varsa orada da çalışabilir.':'Choose “Bluetooth LE”; Chrome opens the device list. Can also work on the Android head unit if it has Chrome.',
 'Bağlandıktan sonra Araç sayfasından “Bilgileri oku” ve “Rapor al” ile çıkan dosyayı bana gönderin.':'After connecting, use “Read info” and “Get report” on the Vehicle page.',
 'Klasik Bluetooth OBD adaptörü. Önce ekranın Android Bluetooth ayarlarından eşleştirin; uygulama son seçilen adaptöre açılışta kendiliğinden bağlanır.':'Classic Bluetooth OBD adapter. Pair it first in the head unit’s Android Bluetooth settings; the app reconnects to the last adapter on start.',
-'USB kablolu adaptör veya bilgisayarla eşleşmiş Bluetooth (klasik) adaptör. Bilgisayarda Chrome/Edge gerekir.':'USB adapter or a classic Bluetooth adapter paired with the computer. Needs Chrome/Edge on the computer.','Bluetooth 4.0/LE adaptör. Chrome; Windows, macOS ve Android’de çalışır.':'Bluetooth 4.0/LE adapter. Works in Chrome on Windows, macOS and Android.','Adaptör olmadan denemek için sahte bir araç.':'A simulated car for trying the app without an adapter.',
+'USB kablolu adaptör veya bilgisayarla eşleşmiş Bluetooth (klasik) adaptör. Bilgisayarda Chrome/Edge gerekir.':'USB adapter or a classic Bluetooth adapter paired with the computer. Needs Chrome/Edge on the computer.','Bluetooth 4.0/LE adaptör. Chrome; Windows, macOS ve Android’de çalışır.':'Bluetooth 4.0/LE adapter. Works in Chrome on Windows, macOS and Android.','DEMO açık: gösterilen veriler sahte araca aittir. Gerçek araca bağlanmak için üstteki kırmızı şeritten “Demodan çık”a dokunun.':'DEMO is on: the data shown is from a simulated car. To connect to a real car, tap “Exit demo” in the red bar at the top.',
 'Adaptörü seçin':'Choose the adapter','Listede yoksa önce ekranın Bluetooth ayarlarından OBD adaptörüyle eşleştirin (PIN genelde 1234 veya 0000).':'Not listed? Pair the OBD adapter in the head unit’s Bluetooth settings first (PIN is usually 1234 or 0000).',
 'Demo modu seçili. Gerçek araç için Ayarlar’dan bağlantı türünü değiştirin.':'Demo mode is selected. Change the connection type in Settings for a real car.','Önce araca bağlanın.':'Connect to the car first.','Önce adaptöre bağlanın.':'Connect to the adapter first.',
 'Adaptör sıfırlanıyor…':'Resetting adapter…','Araç aranıyor (kontak açık olmalı)…':'Looking for the car (ignition must be on)…','Adaptör yanıt vermiyor':'Adapter not responding','Bağlantı koptu':'Connection lost','Cihaz seçilmedi.':'No device selected.','Bluetooth izni verilmedi.':'Bluetooth permission denied.',
 'Bu tarayıcı seri porta erişemiyor. Dosyayı bilgisayarda Chrome veya Edge ile açın.':'This browser can’t access serial ports. Open the file in Chrome or Edge on a computer.','Bu tarayıcı Bluetooth LE desteklemiyor. Chrome (Windows, Android) kullanın.':'This browser doesn’t support Bluetooth LE. Use Chrome (Windows, Android).',
-'Bu önizlemede USB/Bluetooth erişimi kapalı. Dosyayı indirip Chrome ile açın veya Demo modunu kullanın.':'USB/Bluetooth access is blocked in this preview. Download the file and open it in Chrome, or use Demo mode.','Cihaza bağlanılamadı. Adaptör takılı ve açık mı?':'Couldn’t connect. Is the adapter plugged in and on?',
+'Bu önizlemede USB/Bluetooth erişimi kapalı. Dosyayı indirip Chrome ile açın veya “Adaptörüm yok — DEMO ile dene”yi kullanın.':'USB/Bluetooth access is blocked in this preview. Download the file and open it in Chrome, or use “No adapter — try the DEMO”.','Cihaza bağlanılamadı. Adaptör takılı ve açık mı?':'Couldn’t connect. Is the adapter plugged in and on?',
 'Eşleşmiş cihaz yok. Önce ekranın Bluetooth ayarlarından OBD adaptörüyle eşleştirin.':'No paired devices. Pair the OBD adapter in the head unit’s Bluetooth settings first.','Adaptöre bağlanılamadı (zaman aşımı).':'Couldn’t reach the adapter (timeout).','Bu cihazda OBD veri kanalı bulunamadı.':'No OBD data channel found on this device.',
 'Bu önizlemede indirme kapalı; içerik panoya kopyalandı.':'Downloads are blocked in this preview; content copied to the clipboard.','Kopyalanamadı.':'Couldn’t copy.','Tam ekran bu ortamda kullanılamıyor.':'Full screen isn’t available here.','Bu ortamda ekran kilidi engellenemiyor.':'Can’t keep the screen on here.',
 'Bu cihaz 3D çizimi desteklemiyor.':'This device doesn’t support 3D rendering.','Model bu oturumda gösterilecek ama kalıcı olarak kaydedilemedi.':'The model is shown for this session but couldn’t be saved permanently.','Model içeriği okunamadı.':'Couldn’t read the model.','Modelde çizilecek parça bulunamadı.':'No drawable parts in the model.','Model bu cihaz için çok büyük.':'The model is too large for this device.',
@@ -4083,6 +4356,7 @@ const EN=new Map(Object.entries({
 "Kabul ettiğiniz metin.":"The text you accepted.",
 'Uygulama':'App','Bağlantı kopması':'Connection lost','(grafiklerde boş aralık; süreye sayılmadı)':'(blank in charts; not counted in duration)','grafikte boş aralık; süreye sayılmadı':'blank in chart; not counted in duration'
 }));
+for(const[k,v]of Object.entries({"Bağlantı koptu — test duraklatıldı": "Connection lost — test paused", "Bağlantı geri gelince test kaldığı yerden sürer; süre sayacı durdu. Otomatik bağlanma biterse üstteki “Bağlan”a basın.": "When the connection returns, the test continues where it left off; the timer is paused. If automatic reconnection gives up, tap “Connect” at the top.", "Bağlantı kopması": "Connection loss", "Arıza kodları okunamadı — tekrar deneyin": "Fault codes could not be read — try again", "Arıza kodları okunamadı — tekrar deneniyor…": "Fault codes could not be read — retrying…", "Arıza kodları okunamadı — tekrar deneyin (rapor oluşturulurken yeniden okunur)": "Fault codes could not be read — try again (read again when the report is created)", "Son okuma yapılamadı: arıza kodları okunamadı": "Final read failed: fault codes could not be read", "Arıza kodları okunamadı: kayıt kontrolü yapılamadı. Bu sonuç “kod yok” anlamına gelmez; Arızalar sayfasından tekrar okuyun.": "Fault codes could not be read: the record check could not be done. This does not mean “no codes”; read them again on the Faults page.", "Arıza kodları okunamadı (kod yok anlamına gelmez)": "Fault codes could not be read (does not mean no codes)", "Arıza kodları okunamadı.": "Fault codes could not be read.", "Kayıt kontrolü yapılamadı.": "The record check could not be done.", "Kayıt kontrolü yapılmadı": "Record check not done", "Normal": "Normal", "İzlenmeli": "Monitor", "Veri yok": "No data", "Uygulanmaz": "Not applicable", "Ölçülen kapsam": "Measured coverage", "Güven: Yüksek": "Confidence: High", "Güven: Orta": "Confidence: Medium", "Güven: Düşük": "Confidence: Low", "Yetersiz veri — skor hesaplanmadı": "Insufficient data — no score calculated", "Ölçülen bölümlerin durumu yukarıda.": "The status of the measured sections is shown above.", "Bu araçta uygulanmaz": "Not applicable to this car", "Motor arıza lambası yanıyor": "Check-engine light is on", "Kayıtlı arıza kodu var": "Stored fault codes present", "Araç bilgisi uyuşmuyor": "Vehicle information mismatch", "Hesaplanan skor zaten bu sınırın altında.": "The calculated score is already below this limit.", "Motor arıza lambası yanıyor: genel skor en fazla 59 olabilir.": "Check-engine light is on: the overall score can be at most 59.", "Telefon hareket sensörüyle kasis testi yapılmadı": "No speed-bump test with the phone motion sensor", "Motor test süresince çalışma sıcaklığına ulaşmadı": "The engine did not reach operating temperature during the test", "Seçilen araç ile araçtan okunan bilgi uyuşmuyor": "The selected car does not match the information read from the car", "Arıza lambası durumu okunamadı": "Check-engine light status could not be read", "Otomatik şanzımanda yapılmaz": "Not done with an automatic gearbox", "Otomatik şanzıman: debriyaj kayması ölçülmez": "Automatic gearbox: clutch slip is not measured", "Hibrit: motor kendiliğinden durup çalışır": "Hybrid: the engine stops and starts by itself", "Ön kontrol başlasın mı?": "Start the pre-check?", "Yol testlerini yalnızca güvenli, boş ve düz bir yolda, hız sınırlarına uyarak yapın.": "Do road tests only on a safe, empty, level road, within speed limits.", "Sürücü telefonu kullanmaz. Araç hareket edince ekran büyük yazıya geçer; yönergeler sesli okunur (Ayarlar’dan kapatılabilir).": "The driver does not use the phone. When the car moves, the screen switches to large text and instructions are read aloud (can be turned off in Settings).", "Tam gaz, hızlanma ve kökleme testleri motor ısınınca (75 °C) açılır.": "Full-throttle, acceleration and pull tests unlock when the engine is warm (75 °C).", "Mod 30 dakika açık kalır. Ücretli kullanım (200 TL) yakında; şimdilik ücretsiz.": "The mode stays on for 30 minutes. Paid use (200 TL) coming soon; free for now.", "Güvenli, boş ve yasal bir yoldayım; sürücü telefonu kullanmayacak.": "I am on a safe, empty and legal road; the driver will not use the phone.", "Başlat": "Start", "Motor ısınıyor": "Engine warming up", "Ön kontrolde sesli yönlendirme": "Voice guidance in pre-check", "Açık": "On", "Kapalı": "Off", "Araç hareket ederken sıradaki adım sesli okunur.": "While the car moves, the next step is read aloud.", "Bu cihazda sesli okuma yok; yönergeler büyük yazıyla gösterilir.": "No speech on this device; instructions are shown in large text.", "Şanzıman": "Gearbox", "Manuel": "Manual", "Otomatik": "Automatic", "Araç bilgisinde yok; doğru olanı seçin.": "Not in vehicle data; choose the right one.", "Seçtiğiniz araç ile araçtan okunan bilgi uyuşmuyor": "The car you selected does not match the information read from the car", "Yine de başlat": "Start anyway", "Elektrikli araç: ön kontrol desteklenmiyor": "Electric car: pre-check not supported", "Araç kendini elektrikli olarak bildiriyor (yakıt türü, PID 51). Ön kontrol motor devri, yakıt karışımı ve soğutma gibi içten yanmalı motor verilerine dayanır; elektrikli araçta sonuç anlamsız olur.": "The car reports itself as electric (fuel type, PID 51). The pre-check relies on combustion-engine data such as rpm, fuel mixture and cooling; on an electric car the result would be meaningless.", "Ön kontrol bu araçta yapılamaz": "The pre-check cannot be done on this car", "Ön kontrol yapılamıyor": "The pre-check cannot be done", "Araç OBD-II isteklerine yanıt vermedi. Kontağın açık olduğundan emin olup tekrar bağlanın. Araçta OBD-II/EOBD yoksa (ör. 2001 öncesi benzinli, 2004 öncesi dizel) ön kontrol yapılamaz.": "The car did not answer OBD-II requests. Make sure the ignition is on and connect again. Without OBD-II/EOBD (e.g. petrol before 2001, diesel before 2004) the pre-check cannot be done.", "Bağlantı geri geldi — ön kontrol sürüyor": "Connection restored — pre-check continues", "Adaptör bağlantıyı kabul etmedi ya da yanıt vermedi. Adaptör takılı ve kontak açık mı? Başka bir uygulama adaptöre bağlıysa kapatın, sonra tekrar deneyin.": "The adapter refused or did not answer. Is it plugged in and the ignition on? Close any other app connected to the adapter, then try again.", "Adaptöre bağlanılamadı (zaman aşımı). Adaptörü çıkarıp takın ve tekrar deneyin.": "Could not connect to the adapter (timeout). Unplug and replug it, then try again.", "Adaptör bağlantıyı reddetti. Telefonun adaptörün Wi-Fi ağına bağlı olduğundan ve adresin doğru olduğundan emin olun.": "The adapter refused the connection. Make sure the phone is on the adapter’s Wi-Fi network and the address is correct.", "Bağlantı izni verilmedi. Uygulamaya Bluetooth/USB izni verip tekrar deneyin.": "Connection permission was not granted. Allow Bluetooth/USB for the app and try again.", "Adaptör bulunamadı. Eşleştirmeyi ve adaptörün açık olduğunu kontrol edin.": "Adapter not found. Check pairing and that the adapter is on.", "Adaptöre bağlanılamadı. Adaptörü çıkarıp takın, kontağı kapatıp açın ve tekrar deneyin.": "Could not connect to the adapter. Unplug and replug it, turn the ignition off and on, and try again.", "Hata raporu": "Error report", "Kopyala": "Copy", "Temizle": "Clear", "Uygulama hataları yalnızca bu cihazda saklanır (son 200 olay); hiçbir yere gönderilmez. Destek isterseniz “Kopyala” ile alıp kendiniz iletebilirsiniz. Şasi numarası, cihaz adresi ve e-posta gibi bilgiler maskelenir.": "App errors are stored only on this device (last 200 events) and are never sent anywhere. If you need support, use “Copy” and send it yourself. VIN, device address and e-mail are masked.", "Rapor cihaza kaydedilemedi; PDF olarak kaydedin.": "The report could not be saved on the device; save it as PDF."}))if(!EN.has(k))EN.set(k,v);/* P0 metinleri */
 // cümle parçaları (sayı veya ad içeren dinamik metinler için)
 const FR=[
 ['Silinecek kodlar: ','Codes to clear: '],['Metin sürümü ','Text version '],[' · Kabul tarihi: ',' · Accepted: '],['Engellendi: ','Blocked: '],
@@ -4102,7 +4376,7 @@ const FR=[
 ['Başlık 3 haneli, aralık en fazla 4096 DID olmalı (onaltılık).','Header must be 3 digits and the range at most 4096 DIDs (hex).'],[' arasında olmalı',' allowed'],[' ile ',' to '],
 [' · model yılı ',' · model year '],['Elle kayıt','Manual save'],['Debriyaj kaçırma','Clutch slip'],['sapma ','deviation '],['Son: ','Last: '],[' km/s. Yük altında devir hızdan fazla arttı.',' km/h. Under load, rpm rose faster than speed.'],
 ['O2 sensör voltajı ','O2 sensor voltage '],['Geniş bant O2 λ (akım) ','Wideband O2 λ (current) '],['Geniş bant O2 λ ','Wideband O2 λ '],['ATMA (dinleme) herhangi bir tuşla durur; 3 sn sonra otomatik durduruluyor.','ATMA (monitor) stops on any key; stopping automatically after 3 s.'],['Bu önizlemede','In this preview'],
-];
+["Motor ısınınca açılır", "Unlocks when the engine is warm"],["Test sırasında ", "During the test "],[" sn bağlantı koptu; bu süre ölçüme katılmadı.", " s of connection loss; this time was excluded from measurement."],["Ölçülen kapsam %", "Measured coverage "],[" bölüm ölçüldü · genel skor için en az %", " sections measured · overall score needs at least "],["Genel skor sınırlandı (en fazla ", "Overall score capped (max "],["Ölçülmeyenler (", "Not measured ("],["Tamamlanmayan test: ", "Incomplete test: "],["Skor hesaplansaydı en fazla ", "Had a score been calculated it would be at most "],[" olabilirdi.", " ."],["Kayıtlı arıza kodu var (", "Stored fault codes ("],["): genel skor en fazla 69 olabilir.", "): the overall score can be at most 69."],[" (en az %60 gerekir).", " (at least 60% needed)."],["Araç yakıt türünü ", "The car reports its fuel type as "],[" bildiriyor, seçilen ", ", selected: "],["Şasi numarasının 10. hanesine göre model yılı ", "Model year from the 10th VIN character: "],[", seçilen ", ", selected "],[" Aracı yeniden seçmeniz önerilir. Yine de başlatırsanız bu durum rapora yazılır ve güven düşer.", " Please reselect the car. If you start anyway, this is noted in the report and confidence drops."],["Araç OBD-II isteklerine yanıt vermedi. Kontağın açık olduğundan emin olup tekrar bağlanın.", "The car did not answer OBD-II requests. Make sure the ignition is on and connect again."],[" Seçilen model yılı (", " For the selected model year ("],[") için araçta OBD-II/EOBD hiç olmayabilir.", "), the car may have no OBD-II/EOBD at all."],["Bağlantı koptu — test duraklatıldı · ", "Connection lost — test paused · "],["Araç bilgisinden: ", "From vehicle data: "],["Bir kısmı okunamadı (", "Partly unreadable ("]];
 const RX0=[[/^Araç aranıyor, tekrar deneniyor \((\d)\/3\)…$/,'Looking for the car, retrying ($1/3)…'],[/^Başlat’a dokunun: araçtan okunabilen tüm veriler (.+) okunur, kayıt kendiliğinden durur ve grafikli rapor kaydedilir\.$/,"Tap start: every readable value is read for $1, logging stops by itself and a report with charts is saved."],[/(\d+) saniye/g,"$1 seconds"],[/(\d+) dakika/g,"$1 minutes"],[/^● Kaydediliyor · ([\d.,]+) okuma · kalan (\d+) sn$/,"● Recording · $1 readings · $2 s left"],[/^Kayıt tamamlandı: ([\d.,]+) veri, ([\d.,]+) satır\. Rapor kaydediliyor…$/,"Done: $1 values, $2 rows. Saving report…"],[/^Kayıt tamamlandı ve rapor kaydedildi: (.+)$/,"Recording done and report saved: $1"],[/ · ([\d.,]+) sn · ([\d.,]+) veri · ([\d.,]+) satır$/g," · $1 s · $2 values · $3 rows"],[/^Şasi numarasından: (.+)$/,"From VIN: $1"],[/(\d{4}) model/g,"$1 model year"],[/^(.+) seçildi\.$/,"$1 selected."],[/^Aracın yol bilgisayarını ve buradaki yolculuğu aynı anda sıfırlayın, en az 10 km sürün, sonra iki ortalamayı karşılaştırın\. Şu anki düzeltme: VE %(\d+)\.$/,"Reset the car’s trip computer and this trip at the same time, drive at least 10 km, then compare the two averages. Current correction: VE $1%."],[/^Doğru ayar için bu yolculukta en az 10 km gerekli \(şu an ([\d.,]+) km\)\.$/,"At least 10 km on this trip is needed (now $1 km)."],[/^Fark çok büyük \((.+)\)\. Yolculukların aynı anda sıfırlandığından emin olun\.$/,"The difference is too large ($1). Make sure both trips were reset at the same time."],[/^Tüketim hesabı ayarlandı: VE %(\d+)\. Yeni değerler bundan sonraki okumalara uygulanır\.$/,"Consumption calibrated: VE $1%. New values apply to readings from now on."],[/^Panoya kopyalandı \(([\d.,]+) KB\)\.$/,"Copied to the clipboard ($1 KB)."],[/^Bluefy’ın Bluetooth izni kapalı\. iPhone Ayarlar › Bluefy › Bluetooth’u açın, sonra tekrar Bağlan’a basın\. \(Hata: (.*)\)$/,"Bluefy’s Bluetooth permission is off. Turn on iPhone Settings › Bluefy › Bluetooth, then press Connect again. (Error: $1)"],[/^iPhone’un Bluetooth’u kapalı görünüyor\. Denetim Merkezi’nden açıp tekrar deneyin\. \(Hata: (.*)\)$/,"The iPhone’s Bluetooth seems to be off. Turn it on in Control Centre and try again. (Error: $1)"],[/^Adaptör bulunamadı\. Kontak açık mı, adaptörün ışığı yanıyor mu\? Başka bir OBD uygulaması bağlıysa kapatın\. \(Hata: (.*)\)$/,"Adapter not found. Is the ignition on and the adapter light on? Close any other OBD app that is connected. (Error: $1)"],[/^Adaptöre bağlanılamadı\. Adaptörü çıkarıp takın, kontağı kapatıp açın ve tekrar deneyin\. \(Hata: (.*)\)$/,"Could not connect to the adapter. Unplug and replug it, switch the ignition off and on, and try again. (Error: $1)"],[/^Bluetooth bağlantısı başlatılamadı\. iPhone Ayarlar › Bluefy › Bluetooth izni açık mı kontrol edin\. \(Hata: (.*)\)$/,"Could not start the Bluetooth connection. Check that iPhone Settings › Bluefy › Bluetooth is allowed. (Error: $1)"],[/^Yol testlerini yalnızca boş ve güvenli yolda, hız sınırlarına uyarak yapın\. Mod (\d+) dakika açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"Do the road tests only on an empty, safe road within the speed limits. The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^kalan (\d\d:\d\d)$/,"$1 left"],[/^● Kaydediliyor · ([\d.,]+) okuma · durdurmak için dokunun$/,"● Recording · $1 readings · tap to stop"],[/^(.+\.csv) kaydedildi\.$/,"$1 saved."],[/^(.+\.csv) silinsin mi\?$/,"Delete $1?"],[/ · ([\d.,]+) dk · ([\d.,]+) satır$/g," · $1 min · $2 rows"],[/^(\d+) test tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 test(s) completed. Create a report from the data so far?"],[/^(\d+) \/ 3 basış$/,"$1 / 3 blips"],[/^(\d+) \/ 3 darbe$/,"$1 / 3 bumps"],[/^([\d.,]+) \/ ([\d.,]+) sn · ([\d.,]+) km\/s$/,"$1 / $2 s · $3 km/h"],[/^([\d.,]+) \/ ([\d.,]+) sn$/,"$1 / $2 s"],[/^Son duruş yumuşaktı \(([\d.,]+) m\/s²\)$/,"Last stop was gentle ($1 m/s²)"],[/^✓ (.+)$/,"✓ $1"],[/km\/s\/sn/g,"km/h/s"],[/^Testi başlat · (\d+) dk$/,"Start test · $1 min"],[/^Teste devam · kalan (.+)$/,"Continue test · $1 left"],[/^(\d+) kayıtlı arıza kodu/,"$1 stored fault code(s)"],[/ · (\d+) bekleyen/g," · $1 pending"],[/ · kodlar silineli ([\d.,]+) km/g," · codes cleared $1 km ago"],[/^Dinlenme ([\d,.]+) V · marşta en düşük ([\d,.]+) V · şarj ([\d,.]+) V$/,"Rest $1 V · lowest while cranking $2 V · charging $3 V"],[/^Motor zaten çalışıyordu; marş düşüşü ölçülemedi\. Şarj (.+)$/,"Engine was already running; cranking dip not measured. Charging $1"],[/^Motor çalışmadı veya şarj yok: son voltaj (.+)\. Tekrar deneyebilirsiniz\.$/,"Engine did not start or no charging: last voltage $1. You can try again."],[/^Ortalama ([\d.,]+) dev\/dk · dalgalanma ±([\d.,]+) · trim (.+) %$/,"Average $1 rpm · fluctuation ±$2 · trim $3 %"],[/^(\d+) basış · yükselme ([\d,.]+) sn · düşüş ([\d,.]+) sn$/,"$1 blips · rise $2 s · fall $3 s"],[/^0–60 km\/s: ([\d,.]+) sn$/,"0–60 km/h: $1 s"],[/^45→75 km\/s: ([\d,.]+) sn · /,"45→75 km/h: $1 s · "],[/vites değişti, kayma hesaplanamadı/g,"gear changed, slip not calculated"],[/en fazla kayma %([\d,.]+)/g,"max slip $1%"],[/tahmini güç ([\d.,]+) HP/g,"estimated power $1 hp"],[/^([\d.,]+) km\/s · ([\d.,]+) dev\/dk · sıcaklık en çok ([\d.,]+) °C · şarj (.+)$/,"$1 km/h · $2 rpm · max temp $3 °C · charging $4"],[/^Yavaşlama ([\d,.]+) km\/s\/sn \(beklenen ≈([\d,.]+)\)/,"Deceleration $1 km/h/s (expected ≈$2)"],[/ · vites boşta değildi, sonuç güvenilmez/g," · not in neutral, result unreliable"],[/^Ortalama yavaşlama ([\d,.]+) m\/s² · 50 km\/s’den durma ≈ ([\d,.]+) m$/,"Average deceleration $1 m/s² · stop from 50 km/h ≈ $2 m"],[/^(\d+) darbe · darbe sonrası ortalama ([\d,.]+) salınım$/,"$1 bumps · average $2 oscillations after a bump"],[/^Test sırasında yeni kod: (.+)$/,"New code(s) during the test: $1"],[/^(\d+) \/ (\d+)$/,"$1 / $2"],[/ · (\d+)\/(\d+) adım$/g," · $1/$2 steps"],[/^(\d+) km\/s’ye çıkın ve sabit tutun\.$/,"Get to $1 km/h and hold it."],[/^Beklenen ≈ /,"Expected ≈ "],[/Katalog (\d+) HP · ölçüm ([\d.,]+) dev\/dk civarında/g,"Catalog $1 hp · measured around $2 rpm"],[/^Mod (\d+) dakika boyunca açık kalır\. Ücretli kullanım \(200 TL\) yakında; şimdilik ücretsiz\.$/,"The mode stays on for $1 minutes. Paid use (200 TL) is coming soon; free for now."],[/^(\d+) adım tamamlandı\. Eldeki verilerle rapor oluşturulsun mu\?$/,"$1 step(s) completed. Create a report from the data so far?"],[/^Arıza kaydı dikkat istiyor: /,"Fault history needs attention: "],[/kayıtlı kodlar: /g,"stored codes: "],[/bekleyen: /g,"pending: "],[/kodlar yalnızca ([\d.,]+) km önce silinmiş; satış öncesi silme olabilir/g,"codes were cleared only $1 km ago; possibly cleared before sale"],[/^Kayıtlı arıza kodları: /,"Stored fault codes: "],[/ Serbest yavaşlama beklenenden hızlı; fren veya rulman sürtünmesi olabilir\./g," Coast-down is faster than expected; possible brake or bearing drag."],[/^Hata: /,"Error: "],];
 const RX=[[/^Model: “Fast Car Speed”, ergoninane · Pixabay İçerik Lisansı(.*)$/,(m,r)=>'Model: “Fast Car Speed”, ergoninane · Pixabay Content License'+r.replace(' · tekerlekler hıza göre döner',' · wheels turn with speed').replace(' · Bu modelin rengi sabittir.',' · This model’s colour is fixed.')],[/^Motor ısınıyor: (.+) \/ 75 °C$/,'Engine warming up: $1 / 75 °C'],[/^0–50 km\/s: (.+) sn$/,'0–50 km/h: $1 s'],[/^(.+) dev\/dk’da$/,'at $1 rpm'],[/dev\/dk’da ≈ (\S+) HP/g,'rpm ≈ $1 hp'],
 [/^Mod 06 · (\d+) test$/,'Mode 06 · $1 tests'],[/^(\d+:\d+) sürüş$/,'$1 driving'],[/^(\d+)\. vites$/,'gear $1'],
