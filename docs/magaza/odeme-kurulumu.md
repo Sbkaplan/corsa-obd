@@ -49,7 +49,7 @@ Uygulamadaki satın alma köprüsü hazır (`docs/ANDROID-KOPRU.md` → "Fatural
 
 Play Console → uygulama → **Google Play ile para kazanma → Ürünler → Tek seferlik ürünler** → **Ürün oluştur**. (Google "uygulama içi ürün" adını "tek seferlik ürün" olarak değiştirdi; her ürünün en az bir **satın alma seçeneği** olur.) — [Tek seferlik ürünler](https://support.google.com/googleplay/android-developer/answer/16430488) · [Uygulama içi ürün oluşturma](https://support.google.com/googleplay/android-developer/answer/1153481)
 
-> **Karar (ürün sahibi, 12.12.2026):** tek ürün `arac_raporu`, araç başına **149,99 TL**. Eski örnek ürünler (`on_kontrol_raporu`, `premium_omur_boyu`) ve strateji belgesindeki öneriler (`veri_ozeti_1`, `veri_ozeti_3`) **kaldırıldı — oluşturmayın.** (Ürün kimliği silinse bile yeniden kullanılamadığı için yanlış kimliği hiç oluşturmamak önemli.)
+> **Karar (ürün sahibi, 12.12.2026):** tek ürün `arac_raporu`, araç başına **249,99 TL**. Eski örnek ürünler (`on_kontrol_raporu`, `premium_omur_boyu`) ve strateji belgesindeki öneriler (`veri_ozeti_1`, `veri_ozeti_3`) **kaldırıldı — oluşturmayın.** (Ürün kimliği silinse bile yeniden kullanılamadığı için yanlış kimliği hiç oluşturmamak önemli.)
 
 | Alan | `arac_raporu` (tüketilebilir) |
 |---|---|
@@ -57,7 +57,7 @@ Play Console → uygulama → **Google Play ile para kazanma → Ürünler → T
 | Ad (kullanıcı görür, ≤55 kar.) | Araç Veri Değerlendirmesi (1 araç) |
 | Açıklama (≤200 kar.) | Bir aracın Araç Veri Değerlendirmesinin tamamı ve PDF. Aynı araçta sonraki testler ek ücretsiz. Ekspertiz raporu değildir. |
 | Satın alma seçeneği | Satın al (Buy) |
-| Fiyat | Türkiye: **₺149,99** (TRY, KDV dahil) |
+| Fiyat | Türkiye: **₺249,99** (TRY, KDV dahil) |
 | Diğer ülkeler | Satışı yalnızca Türkiye'ye açın ya da "Fiyatları dönüştür" (EN metin ve EN yasal metin hazır olunca) |
 
 **Kanal (karar 13.12.2026):** ödeme **yalnızca Android uygulamasında** (Play Faturalandırma). Web sürümünde ve iPhone'da (Bluefy) ücretli bölüm **önizleme** olarak gösterilir; satın alma düğmesi yok (web'de harici ödeme bağlantısı da yok).
@@ -98,6 +98,6 @@ Notlar:
 - [ ] Vergi bilgileri (+ gerekirse W-8BEN); mali müşavire danışıldı
 - [ ] %15 hizmet ücreti kademesine kayıt; Türkiye'deki yeni ücretler kontrol edildi
 - [ ] İmzalı AAB dahili teste yüklendi
-- [ ] Yalnızca `arac_raporu` oluşturuldu (₺149,99), **etkin**; eski kimlikler oluşturulmadı
+- [ ] Yalnızca `arac_raporu` oluşturuldu (₺249,99), **etkin**; eski kimlikler oluşturulmadı
 - [ ] Lisans test kullanıcıları + dahili test kullanıcıları eklendi; Play'den yükleyip onaylanan/reddedilen/yavaş kartla denendi
 - [ ] `arac_raporu` kimliği ve araç başına kayıt kuralları uygulama-gelistirici + android-gelistirici'ye bildirildi

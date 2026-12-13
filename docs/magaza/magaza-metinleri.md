@@ -1,7 +1,7 @@
 # Mağaza metinleri (Google Play) — Karakutu · TR + EN
 
 > **Bu metin bir taslaktır; yayından önce bir hukukçu tarafından gözden geçirilmelidir.**
-> Güncelleme: 12.12.2026 — ürün adı **Karakutu**, araç başına ödeme modeli (`arac_raporu`, 149,99 TL). İsim kontrolü: `docs/strateji/isim-karakutu.md`.
+> Güncelleme: 12.12.2026 — ürün adı **Karakutu**, araç başına ödeme modeli (`arac_raporu`, 249,99 TL). İsim kontrolü: `docs/strateji/isim-karakutu.md`.
 
 Kurallar (kaynak: [Metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842), [Store listing best practices](https://support.google.com/googleplay/android-developer/answer/13393723)):
 - Ad ≤ 30, kısa açıklama ≤ 80, uzun açıklama ≤ 4000 karakter.
@@ -40,7 +40,7 @@ Kurallar (kaynak: [Metadata policy](https://support.google.com/googleplay/androi
 
 - Play meta veri politikası fiyat/promosyon ifadesini **başlık, simge ve geliştirici adında** yasaklıyor; uzun açıklama için aynı açık yasak yok, genel "yanıltıcı/aşırı meta veri" kuralı geçerli ([Metadata policy](https://support.google.com/googleplay/android-developer/answer/9898842)).
 - Play mağaza sayfası "Uygulama içi satın alma içerir" bilgisini kendisi gösterir.
-- **Karar: rakamı açıklamaya yazmıyoruz**, modeli yazıyoruz ("araç başına tek seferlik uygulama içi satın alma; fiyat satın almadan önce gösterilir"). Gerekçe: (1) fiyat deneyi (149,99 / 199,99 — strateji §3.4) ve kur/vergi değişikliklerinde açıklama yanlış kalır → yanıltıcı meta veri riski; (2) yabancı mağazalarda yerel fiyat farklıdır. Rakam: tanıtım sitesinde (`web/site/index.html#fiyat`), SSS'de, koşullarda ve uygulama içi ödeme ekranında (Play'in verdiği yerel fiyat dizesiyle).
+- **Karar: rakamı açıklamaya yazmıyoruz**, modeli yazıyoruz ("araç başına tek seferlik uygulama içi satın alma; fiyat satın almadan önce gösterilir"). Gerekçe: (1) fiyat deneyi (249,99 / 199,99 — strateji §3.4) ve kur/vergi değişikliklerinde açıklama yanlış kalır → yanıltıcı meta veri riski; (2) yabancı mağazalarda yerel fiyat farklıdır. Rakam: tanıtım sitesinde (`web/site/index.html#fiyat`), SSS'de, koşullarda ve uygulama içi ödeme ekranında (Play'in verdiği yerel fiyat dizesiyle).
 - Ücretsiz olanlar açıkça yazıldı → "ücretsiz sanıp indirdim" şikâyetini azaltır.
 
 ---

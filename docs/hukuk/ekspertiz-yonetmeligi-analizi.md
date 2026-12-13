@@ -39,7 +39,7 @@ Kaynak: [taslak metni](https://www.sesob.org.tr/assets/file/genelgeler/1753.pdf)
 
 ## 3. Uygulamamıza etkisi
 
-- **Biz ne yapıyoruz:** OBD-II üzerinden motor beyninin sunduğu verileri okuyor, kısa sürüşteki değerleri kendi kurallarımızla karşılaştırıyor, bölüm puanları ve genel skor üretiyoruz; PDF/HTML/CSV dışa aktarıyoruz. Ücretli kısım **araç başına**: tüketilebilir ürün `arac_raporu`, 149,99 TL; bir ödeme = bir araç (VIN, okunamazsa araç parmak izi + plaka), aynı araçta sonraki testler ek ücretsiz (varsayım, ürün sahibi onaylayacak), hesap başına en çok 50 araç (karar 12.12.2026).
+- **Biz ne yapıyoruz:** OBD-II üzerinden motor beyninin sunduğu verileri okuyor, kısa sürüşteki değerleri kendi kurallarımızla karşılaştırıyor, bölüm puanları ve genel skor üretiyoruz; PDF/HTML/CSV dışa aktarıyoruz. Ücretli kısım **araç başına**: tüketilebilir ürün `arac_raporu`, 249,99 TL; bir ödeme = bir araç (VIN, okunamazsa araç parmak izi + plaka), aynı araçta sonraki testler ek ücretsiz (varsayım, ürün sahibi onaylayacak), hesap başına en çok 50 araç (karar 12.12.2026).
 - **Neden riskli:** md. 4 tanımı "cihaz ve yöntemle ölçüm/test + değerlendirme + raporlama"yı kapsıyor; md. 5/2 karinesi aksini ispatı bize bırakıyor. Eski ad/ekran dili ("Ekspertiz" sekmesi, "ekspertiz raporu", "CepEkspertiz" ad adayı) bu karineyi güçlendirirdi.
 - **Lehimize olanlar:**
   - Hizmeti bir **işletmede, araç başında, teknik personelle** vermiyoruz; kullanıcı kendi aracında kendi cihazıyla veriyi kendisi okuyor (kendi kendine kullanım aracı / yazılım).
