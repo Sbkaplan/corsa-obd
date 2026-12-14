@@ -4400,11 +4400,13 @@ addEventListener('langchange',paintAcc);paintAcc();
 /* ===== ARAÇ DEĞERLENDİRME: araç başına satın alma (P2, docs/ANDROID-KOPRU.md) =====
    Hak: A.hasVehicleEntitlement(vehKey)==='true' (localStorage değil). Olaylar BRIDGE üzerinden. Eski ürün kimlikleri / billingSetConsumables yok.
    ?demo: demo aracı ücretsiz (damgalı, gerçek araç değil) · ?test-demo: gizli geliştirici kilidi (yalnızca bu oturum, bellekte). */
+/* WEB_FREE: web/iPhone sürümünde (Android köprüsü yokken) değerlendirme geçici olarak ücretsiz — ürün sahibi kararı 14.12, kendi aracında deneme. Satışa geçince false yapın. Android'deki ödeme akışı etkilenmez. */
+const WEB_FREE=true;
 const VAL=(()=>{const A=()=>window.AndroidOBD,has=m=>!!(A()&&typeof A()[m]==='function');
  const PRODUCT='arac_raporu',CONSENT_V='2026-12-13';
  const st={price:null,pend:null,ok:false,vk:null,vkh:null,orders:{},dev:new Set(),seen:false,asked:false,demoOk:false};
  const J=m=>{if(m&&typeof m==='object')return m;try{return JSON.parse(m)}catch(e){return null}};
- const canBuy=()=>has('billingBuyForVehicle')&&!(DEMO&&!TEST),demoFree=()=>DEMO&&!TEST;
+ const canBuy=()=>has('billingBuyForVehicle')&&!(DEMO&&!TEST),demoFree=()=>DEMO&&!TEST,webFree=()=>WEB_FREE&&!window.AndroidOBD&&!DEMO;
  /* verify:"skipped" yalnızca derlemede lisans anahtarı yoksa (verifyKey:false) kabul edilir; yayında anahtar şart (P0-7) */
  const skippedOk=()=>{try{return JSON.parse(A().billingEntitlements()).verifyKey===false}catch(e){return!!TEST}};
  const MK='corsaobd.vk',store=()=>DEMO?sessionStorage:localStorage;/* yalnızca görünen ad (hash → "VIN W0L…123456"); hak değil */
@@ -4420,7 +4422,7 @@ const VAL=(()=>{const A=()=>window.AndroidOBD,has=m=>!!(A()&&typeof A()[m]==='fu
    try{ecu=(await S.obd.text09('0A'))||''}catch(e){}
    if(cal||cvn||ecu)k='FP:'+await sha256hex([cal,cvn,ecu].join('|'))}
   if(k&&S.on){S.vk=k;meta(await sha256hex(k),label(k))}return k}
- function hasEnt(vk){if(!vk)return false;if(st.dev.has(vk))return true;if(demoFree()&&st.demoOk)return true;
+ function hasEnt(vk){if(webFree())return true;if(!vk)return false;if(st.dev.has(vk))return true;if(demoFree()&&st.demoOk)return true;
   if(has('hasVehicleEntitlement')){try{return String(A().hasVehicleEntitlement(vk))==='true'}catch(e){errLog('billing',e)}}return false}
  function ents(){if(!has('vehicleEntitlements'))return[];try{const L=JSON.parse(A().vehicleEntitlements());return Array.isArray(L)?L:[]}catch(e){return[]}}
  function orderFor(h){if(!h)return null;if(st.orders[h])return st.orders[h];const e=ents().filter(x=>x.vehKeyHash===h).pop();return e&&e.orderId||null}
@@ -4430,8 +4432,8 @@ const VAL=(()=>{const A=()=>window.AndroidOBD,has=m=>!!(A()&&typeof A()[m]==='fu
   if(st.ok){if(c!=='start'||force)EX.view('start')}else{EX.view('sale');st.seen=true}paint()}
  function refresh(){if(S.page==='exp'&&!EX.running()&&EX.cur()!=='rep')enter(true);else paint()}
  function paint(){const pr=st.price;
-  const web=!canBuy()&&!demoFree(),pB=demoFree()?LG('DEMO, ücretsiz','DEMO, free'):canBuy()?(pr||LG('Fiyatı gör','See price')):LG('Android uygulamasında','in the Android app'),
-   pS=demoFree()?LG('Demo araç · gerçek araç verisi değildir','Demo car · not real vehicle data'):web?LG('Satın alma yalnızca Android uygulamasında','Purchases only in the Android app'):LG('Her araç için ayrı satın alınır','Purchased separately for each car');
+  const web=!canBuy()&&!demoFree(),pB=webFree()?LG('Ücretsiz (web deneme)','Free (web trial)'):demoFree()?LG('DEMO, ücretsiz','DEMO, free'):canBuy()?(pr||LG('Fiyatı gör','See price')):LG('Android uygulamasında','in the Android app'),
+   pS=webFree()?LG('Web sürümünde şimdilik ücretsiz','Free on the web for now'):demoFree()?LG('Demo araç · gerçek araç verisi değildir','Demo car · not real vehicle data'):web?LG('Satın alma yalnızca Android uygulamasında','Purchases only in the Android app'):LG('Her araç için ayrı satın alınır','Purchased separately for each car');
   document.querySelectorAll('.bpB').forEach(e=>{if(e.textContent!==pB)e.textContent=pB});document.querySelectorAll('.bpS').forEach(e=>{if(e.textContent!==pS)e.textContent=pS});
   $('saleWeb').hidden=true;
   $('buyPrice').textContent=pr||LG('fiyat Google Play penceresinde gösterilir','price shown in the Google Play window');
@@ -4499,7 +4501,7 @@ const setT=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t};
 function modeStrip(){const ms=$('mstrip');if(!ms)return;const ev=S.page==='exp',on=kkOn(),rec=!!(BB.pending&&!BB.pending.done);
  const cl='mstrip '+(ev?'ev':'kk'+(on&&S.on?' on':'')+(rec?' rec':''));if(ms.className!==cl)ms.className=cl;
  setT('mName',ev?LG('Araç Değerlendirme Modu','Vehicle Assessment Mode'):LG('Karakutu modu','Karakutu mode'));
- setT('mPrice',ev?LG('Ücretli · araç başına','Paid · per car'):on?LG('Ücretsiz','Free'):LG('Ücretsiz · kapalı','Free · off'));
+ setT('mPrice',ev?((WEB_FREE&&!window.AndroidOBD&&!DEMO)?LG('Web\'de şimdilik ücretsiz','Free on web for now'):LG('Ücretli · araç başına','Paid · per car')):on?LG('Ücretsiz','Free'):LG('Ücretsiz · kapalı','Free · off'));
  setT('mDesc',ev?LG('Bağlı aracın verilerinden puanlı değerlendirme hazırlar. Ekspertiz raporu değildir.','Builds a scored assessment from the connected car’s data. Not a professional inspection report.')
   :!on?LG('Kapalı: olay kaydı yapılmıyor. Açmak için i’ye dokunun.','Off: no events are recorded. Tap i to turn it on.')
   :rec?LG('Olay kaydediliyor: önceki 30 sn ve sonraki 10 sn…','Recording an event: 30 s before and 10 s after…')
